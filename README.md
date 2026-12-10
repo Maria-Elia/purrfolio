@@ -20,3 +20,12 @@ uv run uvicorn purrfolio.main:create_app --factory --reload
 ```
 
 Tests: `cd api; uv run pytest`
+
+## Project docs
+
+- `CONTRIBUTING.md`: development workflow and rules
+- `SECURITY.md`: how to report vulnerabilities
+
+## License
+
+AGPL-3.0. See `LICENSE`.
