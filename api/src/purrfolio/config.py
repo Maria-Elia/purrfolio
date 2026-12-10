@@ -6,6 +6,10 @@ from pydantic import EmailStr, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def _split(value: str) -> list[str]:
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
 class Settings(BaseSettings):
     # Reads the repo-root .env when run from api/, and api/.env if present.
     model_config = SettingsConfigDict(env_file=("../.env", ".env"), extra="ignore")
@@ -15,6 +19,10 @@ class Settings(BaseSettings):
     secret_key: str = Field(min_length=32)
     operator_email: EmailStr
     app_url: str = "http://localhost:5173"
+
+    # Comma-separated option lists, local to each rescue organization.
+    regions: str = "Chania,Rethymno,Heraklion,Lasithi"
+    vaccines: str = "Rabies,RCP,FeLV,Other"
 
     mail_backend: Literal["console", "memory", "smtp"] = "console"
     mail_from: str = "Purrfolio <noreply@localhost>"
@@ -35,6 +43,14 @@ class Settings(BaseSettings):
     @property
     def cookie_secure(self) -> bool:
         return self.app_url.startswith("https://")
+
+    @property
+    def region_list(self) -> list[str]:
+        return _split(self.regions)
+
+    @property
+    def vaccine_list(self) -> list[str]:
+        return _split(self.vaccines)
 
 
 @lru_cache
