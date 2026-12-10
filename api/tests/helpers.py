@@ -12,6 +12,7 @@ from purrfolio.models.setting import Setting
 from purrfolio.models.user import Role, User
 
 CODE_RE = re.compile(r"\b(\d{6})\b")
+HOOK_SECRET = "test-hook-secret-that-is-long-enough-12345"
 
 # The publish minimum, apart from the photo (see make_public_cat).
 PUBLISHABLE: dict[str, Any] = {
@@ -61,8 +62,9 @@ async def add_media(
     *,
     kind: MediaKind = MediaKind.PHOTO,
     status: MediaStatus = MediaStatus.READY,
+    **fields: Any,
 ) -> Media:
-    media = Media(cat_id=cat.id, kind=kind, status=status)
+    media = Media(cat_id=cat.id, kind=kind, status=status, **fields)
     db.add(media)
     await db.commit()
     return media

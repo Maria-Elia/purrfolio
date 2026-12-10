@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -23,6 +24,13 @@ class Settings(BaseSettings):
     # Comma-separated option lists, local to each rescue organization.
     regions: str = "Chania,Rethymno,Heraklion,Lasithi"
     vaccines: str = "Rabies,RCP,FeLV,Other"
+
+    # tusd calls POST /internal/tusd-hooks?secret=<hook_secret>. At least 32 characters.
+    hook_secret: str = Field(min_length=32)
+    # tusd's upload folder (originals) and the folder of processed files Caddy serves.
+    # Relative paths are relative to the working directory (api/ in development).
+    upload_dir: Path = Path("../data/uploads")
+    media_dir: Path = Path("../data/media")
 
     mail_backend: Literal["console", "memory", "smtp"] = "console"
     mail_from: str = "Purrfolio <noreply@localhost>"

@@ -16,6 +16,7 @@ from purrfolio.config import Settings
 from purrfolio.db import Base, make_sessionmaker
 from purrfolio.mail.sender import Email, MemoryEmailSender
 from purrfolio.main import create_app
+from tests.helpers import HOOK_SECRET
 
 API_DIR = Path(__file__).resolve().parents[1]
 TEST_DATABASE_URL = os.environ.get(
@@ -37,7 +38,11 @@ def database_url() -> str:
 
 
 @pytest.fixture
-def settings(database_url: str) -> Settings:
+def settings(database_url: str, tmp_path: Path) -> Settings:
+    upload_dir = tmp_path / "uploads"
+    media_dir = tmp_path / "media"
+    upload_dir.mkdir()
+    media_dir.mkdir()
     return Settings(
         environment="test",
         database_url=database_url,
@@ -45,6 +50,9 @@ def settings(database_url: str) -> Settings:
         operator_email="operator@example.com",
         app_url=TEST_ORIGIN,
         mail_backend="memory",
+        hook_secret=HOOK_SECRET,
+        upload_dir=upload_dir,
+        media_dir=media_dir,
     )
 
 
