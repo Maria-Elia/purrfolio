@@ -9,6 +9,7 @@ from purrfolio.auth import routes as auth_routes
 from purrfolio.config import Settings, get_settings
 from purrfolio.db import make_engine, make_sessionmaker
 from purrfolio.mail.sender import make_email_sender
+from purrfolio.origin import add_origin_check
 from purrfolio.users.service import ensure_operator
 
 
@@ -29,6 +30,7 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
     app.state.engine = engine
     app.state.sessionmaker = sessionmaker
     app.state.email_sender = make_email_sender(settings)
+    add_origin_check(app, settings.app_origin)
 
     app.include_router(health.router)
     app.include_router(auth_routes.router)

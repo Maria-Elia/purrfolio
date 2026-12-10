@@ -3,7 +3,7 @@ import hmac
 import secrets
 from datetime import datetime, timedelta
 
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.config import Settings
@@ -36,3 +36,29 @@ async def issue_code(db: AsyncSession, *, email: str, settings: Settings, now: d
         )
     )
     return code
+
+
+async def consume_code(
+    db: AsyncSession, *, email: str, code: str, settings: Settings, now: datetime
+) -> bool:
+    """True if `code` is the current, unexpired, unused code for `email`.
+    Wrong guesses increase the attempt counter. Caller commits either way."""
+    result = await db.execute(
+        select(LoginCode)
+        .where(
+            LoginCode.email == email,
+            LoginCode.used_at.is_(None),
+            LoginCode.expires_at > now,
+        )
+        .order_by(LoginCode.created_at.desc())
+        .limit(1)
+        .with_for_update()
+    )
+    row = result.scalar_one_or_none()
+    if row is None or row.attempts >= settings.login_code_max_attempts:
+        return False
+    if not hmac.compare_digest(row.code_hash, hash_code(settings.secret_key, email, code)):
+        row.attempts += 1
+        return False
+    row.used_at = now
+    return True
