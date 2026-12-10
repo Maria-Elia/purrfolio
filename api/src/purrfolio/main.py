@@ -1,9 +1,28 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from purrfolio import health
+from purrfolio.config import Settings, get_settings
+from purrfolio.db import make_engine, make_sessionmaker
 
 
-def create_app() -> FastAPI:
-    app = FastAPI(title="Purrfolio API", version="0.1.0")
+def create_app(settings: Settings | None = None, engine: AsyncEngine | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    engine = engine or make_engine(settings.database_url)
+    sessionmaker = make_sessionmaker(engine)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        yield
+        await engine.dispose()
+
+    app = FastAPI(title="Purrfolio API", version="0.1.0", lifespan=lifespan)
+    app.state.settings = settings
+    app.state.engine = engine
+    app.state.sessionmaker = sessionmaker
+
     app.include_router(health.router)
     return app

@@ -1,0 +1,42 @@
+from functools import lru_cache
+from typing import Literal
+from urllib.parse import urlsplit
+
+from pydantic import EmailStr, Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    # Reads the repo-root .env when run from api/, and api/.env if present.
+    model_config = SettingsConfigDict(env_file=("../.env", ".env"), extra="ignore")
+
+    environment: Literal["dev", "test", "prod"] = "dev"
+    database_url: str
+    secret_key: str = Field(min_length=32)
+    operator_email: EmailStr
+    app_url: str = "http://localhost:5173"
+
+    mail_backend: Literal["console", "memory", "smtp"] = "console"
+    mail_from: str = "Purrfolio <noreply@localhost>"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+
+    session_days: int = 90
+    login_code_minutes: int = 10
+    login_code_max_attempts: int = 5
+
+    @property
+    def app_origin(self) -> str:
+        parts = urlsplit(self.app_url)
+        return f"{parts.scheme}://{parts.netloc}"
+
+    @property
+    def cookie_secure(self) -> bool:
+        return self.app_url.startswith("https://")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
