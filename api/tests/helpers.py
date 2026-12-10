@@ -5,11 +5,14 @@ from typing import Any
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from purrfolio.auth.sessions import SESSION_COOKIE, create_session
+from purrfolio.config import Settings
 from purrfolio.mail.sender import Email
 from purrfolio.models.cat import Cat, DatePrecision, Sex
 from purrfolio.models.media import Media, MediaKind, MediaStatus
 from purrfolio.models.setting import Setting
 from purrfolio.models.user import Role, User
+from purrfolio.timeutil import utcnow
 
 CODE_RE = re.compile(r"\b(\d{6})\b")
 HOOK_SECRET = "test-hook-secret-that-is-long-enough-12345"
@@ -80,3 +83,51 @@ async def make_public_cat(db: AsyncSession, rescuer: User | None, **fields: Any)
 async def set_setting(db: AsyncSession, key: str, value: Any) -> None:
     db.add(Setting(key=key, value=value))
     await db.commit()
+
+
+async def session_cookie(db: AsyncSession, user: User, settings: Settings) -> str:
+    """A Cookie header value with a fresh session for `user` (what a browser would send)."""
+    token = await create_session(db, user, settings=settings, now=utcnow())
+    await db.commit()
+    return f"{SESSION_COOKIE}={token}"
+
+
+def hook_event(
+    type_: str,
+    *,
+    cookie: str | None = None,
+    origin: str | None = "http://testserver",  # tests' app origin (conftest.TEST_ORIGIN)
+    metadata: dict[str, str] | None = None,
+    size: int | None = 1000,
+    offset: int = 0,
+    upload_id: str | None = None,
+    deferred: bool = False,
+) -> dict[str, Any]:
+    """A tusd v2 hook request body. Header holds the *browser's* request headers."""
+    header: dict[str, list[str]] = {"Tus-Resumable": ["1.0.0"]}
+    if origin is not None:
+        header["Origin"] = [origin]
+    if cookie is not None:
+        header["Cookie"] = [f"theme=dark; {cookie}"]
+    return {
+        "Type": type_,
+        "Event": {
+            "Upload": {
+                "ID": upload_id,
+                "Size": size,
+                "SizeIsDeferred": deferred,
+                "Offset": offset,
+                "MetaData": metadata or {},
+                "IsPartial": False,
+                "IsFinal": False,
+                "PartialUploads": None,
+                "Storage": None,
+            },
+            "HTTPRequest": {
+                "Method": "POST",
+                "URI": "/uploads/",
+                "RemoteAddr": "127.0.0.1:54321",
+                "Header": header,
+            },
+        },
+    }
