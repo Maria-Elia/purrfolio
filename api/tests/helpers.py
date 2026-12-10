@@ -1,8 +1,11 @@
 import re
+import subprocess
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 from httpx import AsyncClient
+from PIL import Image
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.auth.sessions import SESSION_COOKIE, create_session
@@ -131,3 +134,43 @@ def hook_event(
             },
         },
     }
+
+
+GPS_IFD = 0x8825
+
+
+def write_jpeg(
+    path: Path,
+    *,
+    size: tuple[int, int] = (3000, 2000),
+    orientation: int | None = None,
+    gps: bool = True,
+) -> Path:
+    """A JPEG like a phone writes it: EXIF with camera make, optional orientation and GPS."""
+    image = Image.new("RGB", size, (200, 120, 50))
+    exif = Image.Exif()
+    exif[0x010F] = "PhoneMaker"  # Make
+    if orientation is not None:
+        exif[0x0112] = orientation  # Orientation
+    if gps:
+        exif.get_ifd(GPS_IFD).update({1: "N", 2: (35.0, 30.0, 49.7), 3: "E", 4: (24.0, 1.0, 4.8)})
+    image.save(path, "JPEG", exif=exif, quality=90)
+    return path
+
+
+def write_video(
+    path: Path, *, seconds: float, size: str = "1280x960", tags: dict[str, str] | None = None
+) -> Path:
+    """A test MOV video with sound. `tags` become container metadata (like a phone's GPS)."""
+    args = [
+        "ffmpeg", "-nostdin", "-y", "-v", "error",
+        "-f", "lavfi", "-i", f"testsrc2=size={size}:rate=25:duration={seconds}",
+        "-f", "lavfi", "-i", f"sine=frequency=440:duration={seconds}",
+        "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-shortest",
+    ]  # fmt: skip
+    for key, value in (tags or {}).items():
+        args += ["-metadata", f"{key}={value}"]
+    args += ["-movflags", "use_metadata_tags", "-f", "mov", str(path)]
+    subprocess.run(args, check=True, capture_output=True)
+    return path
