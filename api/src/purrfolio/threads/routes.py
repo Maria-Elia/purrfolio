@@ -14,6 +14,7 @@ from purrfolio.models.user import User
 from purrfolio.policy import Action, can
 from purrfolio.ratelimit import hit
 from purrfolio.threads.access import participants
+from purrfolio.threads.notify import notify_new_message
 from purrfolio.threads.schemas import MessageIn, ThreadDetailOut, ThreadOut
 from purrfolio.threads.service import (
     add_message,
@@ -57,9 +58,11 @@ async def ask_question(
     if thread is None and not await is_public(db, cat_id):
         raise not_found()
     await _count_message(db, actor, now)
+    new_thread = False
     if thread is None:
-        thread, _ = await open_thread(db, cat_id, actor.id, now=now)
+        thread, new_thread = await open_thread(db, cat_id, actor.id, now=now)
     await add_message(db, thread, actor, body.body, now=now)
+    await notify_new_message(db, thread, actor, new_thread=new_thread, now=now)
     await db.commit()
     return await thread_detail(db, thread, actor)
 
@@ -97,5 +100,6 @@ async def post_message(
     now = utcnow()
     await _count_message(db, actor, now)
     await add_message(db, thread, actor, body.body, now=now)
+    await notify_new_message(db, thread, actor, new_thread=False, now=now)
     await db.commit()
     return await thread_detail(db, thread, actor)
