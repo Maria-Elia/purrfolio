@@ -6,8 +6,10 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from purrfolio import audit, health, settings_store
 from purrfolio.auth import routes as auth_routes
+from purrfolio.cats import routes as cat_routes
 from purrfolio.config import Settings, get_settings
 from purrfolio.db import make_engine, make_sessionmaker
+from purrfolio.errors import InvalidInput, invalid_input_handler
 from purrfolio.mail.sender import make_email_sender
 from purrfolio.origin import add_origin_check
 from purrfolio.users import routes as user_routes
@@ -32,10 +34,12 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
     app.state.sessionmaker = sessionmaker
     app.state.email_sender = make_email_sender(settings)
     add_origin_check(app, settings.app_origin)
+    app.add_exception_handler(InvalidInput, invalid_input_handler)
 
     app.include_router(health.router)
     app.include_router(auth_routes.router)
     app.include_router(user_routes.router)
     app.include_router(audit.router)
     app.include_router(settings_store.router)
+    app.include_router(cat_routes.router)
     return app

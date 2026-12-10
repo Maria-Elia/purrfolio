@@ -1,0 +1,97 @@
+"""Loading cats with their computed values (public, completeness) in few queries."""
+
+import uuid
+from collections import defaultdict
+from dataclasses import dataclass
+from typing import Any
+
+from pydantic import BaseModel
+from sqlalchemy import ColumnElement, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from purrfolio.cats.rules import completeness
+from purrfolio.cats.schemas import CatOut, GalleryCatOut, VaccinationOut
+from purrfolio.cats.visibility import has_ready_photo, public_clause, publish_mode
+from purrfolio.errors import not_found
+from purrfolio.models.cat import Cat, Vaccination
+from purrfolio.models.user import User
+from purrfolio.policy import Action, can
+
+
+@dataclass(frozen=True)
+class CatRow:
+    cat: Cat
+    is_public: bool
+    has_photo: bool
+    vaccinations: list[Vaccination]
+
+
+async def load_cats(
+    db: AsyncSession,
+    *where: ColumnElement[bool],
+    limit: int | None = None,
+    offset: int = 0,
+) -> list[CatRow]:
+    """Cats matching `where`, newest first, with `is_public` and `has_photo` computed
+    in the same query and vaccinations loaded in one more."""
+    stmt = (
+        select(
+            Cat,
+            public_clause(await publish_mode(db)).label("is_public"),
+            has_ready_photo().label("has_photo"),
+        )
+        .where(*where)
+        .order_by(Cat.created_at.desc(), Cat.id)
+        .offset(offset)
+        .limit(limit)
+    )
+    rows = (await db.execute(stmt)).all()
+
+    by_cat: dict[uuid.UUID, list[Vaccination]] = defaultdict(list)
+    cat_ids = [cat.id for cat, _, _ in rows]
+    if cat_ids:
+        vaccinations = await db.execute(
+            select(Vaccination)
+            .where(Vaccination.cat_id.in_(cat_ids))
+            .order_by(Vaccination.given_on)
+        )
+        for vaccination in vaccinations.scalars():
+            by_cat[vaccination.cat_id].append(vaccination)
+
+    return [
+        CatRow(cat=cat, is_public=bool(public), has_photo=bool(photo), vaccinations=by_cat[cat.id])
+        for cat, public, photo in rows
+    ]
+
+
+def _attributes(cat: Cat, schema: type[BaseModel]) -> dict[str, Any]:
+    return {field: getattr(cat, field) for field in schema.model_fields if hasattr(Cat, field)}
+
+
+def _vaccinations(row: CatRow) -> list[VaccinationOut]:
+    return [VaccinationOut.model_validate(v) for v in row.vaccinations]
+
+
+def to_cat_out(row: CatRow, viewer: User) -> CatOut:
+    score = completeness(row.cat, has_photo=row.has_photo, has_vaccination=bool(row.vaccinations))
+    data = _attributes(row.cat, CatOut)
+    if not can(viewer, Action.VIEW_ADOPTION_DETAILS, row.cat):
+        data["adoption_details"] = None
+    return CatOut(
+        **data,
+        vaccinations=_vaccinations(row),
+        is_public=row.is_public,
+        completeness=score.percent,
+        missing=list(score.missing),
+    )
+
+
+def to_gallery_out(row: CatRow) -> GalleryCatOut:
+    return GalleryCatOut(**_attributes(row.cat, GalleryCatOut), vaccinations=_vaccinations(row))
+
+
+async def cat_out(db: AsyncSession, cat_id: uuid.UUID, viewer: User) -> CatOut:
+    rows = await load_cats(db, Cat.id == cat_id)
+    if not rows:
+        raise not_found()
+    return to_cat_out(rows[0], viewer)
