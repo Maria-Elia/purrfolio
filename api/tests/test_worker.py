@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from purrfolio.config import Settings
 from purrfolio.db import make_sessionmaker
 from purrfolio.jobs import JobType, enqueue
+from purrfolio.mail.sender import MemoryEmailSender
 from purrfolio.media.files import output_names
 from purrfolio.models.job import Job, JobStatus
 from purrfolio.models.media import Media, MediaKind, MediaStatus
@@ -27,7 +28,7 @@ def sessionmaker(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
 
 @pytest.fixture
 def handlers(settings: Settings) -> dict[str, JobHandler]:
-    return make_handlers(settings)
+    return make_handlers(settings, MemoryEmailSender())
 
 
 def at(moment: datetime) -> Callable[[], datetime]:

@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.config import Settings
 from purrfolio.jobs import JobType, PermanentJobError
+from purrfolio.mail.notifications import build_email
+from purrfolio.mail.sender import EmailSender
 from purrfolio.media.files import new_key, output_names
 from purrfolio.media.processing import InvalidMediaError, process_photo, process_video
 from purrfolio.models.media import Media, MediaKind, MediaStatus
@@ -72,7 +74,17 @@ async def mark_failed(db: AsyncSession, payload: dict[str, Any], *, settings: Se
     _remove(settings.upload_dir, _upload_files(media.upload_id))
 
 
-def make_handlers(settings: Settings) -> dict[str, JobHandler]:
+async def send_email(
+    db: AsyncSession, payload: dict[str, Any], *, app_url: str, mailer: EmailSender
+) -> None:
+    """Render and send a notification. A sending error raises, so the job is retried.
+    Delivery is at least once: a crash after sending and before the commit sends again."""
+    email = await build_email(db, payload, app_url=app_url)
+    if email is not None:
+        await mailer.send(email)
+
+
+def make_handlers(settings: Settings, mailer: EmailSender) -> dict[str, JobHandler]:
     async def run_process_media(db: AsyncSession, payload: dict[str, Any]) -> None:
         await process_media(db, payload, settings=settings)
 
@@ -82,7 +94,11 @@ def make_handlers(settings: Settings) -> dict[str, JobHandler]:
     async def run_nightly_job(db: AsyncSession, payload: dict[str, Any]) -> None:
         await run_nightly(db, settings=settings, now=utcnow())
 
+    async def run_send_email(db: AsyncSession, payload: dict[str, Any]) -> None:
+        await send_email(db, payload, app_url=settings.app_url, mailer=mailer)
+
     return {
         JobType.PROCESS_MEDIA.value: JobHandler(run_process_media, give_up_process_media),
         JobType.NIGHTLY.value: JobHandler(run_nightly_job),
+        JobType.SEND_EMAIL.value: JobHandler(run_send_email),
     }

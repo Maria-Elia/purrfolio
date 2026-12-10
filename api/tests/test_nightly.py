@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.config import Settings
 from purrfolio.jobs import JobType
+from purrfolio.mail.sender import MemoryEmailSender
 from purrfolio.media.files import new_key
 from purrfolio.models.auth import AuthSession, LoginCode
 from purrfolio.models.media import Media, MediaKind, MediaStatus
@@ -156,4 +157,4 @@ async def test_files_of_deleted_media_are_collected(db: AsyncSession, settings: 
 
 
 def test_nightly_job_is_registered(settings: Settings) -> None:
-    assert JobType.NIGHTLY.value in make_handlers(settings)
+    assert JobType.NIGHTLY.value in make_handlers(settings, MemoryEmailSender())

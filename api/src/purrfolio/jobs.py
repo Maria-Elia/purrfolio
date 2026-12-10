@@ -31,6 +31,7 @@ MAX_ERROR_LENGTH = 2000
 class JobType(StrEnum):
     PROCESS_MEDIA = "process_media"
     NIGHTLY = "nightly"
+    SEND_EMAIL = "send_email"
 
 
 class PermanentJobError(Exception):

@@ -6,6 +6,7 @@ import os
 
 from purrfolio.config import get_settings
 from purrfolio.db import make_engine, make_sessionmaker
+from purrfolio.mail.sender import make_email_sender
 from purrfolio.worker.handlers import make_handlers
 from purrfolio.worker.runner import run_forever
 
@@ -16,7 +17,11 @@ async def main() -> None:
     settings.media_dir.mkdir(parents=True, exist_ok=True)
     engine = make_engine(settings.database_url)
     try:
-        await run_forever(make_sessionmaker(engine), make_handlers(settings), settings.database_url)
+        await run_forever(
+            make_sessionmaker(engine),
+            make_handlers(settings, make_email_sender(settings)),
+            settings.database_url,
+        )
     finally:
         await engine.dispose()
 

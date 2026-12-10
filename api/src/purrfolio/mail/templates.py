@@ -1,4 +1,10 @@
-"""Plain DE/EN email texts. Replaced by Babel-based templates in plan 4."""
+"""Plain-text DE/EN email texts.
+
+Emails never contain message text or names written by other users: copied into an
+email from our own domain, "pay at evil.example" would look like it came from us.
+User-written values that do appear (cat names) go through one_line() first."""
+
+from datetime import date
 
 Template = dict[str, tuple[str, str]]
 
@@ -33,6 +39,95 @@ INVITE: Template = {
         "You'll get a code by email, no password needed.",
     ),
 }
+
+NEW_MESSAGE: Template = {
+    "de": (
+        "Neue Nachricht zu {cat}",
+        "Hallo,\n\nes gibt Neues im Gespräch über {cat}.\n\nZum Gespräch: {link}\n",
+    ),
+    "en": (
+        "New message about {cat}",
+        "Hi,\n\nthere's something new in the conversation about {cat}.\n\n"
+        "Open the conversation: {link}\n",
+    ),
+}
+
+NEW_THREAD: Template = {
+    "de": (
+        "Neue Frage zu {cat}",
+        "Hallo,\n\njemand hat eine neue Frage zu {cat} gestellt.\n\n"
+        "Zum Gespräch: {link}\n\n"
+        "Diese E-Mails kannst du in deinem Konto abbestellen: {account_link}\n",
+    ),
+    "en": (
+        "New question about {cat}",
+        "Hi,\n\nsomeone asked a new question about {cat}.\n\n"
+        "Open the conversation: {link}\n\n"
+        "You can turn these emails off in your account: {account_link}\n",
+    ),
+}
+
+UNANSWERED: Template = {
+    "de": (
+        "Unbeantwortete Fragen in Purrfolio",
+        "Hallo,\n\ndiese Fragen warten seit über {hours} Stunden auf eine Antwort:\n\n"
+        "{items}\n\n"
+        "Diese E-Mails kannst du in deinem Konto abbestellen: {account_link}\n",
+    ),
+    "en": (
+        "Unanswered questions in Purrfolio",
+        "Hi,\n\nthese questions have been waiting for an answer "
+        "for more than {hours} hours:\n\n"
+        "{items}\n\n"
+        "You can turn these emails off in your account: {account_link}\n",
+    ),
+}
+
+DELETION_REMINDER: Template = {
+    "de": (
+        "Dein Purrfolio-Konto wird bald gelöscht",
+        "Hallo,\n\ndu warst länger nicht in Purrfolio. Ab dem {date} werden dein Konto "
+        "und deine Fragen automatisch gelöscht.\n\n"
+        "Suchst du noch? Melde dich einfach an, dann bleibt alles erhalten: {link}\n\n"
+        "Wenn nicht, musst du nichts tun.\n",
+    ),
+    "en": (
+        "Your Purrfolio account will be deleted soon",
+        "Hi,\n\nyou haven't been on Purrfolio for a while. From {date}, your account "
+        "and your questions will be deleted automatically.\n\n"
+        "Still looking? Just log in and everything stays: {link}\n\n"
+        "If not, there's nothing you need to do.\n",
+    ),
+}
+
+MONTHS_EN = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
+
+
+def one_line(value: str, limit: int = 60) -> str:
+    """A user-written value made safe for a subject line: printable characters only,
+    whitespace collapsed, at most `limit` characters."""
+    printable = "".join(ch if ch.isprintable() else " " for ch in value)
+    text = " ".join(printable.split())
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def format_date(day: date, language: str) -> str:
+    if language == "en":
+        return f"{day.day} {MONTHS_EN[day.month - 1]} {day.year}"
+    return f"{day.day:02d}.{day.month:02d}.{day.year}"
 
 
 def render(template: Template, language: str, **values: object) -> tuple[str, str]:
