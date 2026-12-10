@@ -14,6 +14,7 @@ from purrfolio.mail.sender import Email
 from purrfolio.models.cat import Cat, DatePrecision, Sex
 from purrfolio.models.media import Media, MediaKind, MediaStatus
 from purrfolio.models.setting import Setting
+from purrfolio.models.thread import Message, Thread
 from purrfolio.models.user import Role, User
 from purrfolio.timeutil import utcnow
 
@@ -174,3 +175,26 @@ def write_video(
     args += ["-movflags", "use_metadata_tags", "-f", "mov", str(path)]
     subprocess.run(args, check=True, capture_output=True)
     return path
+
+
+async def make_thread(db: AsyncSession, cat: Cat, adopter: User, **fields: Any) -> Thread:
+    thread = Thread(cat_id=cat.id, adopter_id=adopter.id, **fields)
+    db.add(thread)
+    await db.commit()
+    return thread
+
+
+async def write_message(
+    db: AsyncSession,
+    thread: Thread,
+    author: User | None,
+    body: str = "Is she good with dogs?",
+    **fields: Any,
+) -> Message:
+    """A message stored directly, without the API's side effects (waiting state, emails)."""
+    message = Message(
+        thread_id=thread.id, author_id=author.id if author else None, body=body, **fields
+    )
+    db.add(message)
+    await db.commit()
+    return message

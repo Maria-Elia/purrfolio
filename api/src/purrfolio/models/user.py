@@ -15,6 +15,14 @@ class Role(StrEnum):
     ADOPTER = "adopter"
 
 
+class NotifyMode(StrEnum):
+    """Which thread emails an admin gets. Only admins and the operator use it."""
+
+    ALL = "all"  # new questions and unanswered reminders
+    UNANSWERED = "unanswered"  # only unanswered reminders
+    OFF = "off"
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -26,3 +34,13 @@ class User(Base):
     active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     last_active_at: Mapped[datetime | None]
+    notify_mode: Mapped[NotifyMode] = mapped_column(
+        Enum(NotifyMode, name="notify_mode", values_callable=enum_values),
+        default=NotifyMode.ALL,
+        server_default=NotifyMode.ALL.value,
+    )
+    # Adopters only: a deletion date pinned by an admin. Replaces
+    # "last activity + adopter_retention_days" and is not moved by activity.
+    expiry_pinned_at: Mapped[datetime | None]
+    # Adopters only: when the "your account will be deleted" email was queued.
+    expiry_reminded_at: Mapped[datetime | None]
