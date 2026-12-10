@@ -1,0 +1,112 @@
+from collections.abc import Callable
+
+from httpx import AsyncClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from purrfolio.mail.sender import Email
+from purrfolio.models.audit import AuditLog
+from purrfolio.models.user import Role
+from purrfolio.settings_store import get_value
+from tests.helpers import login_as, make_user
+
+
+async def _login(client: AsyncClient, outbox: list[Email], db: AsyncSession, role: Role) -> None:
+    email = f"{role.value}@example.com"
+    await make_user(db, email, role)
+    await login_as(client, outbox, email)
+
+
+async def test_defaults_are_returned(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    await _login(client, outbox, db, Role.ADMIN)
+    r = await client.get("/api/settings")
+    assert r.status_code == 200
+    by_key = {s["key"]: s for s in r.json()}
+    assert by_key["max_videos_per_cat"] == {
+        "key": "max_videos_per_cat",
+        "scope": "operator",
+        "value": 3,
+        "editable": False,
+    }
+    assert by_key["publish_mode"]["value"] == "auto"
+    assert by_key["publish_mode"]["editable"] is True
+
+
+async def test_admin_edits_org_setting(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    await _login(client, outbox, db, Role.ADMIN)
+    r = await client.put("/api/settings/publish_mode", json={"value": "review"})
+    assert r.status_code == 200
+    assert r.json()["value"] == "review"
+    assert await get_value(db, "publish_mode") == "review"
+    audit = (await db.execute(select(AuditLog).where(AuditLog.entity == "setting"))).scalar_one()
+    assert audit.changes == {"publish_mode": ["auto", "review"]}
+
+
+async def test_admin_cannot_edit_operator_setting(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    await _login(client, outbox, db, Role.ADMIN)
+    r = await client.put("/api/settings/max_videos_per_cat", json={"value": 10})
+    assert r.status_code == 404
+    assert await get_value(db, "max_videos_per_cat") == 3
+
+
+async def test_operator_edits_operator_setting(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    await _login(client, outbox, db, Role.OPERATOR)
+    r = await client.put("/api/settings/max_videos_per_cat", json={"value": 5})
+    assert r.status_code == 200
+    assert await get_value(db, "max_videos_per_cat") == 5
+
+
+async def test_invalid_value_is_rejected(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    await _login(client, outbox, db, Role.OPERATOR)
+    assert (
+        await client.put("/api/settings/max_videos_per_cat", json={"value": -1})
+    ).status_code == 422
+    assert (
+        await client.put("/api/settings/publish_mode", json={"value": "sometimes"})
+    ).status_code == 422
+    assert (
+        await client.put("/api/settings/impressum_url", json={"value": "not a url"})
+    ).status_code == 422
+
+
+async def test_url_setting_round_trips_and_can_be_cleared(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    await _login(client, outbox, db, Role.ADMIN)
+    url = "https://www.hope-for-paws-kreta.de/impressum"
+    assert (await client.put("/api/settings/impressum_url", json={"value": url})).json()[
+        "value"
+    ] == url
+    assert (await client.put("/api/settings/impressum_url", json={"value": None})).json()[
+        "value"
+    ] is None
+
+
+async def test_unknown_key_is_404(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    await _login(client, outbox, db, Role.OPERATOR)
+    assert (await client.put("/api/settings/nope", json={"value": 1})).status_code == 404
+
+
+async def test_rescuer_cannot_list_settings(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    await _login(client, outbox, db, Role.RESCUER)
+    assert (await client.get("/api/settings")).status_code == 404
+
+
+async def test_public_settings_need_no_login(make_client: Callable[..., AsyncClient]) -> None:
+    r = await make_client(origin=None).get("/api/settings/public")
+    assert r.status_code == 200
+    assert r.json() == {"impressum_url": None, "privacy_url": None, "publish_mode": "auto"}

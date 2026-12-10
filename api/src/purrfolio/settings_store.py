@@ -1,0 +1,156 @@
+"""Runtime settings. Operator settings affect cost (only the operator may change them);
+org settings affect content (admins may change them)."""
+
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, TypeAdapter, ValidationError
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from purrfolio.audit import record_audit
+from purrfolio.deps import CurrentUser, Db
+from purrfolio.errors import not_found
+from purrfolio.models.setting import Setting
+from purrfolio.models.user import User
+from purrfolio.policy import Action, can
+
+
+class SettingScope(StrEnum):
+    OPERATOR = "operator"
+    ORG = "org"
+
+
+@dataclass(frozen=True)
+class SettingDef:
+    scope: SettingScope
+    default: Any
+    adapter: TypeAdapter[Any]
+
+
+def _setting(scope: SettingScope, default: Any, type_: Any) -> SettingDef:
+    return SettingDef(scope=scope, default=default, adapter=TypeAdapter(type_))
+
+
+def _int(lo: int, hi: int) -> Any:
+    return Annotated[int, Field(ge=lo, le=hi)]
+
+
+OP, ORG = SettingScope.OPERATOR, SettingScope.ORG
+
+REGISTRY: dict[str, SettingDef] = {
+    "max_photos_per_cat": _setting(OP, 10, _int(1, 50)),
+    "max_videos_per_cat": _setting(OP, 3, _int(0, 10)),
+    "max_video_seconds": _setting(OP, 30, _int(5, 120)),
+    "max_video_upload_mb": _setting(OP, 200, _int(10, 2000)),
+    "adopter_retention_days": _setting(OP, 90, _int(7, 730)),
+    "archive_video_grace_days": _setting(OP, 30, _int(0, 365)),
+    "translation_enabled": _setting(OP, False, bool),
+    "translation_monthly_char_cap": _setting(OP, 400_000, _int(0, 10_000_000)),
+    "publish_mode": _setting(ORG, "auto", Literal["auto", "review"]),
+    "impressum_url": _setting(ORG, None, HttpUrl | None),
+    "privacy_url": _setting(ORG, None, HttpUrl | None),
+    "unanswered_thread_hours": _setting(ORG, 48, _int(1, 720)),
+}
+
+PUBLIC_KEYS = ("impressum_url", "privacy_url", "publish_mode")
+
+
+class UnknownSetting(KeyError):
+    pass
+
+
+def _definition(key: str) -> SettingDef:
+    try:
+        return REGISTRY[key]
+    except KeyError:
+        raise UnknownSetting(key) from None
+
+
+async def get_value(db: AsyncSession, key: str) -> Any:
+    definition = _definition(key)
+    row = await db.get(Setting, key)
+    return row.value if row is not None else definition.default
+
+
+async def get_all(db: AsyncSession) -> dict[str, Any]:
+    stored = {s.key: s.value for s in (await db.execute(select(Setting))).scalars()}
+    return {key: stored.get(key, d.default) for key, d in REGISTRY.items()}
+
+
+async def set_value(db: AsyncSession, key: str, raw: Any, *, actor: User) -> Any:
+    """Validate and store a value. Raises UnknownSetting or ValidationError. Caller commits."""
+    definition = _definition(key)
+    value = definition.adapter.dump_python(definition.adapter.validate_python(raw), mode="json")
+    row = await db.get(Setting, key)
+    old = row.value if row is not None else definition.default
+    if row is None:
+        db.add(Setting(key=key, value=value))
+    else:
+        row.value = value
+    await record_audit(
+        db,
+        actor=actor,
+        entity="setting",
+        entity_id=key,
+        action="update",
+        changes={key: [old, value]},
+    )
+    return value
+
+
+def _edit_action(scope: SettingScope) -> Action:
+    return (
+        Action.EDIT_OPERATOR_SETTINGS
+        if scope == SettingScope.OPERATOR
+        else Action.EDIT_ORG_SETTINGS
+    )
+
+
+router = APIRouter(prefix="/api/settings", tags=["settings"])
+
+
+class SettingOut(BaseModel):
+    key: str
+    scope: SettingScope
+    value: Any
+    editable: bool
+
+
+class SettingIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    value: Any
+
+
+@router.get("")
+async def list_settings(db: Db, actor: CurrentUser) -> list[SettingOut]:
+    if not can(actor, Action.VIEW_SETTINGS):
+        raise not_found()
+    values = await get_all(db)
+    return [
+        SettingOut(
+            key=key, scope=d.scope, value=values[key], editable=can(actor, _edit_action(d.scope))
+        )
+        for key, d in REGISTRY.items()
+    ]
+
+
+@router.get("/public")
+async def public_settings(db: Db) -> dict[str, Any]:
+    values = await get_all(db)
+    return {key: values[key] for key in PUBLIC_KEYS}
+
+
+@router.put("/{key}")
+async def update_setting(key: str, body: SettingIn, db: Db, actor: CurrentUser) -> SettingOut:
+    definition = REGISTRY.get(key)
+    if definition is None or not can(actor, _edit_action(definition.scope)):
+        raise not_found()
+    try:
+        value = await set_value(db, key, body.value, actor=actor)
+    except ValidationError:
+        raise HTTPException(status_code=422, detail="Invalid value for this setting") from None
+    await db.commit()
+    return SettingOut(key=key, scope=definition.scope, value=value, editable=True)
