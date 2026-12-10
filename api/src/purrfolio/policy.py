@@ -1,5 +1,6 @@
 """The only place access rules live. Every route asks `can()`; deny by default."""
 
+import uuid
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -16,10 +17,22 @@ class CatDeletion:
     is_public: bool
 
 
+@dataclass(frozen=True)
+class ThreadParticipants:
+    """Resource for thread actions: who takes part in a thread. The cat's rescuer
+    needs the database, so the route loads it (threads.access.participants())."""
+
+    adopter_id: uuid.UUID
+    rescuer_id: uuid.UUID | None
+
+
 class Action(StrEnum):
     INVITE_RESCUER = "invite_rescuer"
     INVITE_ADMIN = "invite_admin"
     DEACTIVATE_USER = "deactivate_user"
+    LIST_USERS = "list_users"
+    PIN_ADOPTER_EXPIRY = "pin_adopter_expiry"
+    DELETE_OWN_ACCOUNT = "delete_own_account"
     VIEW_AUDIT_LOG = "view_audit_log"
     VIEW_SETTINGS = "view_settings"
     EDIT_ORG_SETTINGS = "edit_org_settings"
@@ -34,10 +47,15 @@ class Action(StrEnum):
     REASSIGN_CAT = "reassign_cat"
     VIEW_ADOPTION_DETAILS = "view_adoption_details"
     EXPORT_CATS = "export_cats"
+    ASK_QUESTION = "ask_question"
+    VIEW_THREAD = "view_thread"
+    REPLY_THREAD = "reply_thread"
 
 
 STAFF = frozenset({Role.OPERATOR, Role.ADMIN})
 CAT_KEEPERS = frozenset({Role.OPERATOR, Role.ADMIN, Role.RESCUER})
+# The operator comes from .env and admins are deactivated by the operator.
+SELF_DELETING = frozenset({Role.RESCUER, Role.ADOPTER})
 
 
 def can(user: User | None, action: Action, resource: object | None = None) -> bool:
@@ -47,6 +65,7 @@ def can(user: User | None, action: Action, resource: object | None = None) -> bo
     match action:
         case (
             Action.INVITE_RESCUER
+            | Action.LIST_USERS
             | Action.VIEW_AUDIT_LOG
             | Action.VIEW_SETTINGS
             | Action.EDIT_ORG_SETTINGS
@@ -59,6 +78,12 @@ def can(user: User | None, action: Action, resource: object | None = None) -> bo
             return user.role == Role.OPERATOR
         case Action.DEACTIVATE_USER:
             return isinstance(resource, User) and _can_deactivate(user, resource)
+        case Action.PIN_ADOPTER_EXPIRY:
+            return (
+                isinstance(resource, User) and user.role in STAFF and resource.role == Role.ADOPTER
+            )
+        case Action.DELETE_OWN_ACCOUNT:
+            return user.role in SELF_DELETING
         case Action.CREATE_CAT | Action.VIEW_CATS_INTERNAL:
             return user.role in CAT_KEEPERS
         case Action.EDIT_CAT | Action.ARCHIVE_CAT:
@@ -77,6 +102,10 @@ def can(user: User | None, action: Action, resource: object | None = None) -> bo
             return isinstance(resource, Cat) and _staff_or_own_rescuer(user, resource)
         case Action.DELETE_CAT:
             return isinstance(resource, CatDeletion) and _can_delete(user, resource)
+        case Action.ASK_QUESTION:
+            return user.role == Role.ADOPTER
+        case Action.VIEW_THREAD | Action.REPLY_THREAD:
+            return isinstance(resource, ThreadParticipants) and _takes_part(user, resource)
     return False
 
 
@@ -106,3 +135,14 @@ def _staff_or_own_rescuer(user: User, cat: Cat) -> bool:
     if user.role in STAFF:
         return True
     return user.role == Role.RESCUER and cat.rescuer_id == user.id
+
+
+def _takes_part(user: User, thread: ThreadParticipants) -> bool:
+    """Spec: participants are the adopter, the cat's rescuer and all admins."""
+    if user.role in STAFF:
+        return True
+    if user.role == Role.RESCUER:
+        return thread.rescuer_id == user.id
+    if user.role == Role.ADOPTER:
+        return thread.adopter_id == user.id
+    return False
