@@ -1,5 +1,5 @@
 """Import every model module so Base.metadata is complete (Alembic, tests)."""
 
-from purrfolio.models import audit, user
+from purrfolio.models import audit, auth, rate_limit, user
 
-__all__ = ["audit", "user"]
+__all__ = ["audit", "auth", "rate_limit", "user"]

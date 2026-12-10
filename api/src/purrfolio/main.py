@@ -5,8 +5,10 @@ from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from purrfolio import health
+from purrfolio.auth import routes as auth_routes
 from purrfolio.config import Settings, get_settings
 from purrfolio.db import make_engine, make_sessionmaker
+from purrfolio.mail.sender import make_email_sender
 from purrfolio.users.service import ensure_operator
 
 
@@ -26,6 +28,8 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessionmaker = sessionmaker
+    app.state.email_sender = make_email_sender(settings)
 
     app.include_router(health.router)
+    app.include_router(auth_routes.router)
     return app

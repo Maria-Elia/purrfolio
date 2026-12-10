@@ -14,6 +14,7 @@ from sqlalchemy.pool import NullPool
 import purrfolio.models  # noqa: F401
 from purrfolio.config import Settings
 from purrfolio.db import Base, make_sessionmaker
+from purrfolio.mail.sender import Email, MemoryEmailSender
 from purrfolio.main import create_app
 
 API_DIR = Path(__file__).resolve().parents[1]
@@ -88,3 +89,10 @@ async def make_client(app: FastAPI) -> AsyncIterator[Callable[..., AsyncClient]]
 @pytest.fixture
 def client(make_client: Callable[..., AsyncClient]) -> AsyncClient:
     return make_client()
+
+
+@pytest.fixture
+def outbox(app: FastAPI) -> list[Email]:
+    sender = app.state.email_sender
+    assert isinstance(sender, MemoryEmailSender)
+    return sender.outbox
