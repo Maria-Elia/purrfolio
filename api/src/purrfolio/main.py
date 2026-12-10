@@ -18,6 +18,7 @@ from purrfolio.media import delivery as media_delivery
 from purrfolio.media import hooks as media_hooks
 from purrfolio.media import routes as media_routes
 from purrfolio.origin import add_origin_check
+from purrfolio.threads import routes as thread_routes
 from purrfolio.users import routes as user_routes
 from purrfolio.users.service import ensure_operator
 
@@ -55,4 +56,5 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
     app.include_router(media_hooks.router)
     app.include_router(media_routes.router)
     app.include_router(media_delivery.router)
+    app.include_router(thread_routes.router)
     return app

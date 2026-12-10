@@ -1,5 +1,6 @@
 import re
 import subprocess
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -198,3 +199,13 @@ async def write_message(
     db.add(message)
     await db.commit()
     return message
+
+
+async def logged_in(
+    make_client: Callable[..., AsyncClient], outbox: list[Email], user: User
+) -> AsyncClient:
+    """A client with a session for `user`. Mind the login rate limit: at most
+    10 logins per test (all test clients share one IP)."""
+    client = make_client()
+    await login_as(client, outbox, user.email)
+    return client
