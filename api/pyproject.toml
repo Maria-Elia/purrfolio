@@ -13,6 +13,7 @@ dependencies = [
     "pydantic>=2.10",
     "pydantic-settings>=2.6",
     "email-validator>=2.2",
+    "openpyxl>=3.1.5",
 ]
 
 [dependency-groups]
@@ -23,6 +24,7 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "pip-audit>=2.7",
+    "types-openpyxl>=3.1.5.20261204",
 ]
 
 [build-system]
