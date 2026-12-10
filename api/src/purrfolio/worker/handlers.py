@@ -13,6 +13,8 @@ from purrfolio.media.files import new_key, output_names
 from purrfolio.media.processing import InvalidMediaError, process_photo, process_video
 from purrfolio.models.media import Media, MediaKind, MediaStatus
 from purrfolio.settings_store import get_value
+from purrfolio.timeutil import utcnow
+from purrfolio.worker.nightly import run_nightly
 from purrfolio.worker.runner import JobHandler
 
 
@@ -77,6 +79,10 @@ def make_handlers(settings: Settings) -> dict[str, JobHandler]:
     async def give_up_process_media(db: AsyncSession, payload: dict[str, Any]) -> None:
         await mark_failed(db, payload, settings=settings)
 
+    async def run_nightly_job(db: AsyncSession, payload: dict[str, Any]) -> None:
+        await run_nightly(db, settings=settings, now=utcnow())
+
     return {
         JobType.PROCESS_MEDIA.value: JobHandler(run_process_media, give_up_process_media),
+        JobType.NIGHTLY.value: JobHandler(run_nightly_job),
     }
