@@ -13,6 +13,7 @@ from purrfolio.models.cat import (
     Sex,
     TriState,
 )
+from purrfolio.models.media import MediaKind, MediaStatus
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -82,6 +83,25 @@ class VaccinationOut(BaseModel):
     given_on: date
 
 
+class MediaOut(BaseModel):
+    """A photo or video. URLs are set once it is ready. For a photo `full_url` is the
+    large photo; for a video it is the poster still."""
+
+    id: uuid.UUID
+    kind: MediaKind
+    status: MediaStatus
+    position: int
+    duration_seconds: float | None
+    thumb_url: str | None
+    full_url: str | None
+    video_url: str | None
+
+
+class MediaOrderIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    media_ids: list[uuid.UUID] = Field(max_length=100)
+
+
 class GalleryCatOut(BaseModel):
     """What anyone may see about a public cat. No rescuer, no adoption details,
     no internal flags."""
@@ -116,6 +136,7 @@ class GalleryCatOut(BaseModel):
     region: str | None
     travel_ready_date: date | None
     vaccinations: list[VaccinationOut]
+    media: list[MediaOut]
 
 
 class CatOut(GalleryCatOut):

@@ -15,6 +15,7 @@ from purrfolio.db import make_engine, make_sessionmaker
 from purrfolio.errors import InvalidInput, invalid_input_handler
 from purrfolio.mail.sender import make_email_sender
 from purrfolio.media import hooks as media_hooks
+from purrfolio.media import routes as media_routes
 from purrfolio.origin import add_origin_check
 from purrfolio.users import routes as user_routes
 from purrfolio.users.service import ensure_operator
@@ -51,4 +52,5 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
     app.include_router(cat_gallery.router)
     app.include_router(cat_export.router)
     app.include_router(media_hooks.router)
+    app.include_router(media_routes.router)
     return app

@@ -55,7 +55,17 @@ REGISTRY: dict[str, SettingDef] = {
     "unanswered_thread_hours": _setting(ORG, 48, _int(1, 720)),
 }
 
-PUBLIC_KEYS = ("impressum_url", "privacy_url", "publish_mode")
+# Shown to anyone: legal links, publish mode, and the upload limits the phone
+# checks before it starts an upload.
+PUBLIC_KEYS = (
+    "impressum_url",
+    "privacy_url",
+    "publish_mode",
+    "max_photos_per_cat",
+    "max_videos_per_cat",
+    "max_video_seconds",
+    "max_video_upload_mb",
+)
 
 
 class UnknownSetting(KeyError):

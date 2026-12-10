@@ -10,10 +10,12 @@ from sqlalchemy import ColumnElement, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.cats.rules import completeness
-from purrfolio.cats.schemas import CatOut, GalleryCatOut, VaccinationOut
+from purrfolio.cats.schemas import CatOut, GalleryCatOut, MediaOut, VaccinationOut
 from purrfolio.cats.visibility import has_ready_photo, public_clause, publish_mode
 from purrfolio.errors import not_found
+from purrfolio.media.files import media_url
 from purrfolio.models.cat import Cat, Vaccination
+from purrfolio.models.media import Media, MediaKind, MediaStatus
 from purrfolio.models.user import User
 from purrfolio.policy import Action, can
 
@@ -24,6 +26,7 @@ class CatRow:
     is_public: bool
     has_photo: bool
     vaccinations: list[Vaccination]
+    media: list[Media]
 
 
 async def load_cats(
@@ -48,6 +51,7 @@ async def load_cats(
     rows = (await db.execute(stmt)).all()
 
     by_cat: dict[uuid.UUID, list[Vaccination]] = defaultdict(list)
+    media_by_cat: dict[uuid.UUID, list[Media]] = defaultdict(list)
     cat_ids = [cat.id for cat, _, _ in rows]
     if cat_ids:
         vaccinations = await db.execute(
@@ -57,9 +61,22 @@ async def load_cats(
         )
         for vaccination in vaccinations.scalars():
             by_cat[vaccination.cat_id].append(vaccination)
+        media_rows = await db.execute(
+            select(Media)
+            .where(Media.cat_id.in_(cat_ids))
+            .order_by(Media.position, Media.created_at)
+        )
+        for item in media_rows.scalars():
+            media_by_cat[item.cat_id].append(item)
 
     return [
-        CatRow(cat=cat, is_public=bool(public), has_photo=bool(photo), vaccinations=by_cat[cat.id])
+        CatRow(
+            cat=cat,
+            is_public=bool(public),
+            has_photo=bool(photo),
+            vaccinations=by_cat[cat.id],
+            media=media_by_cat[cat.id],
+        )
         for cat, public, photo in rows
     ]
 
@@ -72,6 +89,28 @@ def _vaccinations(row: CatRow) -> list[VaccinationOut]:
     return [VaccinationOut.model_validate(v) for v in row.vaccinations]
 
 
+def to_media_out(media: Media) -> MediaOut:
+    thumb_url = full_url = video_url = None
+    if media.status == MediaStatus.READY and media.file_key:
+        key = media.file_key
+        thumb_url = media_url(f"{key}-thumb.webp")
+        if media.kind == MediaKind.PHOTO:
+            full_url = media_url(f"{key}-full.webp")
+        else:
+            full_url = media_url(f"{key}-poster.webp")
+            video_url = media_url(f"{key}.mp4")
+    return MediaOut(
+        id=media.id,
+        kind=media.kind,
+        status=media.status,
+        position=media.position,
+        duration_seconds=media.duration_seconds,
+        thumb_url=thumb_url,
+        full_url=full_url,
+        video_url=video_url,
+    )
+
+
 def to_cat_out(row: CatRow, viewer: User) -> CatOut:
     score = completeness(row.cat, has_photo=row.has_photo, has_vaccination=bool(row.vaccinations))
     data = _attributes(row.cat, CatOut)
@@ -80,6 +119,7 @@ def to_cat_out(row: CatRow, viewer: User) -> CatOut:
     return CatOut(
         **data,
         vaccinations=_vaccinations(row),
+        media=[to_media_out(m) for m in row.media],
         is_public=row.is_public,
         completeness=score.percent,
         missing=list(score.missing),
@@ -87,7 +127,11 @@ def to_cat_out(row: CatRow, viewer: User) -> CatOut:
 
 
 def to_gallery_out(row: CatRow) -> GalleryCatOut:
-    return GalleryCatOut(**_attributes(row.cat, GalleryCatOut), vaccinations=_vaccinations(row))
+    return GalleryCatOut(
+        **_attributes(row.cat, GalleryCatOut),
+        vaccinations=_vaccinations(row),
+        media=[to_media_out(m) for m in row.media if m.status == MediaStatus.READY],
+    )
 
 
 async def cat_out(db: AsyncSession, cat_id: uuid.UUID, viewer: User) -> CatOut:

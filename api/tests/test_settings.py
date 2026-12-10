@@ -109,4 +109,12 @@ async def test_rescuer_cannot_list_settings(
 async def test_public_settings_need_no_login(make_client: Callable[..., AsyncClient]) -> None:
     r = await make_client(origin=None).get("/api/settings/public")
     assert r.status_code == 200
-    assert r.json() == {"impressum_url": None, "privacy_url": None, "publish_mode": "auto"}
+    assert r.json() == {
+        "impressum_url": None,
+        "privacy_url": None,
+        "publish_mode": "auto",
+        "max_photos_per_cat": 10,
+        "max_videos_per_cat": 3,
+        "max_video_seconds": 30,
+        "max_video_upload_mb": 200,
+    }
