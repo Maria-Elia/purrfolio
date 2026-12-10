@@ -1,12 +1,25 @@
 import re
+from datetime import date
+from typing import Any
 
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.mail.sender import Email
+from purrfolio.models.cat import Cat, DatePrecision, Sex
+from purrfolio.models.media import Media, MediaKind, MediaStatus
+from purrfolio.models.setting import Setting
 from purrfolio.models.user import Role, User
 
 CODE_RE = re.compile(r"\b(\d{6})\b")
+
+# The publish minimum, apart from the photo (see make_public_cat).
+PUBLISHABLE: dict[str, Any] = {
+    "name": "Luna",
+    "sex": Sex.FEMALE,
+    "birth_date": date(2026, 3, 1),
+    "birth_date_precision": DatePrecision.MONTH,
+}
 
 
 async def make_user(
@@ -33,3 +46,35 @@ async def login_as(client: AsyncClient, outbox: list[Email], email: str) -> None
         "/api/auth/verify-code", json={"email": email, "code": match.group(1)}
     )
     assert response.status_code == 200, response.text
+
+
+async def make_cat(db: AsyncSession, rescuer: User | None, **fields: Any) -> Cat:
+    cat = Cat(rescuer_id=rescuer.id if rescuer else None, **fields)
+    db.add(cat)
+    await db.commit()
+    return cat
+
+
+async def add_media(
+    db: AsyncSession,
+    cat: Cat,
+    *,
+    kind: MediaKind = MediaKind.PHOTO,
+    status: MediaStatus = MediaStatus.READY,
+) -> Media:
+    media = Media(cat_id=cat.id, kind=kind, status=status)
+    db.add(media)
+    await db.commit()
+    return media
+
+
+async def make_public_cat(db: AsyncSession, rescuer: User | None, **fields: Any) -> Cat:
+    """A cat that meets the publish minimum, with one ready photo. `fields` override."""
+    cat = await make_cat(db, rescuer, **{**PUBLISHABLE, **fields})
+    await add_media(db, cat)
+    return cat
+
+
+async def set_setting(db: AsyncSession, key: str, value: Any) -> None:
+    db.add(Setting(key=key, value=value))
+    await db.commit()

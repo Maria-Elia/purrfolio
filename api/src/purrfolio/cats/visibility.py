@@ -1,0 +1,47 @@
+"""The publish rule as SQL, so lists filter in the database and never load hidden cats."""
+
+import uuid
+
+from sqlalchemy import ColumnElement, and_, exists, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from purrfolio.models.cat import SETTABLE_STATUSES, Cat
+from purrfolio.models.media import Media, MediaKind, MediaStatus
+from purrfolio.settings_store import get_value
+
+
+def has_ready_photo() -> ColumnElement[bool]:
+    return exists().where(
+        Media.cat_id == Cat.id,
+        Media.kind == MediaKind.PHOTO,
+        Media.status == MediaStatus.READY,
+    )
+
+
+def public_clause(publish_mode: str) -> ColumnElement[bool]:
+    """Spec: minimum filled out (ready photo, name, sex, birth date) AND not kept hidden
+    AND not archived AND an active status AND (auto mode, or published in review mode).
+    Sex "unknown" counts as filled out; only an empty sex blocks publishing."""
+    conditions: list[ColumnElement[bool]] = [
+        has_ready_photo(),
+        Cat.name.is_not(None),
+        Cat.sex.is_not(None),
+        Cat.birth_date.is_not(None),
+        Cat.keep_hidden.is_(False),
+        Cat.archived_at.is_(None),
+        Cat.status.in_(list(SETTABLE_STATUSES)),
+    ]
+    if publish_mode == "review":
+        conditions.append(Cat.published_at.is_not(None))
+    return and_(*conditions)
+
+
+async def publish_mode(db: AsyncSession) -> str:
+    mode: str = await get_value(db, "publish_mode")
+    return mode
+
+
+async def is_public(db: AsyncSession, cat_id: uuid.UUID) -> bool:
+    clause = public_clause(await publish_mode(db))
+    result = await db.execute(select(exists().where(Cat.id == cat_id, clause)))
+    return bool(result.scalar())
