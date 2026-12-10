@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from purrfolio import audit, health, settings_store
 from purrfolio.auth import routes as auth_routes
+from purrfolio.cats import lifecycle as cat_lifecycle
 from purrfolio.cats import routes as cat_routes
 from purrfolio.config import Settings, get_settings
 from purrfolio.db import make_engine, make_sessionmaker
@@ -42,4 +43,5 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
     app.include_router(audit.router)
     app.include_router(settings_store.router)
     app.include_router(cat_routes.router)
+    app.include_router(cat_lifecycle.router)
     return app
