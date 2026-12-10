@@ -1,4 +1,6 @@
 name: purrfolio-dev
+# Start from the repo root, so ${HOOK_SECRET} is read from .env:
+#   docker compose --env-file .env -f deploy/docker-compose.dev.yml up -d
 services:
   postgres:
     image: postgres:17-alpine
@@ -11,6 +13,21 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./dev/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+
+  tusd:
+    image: tusproject/tusd:v2.10.4
+    command:
+      - -upload-dir=/data/uploads
+      - -base-path=/uploads/
+      - -behind-proxy
+      - -disable-download
+      - -max-size=2147483648
+      - -hooks-http=http://host.docker.internal:8000/internal/tusd-hooks?secret=${HOOK_SECRET:?set HOOK_SECRET in .env}
+      - -hooks-enabled-events=pre-create,post-finish,post-terminate
+    ports:
+      - "127.0.0.1:1080:8080"
+    volumes:
+      - ../data/uploads:/data/uploads
 
 volumes:
   pgdata:

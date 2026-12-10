@@ -1,0 +1,39 @@
+# Purrfolio behind Caddy (shared by all projects on the server). Verified in plan 6.
+# /internal/* is deliberately not routed: tusd and Caddy reach the API directly.
+purrfolio.example.org {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	# Resumable uploads. Caddy streams request bodies and sets X-Forwarded-*,
+	# which tusd uses with -behind-proxy.
+	handle /uploads/* {
+		reverse_proxy tusd:8080 {
+			flush_interval -1
+		}
+	}
+
+	# Media files: the API decides, Caddy serves from disk.
+	handle /media/* {
+		route {
+			request_header -X-Media-Cache-Control
+			forward_auth api:8000 {
+				uri /internal/media-auth
+				copy_headers X-Media-Cache-Control
+			}
+			header Cache-Control {http.request.header.X-Media-Cache-Control}
+			header X-Content-Type-Options nosniff
+			root * /srv
+			file_server
+		}
+	}
+
+	# The PWA (plan 5).
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}

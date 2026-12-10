@@ -8,15 +8,16 @@ Status: early development.
 
 ## Development
 
-Requirements: [uv](https://docs.astral.sh/uv/), Docker.
+Requirements: [uv](https://docs.astral.sh/uv/), Docker, ffmpeg (`winget install Gyan.FFmpeg`).
 
 ```powershell
-docker compose -f deploy/docker-compose.dev.yml up -d   # Postgres on localhost:5433
-Copy-Item .env.example .env                              # then fill in SECRET_KEY and OPERATOR_EMAIL
+Copy-Item .env.example .env   # then fill in SECRET_KEY, OPERATOR_EMAIL and HOOK_SECRET
+docker compose --env-file .env -f deploy/docker-compose.dev.yml up -d   # Postgres :5433, tusd :1080
 cd api
 uv sync
 uv run alembic upgrade head
-uv run uvicorn purrfolio.main:create_app --factory --reload
+uv run uvicorn purrfolio.main:create_app --factory --reload   # API :8000
+uv run python -m purrfolio.worker                             # in a second shell
 ```
 
 Tests: `cd api; uv run pytest`
