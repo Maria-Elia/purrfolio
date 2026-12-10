@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from purrfolio import health
 from purrfolio.config import Settings, get_settings
 from purrfolio.db import make_engine, make_sessionmaker
+from purrfolio.users.service import ensure_operator
 
 
 def create_app(settings: Settings | None = None, engine: AsyncEngine | None = None) -> FastAPI:
@@ -16,6 +17,8 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        async with sessionmaker() as session:
+            await ensure_operator(session, settings.operator_email)
         yield
         await engine.dispose()
 

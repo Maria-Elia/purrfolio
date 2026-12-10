@@ -19,7 +19,8 @@ from purrfolio.main import create_app
 API_DIR = Path(__file__).resolve().parents[1]
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
-    "postgresql+asyncpg://purrfolio:purrfolio@localhost:5433/purrfolio_test",
+    # 127.0.0.1, not localhost: on Windows "localhost" tries IPv6 first and stalls.
+    "postgresql+asyncpg://purrfolio:purrfolio@127.0.0.1:5433/purrfolio_test",
 )
 TEST_ORIGIN = "http://testserver"
 
