@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.audit import record_audit
-from purrfolio.deps import CurrentUser, Db
+from purrfolio.deps import AppSettings, CurrentUser, Db
 from purrfolio.errors import not_found
 from purrfolio.models.setting import Setting
 from purrfolio.models.user import User
@@ -147,10 +147,26 @@ async def list_settings(db: Db, actor: CurrentUser) -> list[SettingOut]:
     ]
 
 
+class PublicSettingsOut(BaseModel):
+    org_name: str
+    regions: list[str]
+    impressum_url: str | None
+    privacy_url: str | None
+    publish_mode: Literal["auto", "review"]
+    max_photos_per_cat: int
+    max_videos_per_cat: int
+    max_video_seconds: int
+    max_video_upload_mb: int
+
+
 @router.get("/public")
-async def public_settings(db: Db) -> dict[str, Any]:
+async def public_settings(db: Db, settings: AppSettings) -> PublicSettingsOut:
     values = await get_all(db)
-    return {key: values[key] for key in PUBLIC_KEYS}
+    return PublicSettingsOut(
+        org_name=settings.org_name,
+        regions=settings.region_list,
+        **{key: values[key] for key in PUBLIC_KEYS},
+    )
 
 
 @router.put("/{key}")

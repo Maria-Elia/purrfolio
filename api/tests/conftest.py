@@ -49,6 +49,7 @@ def settings(database_url: str, tmp_path: Path) -> Settings:
         secret_key="test-secret-key-that-is-long-enough-123",
         operator_email="operator@example.com",
         app_url=TEST_ORIGIN,
+        org_name="Test Rescue",
         mail_backend="memory",
         hook_secret=HOOK_SECRET,
         upload_dir=upload_dir,

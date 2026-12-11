@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     operator_email: EmailStr
     app_url: str = "http://localhost:5173"
 
+    # The rescue's name, shown in the app.
+    org_name: str = "Purrfolio"
+
     # Comma-separated option lists, local to each rescue organization.
     regions: str = "Chania,Rethymno,Heraklion,Lasithi"
     vaccines: str = "Rabies,RCP,FeLV,Other"

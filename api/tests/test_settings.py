@@ -4,6 +4,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from purrfolio.config import Settings
 from purrfolio.mail.sender import Email
 from purrfolio.models.audit import AuditLog
 from purrfolio.models.user import Role
@@ -106,10 +107,14 @@ async def test_rescuer_cannot_list_settings(
     assert (await client.get("/api/settings")).status_code == 404
 
 
-async def test_public_settings_need_no_login(make_client: Callable[..., AsyncClient]) -> None:
+async def test_public_settings_need_no_login(
+    make_client: Callable[..., AsyncClient], settings: Settings
+) -> None:
     r = await make_client(origin=None).get("/api/settings/public")
     assert r.status_code == 200
     assert r.json() == {
+        "org_name": "Test Rescue",
+        "regions": settings.region_list,
         "impressum_url": None,
         "privacy_url": None,
         "publish_mode": "auto",
