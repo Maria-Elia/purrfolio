@@ -1,0 +1,48 @@
+.line path,
+.edge path {
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 2.1px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.line {
+  display: flex;
+  height: 74px;
+  overflow: hidden;
+}
+
+.line svg {
+  flex: none;
+  height: 74px;
+  overflow: visible;
+}
+
+.line .before {
+  flex: 1;
+  min-width: 0;
+}
+
+.cat {
+  width: 160px;
+}
+
+/* Keeps the cat above the right edge of the gallery. */
+.line .after {
+  width: max(32px, calc(50% - 540px));
+}
+
+.edge {
+  position: absolute;
+  inset: auto 0 -1px;
+  width: 100%;
+  height: 44px;
+  pointer-events: none;
+}
+
+.edge .ground {
+  fill: var(--ground);
+  stroke: none;
+}

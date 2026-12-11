@@ -71,3 +71,23 @@ test("more cats load on request", async () => {
   expect(await screen.findByRole("link", { name: /Cat24/ })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Mehr Katzen" })).toBeNull();
 });
+
+test("a cat with a story in the visitor's language opens the page", async () => {
+  mockApi({
+    "GET /api/gallery": [
+      { ...CAT, id: "a", name: "Aris", description: null },
+      { ...CAT, id: "b", name: "Nikos", description: "Loves the sun.", description_lang: "en" },
+      { ...CAT, id: "c", name: "Zoe", description: "Schläft gern.", description_lang: "de" },
+    ],
+  });
+  renderApp("/");
+  expect(await screen.findByText("Schläft gern.")).toBeVisible();
+  const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+  expect(hrefs.filter((href) => href?.startsWith("/cats/"))).toEqual([
+    "/cats/c",
+    "/cats/a",
+    "/cats/b",
+  ]);
+  expect(screen.queryByText("Loves the sun.")).toBeNull();
+  expect(screen.getByRole("heading", { name: "3 Katzen" })).toBeVisible();
+});

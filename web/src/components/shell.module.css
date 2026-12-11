@@ -11,9 +11,8 @@
   display: flex;
   gap: 6px;
   margin-right: -10px;
-  font-family: var(--display);
   font-weight: 600;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
 }
 
 .links a,
@@ -38,6 +37,21 @@
 .links button:active,
 .back:active {
   transform: scale(0.97);
+}
+
+.ask {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: 12px var(--edge) calc(16px + env(safe-area-inset-bottom));
+  background: var(--ground);
+}
+
+.ask a {
+  display: grid;
+  max-width: calc(760px - 2 * var(--edge));
+  min-height: 54px;
+  margin: 0 auto;
 }
 
 .main {

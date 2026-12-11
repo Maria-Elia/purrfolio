@@ -1,41 +1,42 @@
 # Design
 
-"Evening on Crete". Purrfolio's look is its own; each rescue adds its name and logo in the footer.
+Calm, warm and credible. The cats' photos bring the colour. One pen stroke, which turns into a sleeping cat, gives the app its character. Each rescue adds its name and logo.
 
 ## Colours
 
-Defined in `web/src/styles/base.css`.
+Defined in `web/src/styles/base.css`. Colour appears only as a small accent.
 
 | Token | Value | Use |
 |---|---|---|
-| `--ground` | `#f2f7f8` | page background |
-| `--ink` / `--ink-soft` | `#22343d` / `#4c5c64` | text / secondary text |
-| `--purple` | `#5540a5` | cat names, island, focus rings |
-| `--sea-deep` / `--sea` / `--foam` | `#0b6870` / `#0f7f88` / `#8fe3e0` | buttons, hover, waves |
-| `--night` / `--dusk` / `--rose` | `#a29bfd` / `#d7a5ec` / `#fc97d1` | the sky, nowhere else |
-| `--sun` / `--shell` | `#ffe7a6` / `#fee9fb` | sun, arrow, selected text / snow |
-| `--tile` | `#dfeaed` | quiet buttons, photos while loading |
+| `--ground` | `#f7fafb` | page background |
+| `--ink` / `--ink-soft` | `#22343d` / `#566870` | text / secondary text |
+| `--pink` / `--pink-pale` | `#e07fb3` / `#fbe1ee` | the line / selected text |
+| `--purple` | `#5540a5` | the word Purrfolio, focus rings, hover on links |
+| `--sea` / `--sea-deep` | `#0f7f88` / `#0b6870` | buttons / hover |
+| `--tile` / `--line` | `#e6eef1` / `#d7e2e6` | quiet buttons, photos while loading / rules between facts |
 | `--danger` | `#a12b3c` | errors, deleting |
 
-Light only. Text reaches at least 4.5:1. The white logo on the sky is a logotype.
+Light only. Text reaches at least 4.5:1.
 
 ## Type
 
-Fredoka (600) for headings, buttons, navigation and cat names. Poppins (400, 600) for everything else. Both are bundled.
+Poppins (400, 600) for everything, bundled. Cat names are ink, not coloured.
 
 ## Layout
 
 - Phone first, 20 px at the edges. Reading pages are up to 760 px wide, the gallery up to 1080 px.
-- The gallery has two columns (four from 720 px). Every second column hangs 36 px lower.
+- The gallery opens with one large cat and its story: the first available one with a description in the visitor's language. The others follow in two columns (four from 720 px).
 - Photos have 14 px corners and no box. On the cat page they run from edge to edge.
+- On the cat page the button "Ask about Luna" stays at the bottom of the screen.
 
 ## Ornament
 
-- **Sunset** (`Sunset.tsx`): flat layers, like cut paper. Only on the gallery.
-- **Waves** (`WaveEdge.tsx`, `SeaLink.tsx`): the lower edge of a cat's photos, and the sea at the bottom of the cat page, which is the button "Ask about Luna".
+- **The line** (`CatLine.tsx`): under the gallery's heading. Only its straight parts stretch.
+- **The wave** (`WaveEdge.tsx`): the line again, along the lower edge of a cat's photos.
 
 ## Rules
 
+- No header illustration, no areas of strong colour.
 - No pills, chips, tags or badges. A status is a word in a line of text.
 - No words that are coloured and underlined.
 - No gradients, no glass, no cards around content.

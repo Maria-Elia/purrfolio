@@ -31,7 +31,13 @@ from purrfolio.models.media import Media, MediaKind, MediaStatus
 
 TODAY = date.today()
 STOCK = Path("../data/stock")
-COLORS = ["#8fe3e0", "#d7a5ec", "#fc97d1", "#ffe7a6", "#a29bfd"]
+# Wall and fur.
+COLORS = [
+    ("#cfd4d1", "#4a4744"),
+    ("#d9d3ca", "#b98a5c"),
+    ("#c5ced3", "#8c8f92"),
+    ("#d6d2cf", "#2f2d2e"),
+]
 
 CATS: list[dict[str, Any]] = [
     {
@@ -100,15 +106,17 @@ CATS: list[dict[str, Any]] = [
 
 def draw_placeholder(path: Path, index: int) -> None:
     """A flat cat face. Enough to judge the layout."""
-    image = Image.new("RGB", (900, 1100), COLORS[index % len(COLORS)])
+    wall, fur = COLORS[index % len(COLORS)]
+    image = Image.new("RGB", (900, 1100), wall)
     draw = ImageDraw.Draw(image)
-    draw.polygon([(230, 620), (260, 300), (440, 440)], fill="#2c2c38")
-    draw.polygon([(670, 620), (640, 300), (460, 440)], fill="#2c2c38")
-    draw.ellipse([220, 400, 680, 820], fill="#2c2c38")
+    draw.polygon([(230, 620), (260, 300), (440, 440)], fill=fur)
+    draw.polygon([(670, 620), (640, 300), (460, 440)], fill=fur)
+    draw.ellipse([220, 400, 680, 820], fill=fur)
+    draw.ellipse([140, 760, 760, 1400], fill=fur)
     for x in (340, 560):
-        draw.ellipse([x - 48, 560, x + 48, 664], fill="#e6b93c")
+        draw.ellipse([x - 48, 560, x + 48, 664], fill="#c9b35e")
         draw.ellipse([x - 16, 566, x + 16, 658], fill="#1b1b24")
-    draw.polygon([(426, 690), (474, 690), (450, 720)], fill="#e88a9c")
+    draw.polygon([(426, 690), (474, 690), (450, 720)], fill="#c98f8c")
     image.save(path, quality=90)
 
 

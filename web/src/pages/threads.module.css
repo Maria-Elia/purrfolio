@@ -12,13 +12,11 @@
 
 .list strong,
 .name {
-  color: var(--purple);
-  font-family: var(--display);
   font-weight: 600;
 }
 
 .list strong {
-  font-size: 1.4rem;
+  font-size: 1.15rem;
   line-height: 1.2;
 }
 

@@ -22,7 +22,11 @@
   "nav": { "login": "Log in", "threads": "Questions", "account": "Account" },
   "footer": { "impressum": "Legal notice", "privacy": "Privacy" },
   "gallery": {
+    "welcome": "Who is moving in with you?",
+    "from": "Cats from {{org}}",
     "title": "All cats",
+    "count_one": "{{count}} cat",
+    "count_other": "{{count}} cats",
     "filtered": "Matching cats",
     "loading": "Loading cats",
     "more": "More cats",

@@ -2,10 +2,10 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import type { Cat } from "../api/client";
 import { useCat, useMe } from "../api/queries";
+import { AskBar } from "../components/AskBar";
 import { Footer } from "../components/Footer";
 import { BackButton, Page, usePageTitle } from "../components/Page";
 import { Problem } from "../components/Problem";
-import { SeaLink } from "../components/SeaLink";
 import { TopLinks } from "../components/TopLinks";
 import { WaveEdge } from "../components/WaveEdge";
 import { factGroups, summary } from "../lib/facts";
@@ -30,7 +30,7 @@ function CatProfile({ cat }: { cat: Cat }) {
   usePageTitle(cat.name ?? undefined);
 
   return (
-    <div className={mayAsk ? styles.withSea : undefined}>
+    <div className={mayAsk ? styles.withAsk : undefined}>
       <header className={styles.bar}>
         <BackButton />
         <TopLinks />
@@ -87,7 +87,7 @@ function CatProfile({ cat }: { cat: Cat }) {
         ))}
       </main>
       <Footer />
-      {mayAsk && <SeaLink to={`/cats/${cat.id}/ask`} label={t("cat.ask", { name: cat.name })} />}
+      {mayAsk && <AskBar to={`/cats/${cat.id}/ask`} label={t("cat.ask", { name: cat.name })} />}
     </div>
   );
 }

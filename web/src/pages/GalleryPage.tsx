@@ -1,24 +1,39 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
-import { useGallery } from "../api/queries";
+import { useGallery, usePublicSettings } from "../api/queries";
 import { CatCard } from "../components/CatCard";
+import { CatLine } from "../components/CatLine";
 import { FilterSheet } from "../components/FilterSheet";
 import { Footer } from "../components/Footer";
 import { usePageTitle } from "../components/Page";
 import { Problem } from "../components/Problem";
-import { Sunset } from "../components/Sunset";
+import { TopLinks } from "../components/TopLinks";
 import { parseFilters, toParams, type Filters } from "../lib/filters";
 import styles from "./gallery.module.css";
 
 export default function GalleryPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const [filtering, setFiltering] = useState(false);
   const filters = parseFilters(params);
   const count = Object.keys(filters).length;
   const gallery = useGallery(filters);
-  const cats = gallery.data?.pages.flat() ?? [];
+  const org = usePublicSettings().data?.org_name;
+  const all = gallery.data?.pages.flat() ?? [];
+  // A cat that can move in and has a story in the visitor's language opens the page. Only the first load is searched,
+  // so that the opening cat stays when more are loaded.
+  const lead =
+    gallery.data?.pages[0]?.find(
+      (cat) =>
+        cat.description && cat.description_lang === i18n.language && cat.status === "available",
+    ) ?? all[0];
+  const cats = lead ? [lead, ...all.filter((cat) => cat.id !== lead.id)] : [];
+  const heading = count
+    ? t("gallery.filtered")
+    : gallery.isSuccess && !gallery.hasNextPage
+      ? t("gallery.count", { count: cats.length })
+      : t("gallery.title");
   usePageTitle("Purrfolio");
 
   const closeFilter = useCallback(() => setFiltering(false), []);
@@ -30,10 +45,19 @@ export default function GalleryPage() {
 
   return (
     <>
-      <Sunset />
+      <header className={styles.header}>
+        <div className={styles.top}>
+          <p className={styles.logo}>Purrfolio</p>
+          <TopLinks />
+        </div>
+        <h1>{t("gallery.welcome")}</h1>
+        {/* The space keeps the line's height until the name is there. */}
+        <p className="soft">{org ? t("gallery.from", { org }) : "\u00a0"}</p>
+      </header>
+      <CatLine />
       <main className={styles.main}>
         <div className={styles.bar}>
-          <h1>{t(count ? "gallery.filtered" : "gallery.title")}</h1>
+          <h2>{heading}</h2>
           <button type="button" onClick={() => setFiltering(true)}>
             {count ? t("filter.openCount", { count }) : t("filter.open")}
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -50,7 +74,7 @@ export default function GalleryPage() {
               {t("gallery.loading")}
             </p>
             <div className={styles.grid} aria-hidden="true">
-              {[0, 1, 2, 3].map((n) => (
+              {[0, 1, 2, 3, 4].map((n) => (
                 <div key={n} className={styles.empty} />
               ))}
             </div>
@@ -73,7 +97,7 @@ export default function GalleryPage() {
           <ul className={styles.grid}>
             {cats.map((cat) => (
               <li key={cat.id}>
-                <CatCard cat={cat} />
+                <CatCard cat={cat} lead={cat === lead} />
               </li>
             ))}
           </ul>

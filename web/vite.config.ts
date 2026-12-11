@@ -37,8 +37,8 @@ export default defineConfig({
         lang: "de",
         display: "standalone",
         start_url: "/",
-        theme_color: "#a29bfd",
-        background_color: "#f2f7f8",
+        theme_color: "#f7fafb",
+        background_color: "#f7fafb",
       },
       workbox: {
         // The app itself works offline. Data and photos always come from the server.

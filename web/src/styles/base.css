@@ -1,28 +1,21 @@
-@import "@fontsource-variable/fredoka/index.css";
 @import "@fontsource/poppins/latin-400.css";
 @import "@fontsource/poppins/latin-ext-400.css";
 @import "@fontsource/poppins/latin-600.css";
 @import "@fontsource/poppins/latin-ext-600.css";
 
 :root {
-  --night: #a29bfd;
-  --dusk: #d7a5ec;
-  --rose: #fc97d1;
-  --sun: #ffe7a6;
-  --shell: #fee9fb;
-  --foam: #8fe3e0;
+  --ground: #f7fafb;
+  --ink: #22343d;
+  --ink-soft: #566870;
+  --purple: #5540a5;
+  --pink: #e07fb3;
+  --pink-pale: #fbe1ee;
   --sea: #0f7f88;
   --sea-deep: #0b6870;
-  --purple: #5540a5;
-  --purple-deep: #3b2a86;
-  --ground: #f2f7f8;
-  --tile: #dfeaed;
-  --line: #c3d3d8;
-  --ink: #22343d;
-  --ink-soft: #4c5c64;
+  --tile: #e6eef1;
+  --line: #d7e2e6;
   --danger: #a12b3c;
 
-  --display: "Fredoka Variable", sans-serif;
   --text: "Poppins", sans-serif;
   --radius: 14px;
   --edge: 20px;
@@ -49,25 +42,25 @@ body {
 }
 
 ::selection {
-  background: var(--sun);
+  background: var(--pink-pale);
   color: var(--ink);
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--display);
   font-weight: 600;
   line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: 2.5rem;
+  font-size: 2.1rem;
 }
 
 h2 {
-  font-size: 1.6rem;
+  font-size: 1.3rem;
 }
 
 a {
@@ -143,9 +136,9 @@ textarea {
   padding: 10px 22px;
   border: 0;
   border-radius: var(--radius);
-  background: var(--sea-deep);
+  background: var(--sea);
   color: #fff;
-  font: 600 1.1rem/1.2 var(--display);
+  font: 600 1.05rem/1.2 var(--text);
   cursor: pointer;
   transition: transform 140ms var(--ease-out);
 }
@@ -226,7 +219,7 @@ legend {
 
 @media (hover: hover) and (pointer: fine) {
   .button:not(.button-danger):hover {
-    background: var(--sea);
+    background: var(--sea-deep);
   }
 }
 

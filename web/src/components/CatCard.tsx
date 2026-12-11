@@ -4,7 +4,8 @@ import type { Cat } from "../api/client";
 import { ageText, firstPhoto } from "../lib/format";
 import styles from "../pages/gallery.module.css";
 
-export function CatCard({ cat }: { cat: Cat }) {
+/** `lead`: the first cat, large and with its story. */
+export function CatCard({ cat, lead = false }: { cat: Cat; lead?: boolean }) {
   const { t } = useTranslation();
   const photo = firstPhoto(cat);
   const line = [
@@ -16,11 +17,22 @@ export function CatCard({ cat }: { cat: Cat }) {
     .filter(Boolean)
     .join(", ");
   return (
-    <Link to={`/cats/${cat.id}`} className={styles.cat}>
+    <Link to={`/cats/${cat.id}`} className={lead ? `${styles.cat} ${styles.lead}` : styles.cat}>
       {/* The name follows as text, so the photo needs no description. */}
-      <img src={photo?.thumb_url ?? undefined} alt="" width={400} height={480} loading="lazy" />
-      <strong>{cat.name}</strong>
-      <span>{line}</span>
+      <img
+        src={(lead ? photo?.full_url : photo?.thumb_url) ?? undefined}
+        alt=""
+        width={400}
+        height={480}
+        loading={lead ? "eager" : "lazy"}
+      />
+      <div>
+        <strong>{cat.name}</strong>
+        {lead && cat.description && (
+          <p lang={cat.description_lang ?? undefined}>{cat.description}</p>
+        )}
+        <span>{line}</span>
+      </div>
     </Link>
   );
 }

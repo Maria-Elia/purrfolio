@@ -22,7 +22,11 @@
   "nav": { "login": "Anmelden", "threads": "Fragen", "account": "Konto" },
   "footer": { "impressum": "Impressum", "privacy": "Datenschutz" },
   "gallery": {
+    "welcome": "Wer zieht bei dir ein?",
+    "from": "Katzen von {{org}}",
     "title": "Alle Katzen",
+    "count_one": "{{count}} Katze",
+    "count_other": "{{count}} Katzen",
     "filtered": "Passende Katzen",
     "loading": "Katzen werden geladen",
     "more": "Mehr Katzen",
