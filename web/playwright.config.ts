@@ -1,0 +1,44 @@
+import { existsSync } from "node:fs";
+import { defineConfig, devices } from "@playwright/test";
+
+// uv's own Python if it's there: killing "uv run" on Windows leaves Python behind.
+const windowsPython = "../api/.venv/Scripts/python.exe";
+const python = existsSync(windowsPython) ? ".venv\\Scripts\\python.exe" : "uv run --no-sync python";
+
+/** End-to-end tests against the real API, worker and tusd, in a Chrome that is already installed. */
+export default defineConfig({
+  testDir: "e2e",
+  workers: 1,
+  fullyParallel: false,
+  forbidOnly: !!process.env.CI,
+  reporter: "list",
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  globalTeardown: "./e2e/teardown.ts",
+  use: {
+    ...devices["Pixel 7"],
+    channel: "chrome",
+    locale: "de-DE",
+    baseURL: "http://localhost:5174",
+    trace: "retain-on-failure",
+  },
+  webServer: [
+    {
+      command: `${python} scripts/e2e_server.py`,
+      cwd: "../api",
+      url: "http://127.0.0.1:8001/api/settings/public",
+      timeout: 120_000,
+    },
+    {
+      // Runs next to a development server, with a cache of its own.
+      command: "npx vite --port 5174 --bypass-lock",
+      url: "http://localhost:5174",
+      env: {
+        API_URL: "http://127.0.0.1:8001",
+        TUSD_URL: "http://127.0.0.1:1081",
+        MEDIA_DIR: "../data/e2e/media",
+        CACHE_DIR: "node_modules/.vite-e2e",
+      },
+    },
+  ],
+});

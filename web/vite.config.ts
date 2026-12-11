@@ -25,6 +25,7 @@ function devMedia(dir: string): Plugin {
 }
 
 export default defineConfig({
+  cacheDir: process.env.CACHE_DIR ?? "node_modules/.vite",
   plugins: [
     react(),
     VitePWA({
@@ -48,18 +49,20 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/(api|media|uploads|branding)\//],
       },
     }),
-    devMedia(resolve(import.meta.dirname, "../data/media")),
+    devMedia(resolve(import.meta.dirname, process.env.MEDIA_DIR ?? "../data/media")),
   ],
   server: {
     port: 5173,
     strictPort: true,
     proxy: {
-      "/api": "http://127.0.0.1:8000",
+      // The end-to-end tests bring their own (playwright.config.ts).
+      "/api": process.env.API_URL ?? "http://127.0.0.1:8000",
       // xfwd: tusd builds the address of an upload from X-Forwarded-Host.
-      "/uploads": { target: "http://127.0.0.1:1080", xfwd: true },
+      "/uploads": { target: process.env.TUSD_URL ?? "http://127.0.0.1:1080", xfwd: true },
     },
   },
   test: {
+    include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
     environmentOptions: { jsdom: { url: "http://localhost:5173" } },
     setupFiles: ["src/test/setup.ts"],

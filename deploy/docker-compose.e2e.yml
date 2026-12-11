@@ -1,0 +1,19 @@
+name: purrfolio-e2e
+# A second tusd for the end-to-end tests. api/scripts/e2e_server.py starts it.
+services:
+  tusd:
+    image: tusproject/tusd:v2.10.4
+    command:
+      - -upload-dir=/data/uploads
+      - -base-path=/uploads/
+      - -behind-proxy
+      - -disable-download
+      - -max-size=2147483648
+      - -hooks-http=http://host.docker.internal:8001/internal/tusd-hooks?secret=${HOOK_SECRET:?started by e2e_server.py}
+      - -hooks-enabled-events=pre-create,post-finish,post-terminate
+    ports:
+      - "127.0.0.1:1081:8080"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ../data/e2e/uploads:/data/uploads

@@ -65,6 +65,41 @@ jobs:
       - run: npm run build
       - run: npm audit --audit-level=high
 
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: purrfolio
+          POSTGRES_PASSWORD: purrfolio
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U purrfolio"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: uv sync --locked
+        working-directory: api
+      - run: npm ci
+        working-directory: web
+      - run: npm run e2e
+        working-directory: web
+        env:
+          E2E_API_HOST: 0.0.0.0 # tusd calls from its container
+
   secrets:
     runs-on: ubuntu-latest
     steps:

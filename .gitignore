@@ -10,6 +10,7 @@ dist/
 
 # Node
 node_modules/
+test-results/
 
 # Secrets and local config
 .env

@@ -32,6 +32,8 @@ Demo cats: `cd api; uv run python scripts/seed_dev.py`. They use the photos in `
 
 Tests: `cd api; uv run pytest` and `cd web; npm test`
 
+End-to-end tests: `cd web; npm run e2e`. They need Chrome, the Postgres from above and Docker. They use a database, ports and folders of their own.
+
 ## Your rescue
 
 Set `ORG_NAME` and `REGIONS` in `.env`. To show your logo, serve it as `/branding/logo.svg` next to the built web app.

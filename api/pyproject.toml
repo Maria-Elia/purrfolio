@@ -48,6 +48,8 @@ target-version = "py313"
 select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
 
 [tool.ruff.lint.per-file-ignores]
+# Starts our own programs, with fixed arguments.
+"scripts/e2e_server.py" = ["S603", "S607"]
 "tests/**" = ["S101", "S105", "S106", "S603", "S607", "S608"]
 
 [tool.mypy]
