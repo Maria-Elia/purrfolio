@@ -8,6 +8,7 @@ from purrfolio.models.cat import (
     SETTABLE_STATUSES,
     CatStatus,
     DatePrecision,
+    Drawing,
     LabResult,
     Neutered,
     Sex,
@@ -34,6 +35,7 @@ class CatWrite(BaseModel):
     birth_date: date | None = None
     birth_date_precision: DatePrecision | None = None
     color: ShortText | None = None
+    drawing: Drawing | None = None
     description: LongText | None = None
     description_lang: Language | None = None
     status: CatStatus = CatStatus.AVAILABLE
@@ -112,6 +114,7 @@ class GalleryCatOut(BaseModel):
     birth_date: date | None
     birth_date_precision: DatePrecision | None
     color: str | None
+    drawing: Drawing | None
     description: str | None
     description_lang: str | None
     status: CatStatus

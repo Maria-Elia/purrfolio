@@ -34,9 +34,11 @@ Poppins (400, 600) for everything, bundled. Cat names are ink, not coloured.
 - **The line** (`CatLine.tsx`): under the gallery's heading. Only its straight parts stretch.
 - **The wave** (`WaveEdge.tsx`): the line again, along the lower edge of a cat's photos.
 
+- **Drawn cats** (`web/public/drawings`): nine coats, for cats without a photo. The rescuer chooses one. Soft walls, flat colour. The first real photo replaces it.
+
 ## Rules
 
-- No header illustration, no areas of strong colour.
+- No header illustration, no areas of strong colour in the interface.
 - No pills, chips, tags or badges. A status is a word in a line of text.
 - No words that are coloured and underlined.
 - No gradients, no glass, no cards around content.

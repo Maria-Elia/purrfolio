@@ -12,7 +12,7 @@ from purrfolio.mail.sender import Email
 from purrfolio.models.audit import AuditLog
 from purrfolio.models.user import Role, User
 from purrfolio.timeutil import today, utcnow
-from tests.helpers import login_as, make_cat, make_user
+from tests.helpers import PUBLISHABLE, login_as, make_cat, make_user
 
 
 async def _login(
@@ -251,4 +251,23 @@ async def test_unknown_vaccine_type_is_rejected(
     r = await client.post(
         f"/api/cats/{cat.id}/vaccinations", json={"vaccine": "Mystery", "given_on": "2026-11-02"}
     )
+    assert r.status_code == 422
+
+
+async def test_rescuer_chooses_and_removes_a_drawing(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    anna = await _login(client, outbox, db, "anna@example.com", Role.RESCUER)
+    cat = await make_cat(db, anna, **PUBLISHABLE)
+
+    r = await client.patch(f"/api/cats/{cat.id}", json={"drawing": "calico"})
+    assert r.status_code == 200
+    body = r.json()
+    assert (body["drawing"], body["is_public"]) == ("calico", True)
+    assert "photo" in body["missing"]  # a real photo is still wanted
+
+    r = await client.patch(f"/api/cats/{cat.id}", json={"drawing": None})
+    assert (r.json()["drawing"], r.json()["is_public"]) == (None, False)
+
+    r = await client.patch(f"/api/cats/{cat.id}", json={"drawing": "dog"})
     assert r.status_code == 422

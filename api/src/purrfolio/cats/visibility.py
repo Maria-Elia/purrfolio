@@ -2,7 +2,7 @@
 
 import uuid
 
-from sqlalchemy import ColumnElement, and_, exists, select
+from sqlalchemy import ColumnElement, and_, exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.models.cat import SETTABLE_STATUSES, Cat
@@ -19,11 +19,12 @@ def has_ready_photo() -> ColumnElement[bool]:
 
 
 def public_clause(publish_mode: str) -> ColumnElement[bool]:
-    """Spec: minimum filled out (ready photo, name, sex, birth date) AND not kept hidden
-    AND not archived AND an active status AND (auto mode, or published in review mode).
+    """Spec: minimum filled out (ready photo or chosen drawing, name, sex, birth date)
+    AND not kept hidden AND not archived AND an active status
+    AND (auto mode, or published in review mode).
     Sex "unknown" counts as filled out; only an empty sex blocks publishing."""
     conditions: list[ColumnElement[bool]] = [
-        has_ready_photo(),
+        or_(has_ready_photo(), Cat.drawing.is_not(None)),
         Cat.name.is_not(None),
         Cat.sex.is_not(None),
         Cat.birth_date.is_not(None),

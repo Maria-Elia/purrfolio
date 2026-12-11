@@ -112,6 +112,11 @@
   line-height: 1.4;
 }
 
+/* The drawing fits itself into the space and fills the rest with its wall. */
+.cat .drawing {
+  object-fit: fill;
+}
+
 .lead img,
 .grid > .empty:first-child {
   aspect-ratio: 5 / 3;

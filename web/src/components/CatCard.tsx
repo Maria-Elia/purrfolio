@@ -1,13 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { Cat } from "../api/client";
-import { ageText, firstPhoto } from "../lib/format";
+import { ageText, drawingOf, firstPhoto } from "../lib/format";
 import styles from "../pages/gallery.module.css";
 
 /** `lead`: the first cat, large and with its story. */
 export function CatCard({ cat, lead = false }: { cat: Cat; lead?: boolean }) {
   const { t } = useTranslation();
   const photo = firstPhoto(cat);
+  const drawing = drawingOf(cat);
   const line = [
     ageText(t, cat),
     cat.region,
@@ -20,7 +21,8 @@ export function CatCard({ cat, lead = false }: { cat: Cat; lead?: boolean }) {
     <Link to={`/cats/${cat.id}`} className={lead ? `${styles.cat} ${styles.lead}` : styles.cat}>
       {/* The name follows as text, so the photo needs no description. */}
       <img
-        src={(lead ? photo?.full_url : photo?.thumb_url) ?? undefined}
+        src={drawing ?? (lead ? photo?.full_url : photo?.thumb_url) ?? undefined}
+        className={drawing && styles.drawing}
         alt=""
         width={400}
         height={480}

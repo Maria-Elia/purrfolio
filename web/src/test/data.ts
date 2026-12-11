@@ -19,6 +19,7 @@ export const CAT: Cat = {
   birth_date: "2026-03-01",
   birth_date_precision: "month",
   color: null,
+  drawing: null,
   description: "Luna wurde am Hafen gefunden.",
   description_lang: "de",
   status: "available",

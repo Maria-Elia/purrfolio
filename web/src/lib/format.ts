@@ -41,3 +41,8 @@ export function ageText(t: TFunction, cat: Cat): string | null {
 export function firstPhoto(cat: Cat) {
   return cat.media.find((m) => m.kind === "photo" && m.thumb_url);
 }
+
+/** The drawn cat the rescuer chose, for as long as there is no photo. */
+export function drawingOf(cat: Cat): string | undefined {
+  return cat.drawing && !firstPhoto(cat) ? `/drawings/${cat.drawing}.svg` : undefined;
+}

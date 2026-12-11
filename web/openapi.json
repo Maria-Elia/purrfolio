@@ -1999,6 +1999,16 @@
             ],
             "title": "Color"
           },
+          "drawing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drawing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "description": {
             "anyOf": [
               {
@@ -2316,6 +2326,7 @@
           "birth_date",
           "birth_date_precision",
           "color",
+          "drawing",
           "description",
           "description_lang",
           "status",
@@ -2427,6 +2438,16 @@
               }
             ],
             "title": "Color"
+          },
+          "drawing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drawing"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "description": {
             "anyOf": [
@@ -2688,6 +2709,22 @@
         "type": "object",
         "title": "DeceasedIn"
       },
+      "Drawing": {
+        "type": "string",
+        "enum": [
+          "black",
+          "black_white",
+          "white",
+          "grey",
+          "tabby",
+          "ginger",
+          "ginger_white",
+          "calico",
+          "tortoiseshell"
+        ],
+        "title": "Drawing",
+        "description": "The drawn cat that stands in for a missing photo. web/public/drawings has the files."
+      },
       "ExpiryIn": {
         "properties": {
           "expires_on": {
@@ -2770,6 +2807,16 @@
               }
             ],
             "title": "Color"
+          },
+          "drawing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drawing"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "description": {
             "anyOf": [
@@ -2988,6 +3035,7 @@
           "birth_date",
           "birth_date_precision",
           "color",
+          "drawing",
           "description",
           "description_lang",
           "status",

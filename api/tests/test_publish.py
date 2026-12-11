@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.cats.visibility import is_public
-from purrfolio.models.cat import CatStatus, Sex
+from purrfolio.models.cat import CatStatus, Drawing, Sex
 from purrfolio.models.media import MediaKind, MediaStatus
 from purrfolio.models.user import Role
 from purrfolio.timeutil import utcnow
@@ -64,4 +64,9 @@ async def test_review_mode_requires_publishing(db: AsyncSession) -> None:
 
     cat.published_at = utcnow()
     await db.commit()
+    assert await is_public(db, cat.id) is True
+
+
+async def test_a_chosen_drawing_replaces_the_photo(db: AsyncSession) -> None:
+    cat = await make_cat(db, None, **PUBLISHABLE, drawing=Drawing.CALICO)
     assert await is_public(db, cat.id) is True

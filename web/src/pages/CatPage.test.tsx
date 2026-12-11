@@ -82,3 +82,17 @@ test("a missing cat gets a friendly page", async () => {
   const heading = await screen.findByRole("heading", { name: "Hier ist nichts" });
   expect(within(heading.parentElement!).getByRole("link")).toHaveAttribute("href", "/");
 });
+
+test("shows the chosen drawing only until there is a photo", async () => {
+  const name = "Gezeichnete Katze, noch kein Foto von Luna";
+  mockApi({ [API]: { ...CAT, drawing: "calico", media: [] } });
+  const { unmount } = renderApp(PATH);
+  const drawing = await screen.findByRole("img", { name });
+  expect(drawing).toHaveAttribute("src", "/drawings/calico.svg");
+  unmount();
+
+  mockApi({ [API]: { ...CAT, drawing: "calico" } });
+  renderApp(PATH);
+  expect(await screen.findByRole("img", { name: "Foto von Luna" })).toBeVisible();
+  expect(screen.queryByRole("img", { name })).toBeNull();
+});

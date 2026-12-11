@@ -43,6 +43,10 @@
   object-fit: cover;
 }
 
+.photos .drawing {
+  object-fit: fill;
+}
+
 /* Keeps the video's controls above the wave. */
 .photos video {
   padding-bottom: 36px;

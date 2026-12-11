@@ -1,0 +1,13 @@
+<!-- The wall is larger than the picture: it fills whatever space is around the cat. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet">
+  <clipPath id="cat"><ellipse cx="100" cy="226" rx="72" ry="84"/><path d="M50 96L56 30Q58 26 63 30L86 50Q100 46 114 50L137 30Q142 26 144 30L150 96Q150 140 100 142Q50 140 50 96Z"/></clipPath>
+  <rect x="-4000" y="-4000" width="8200" height="8200" fill="#fbe0ea"/>
+  <g clip-path="url(#cat)"><rect y="20" width="200" height="300" fill="#e8954a"/><g fill="none" stroke="#b96a25" stroke-width="5" stroke-linecap="round"><path d="M100 54V72M88 56L90 70M112 56L110 70M54 104H66M54 114L66 112M146 104H134M146 114L134 112"/><path d="M58 182Q72 178 78 184M142 182Q128 178 122 184"/></g></g>
+  <path fill="#f4a9b8" d="M62 48L64 40L76 52ZM138 48L136 40L124 52Z"/>
+  <g fill="#c9d15a"><ellipse cx="78" cy="94" rx="11" ry="12"/><ellipse cx="122" cy="94" rx="11" ry="12"/></g>
+  <g fill="#1b1b24"><ellipse cx="78" cy="94" rx="5" ry="10"/><ellipse cx="122" cy="94" rx="5" ry="10"/></g>
+  <g fill="#fff"><circle cx="81" cy="89" r="3"/><circle cx="125" cy="89" r="3"/></g>
+  <path fill="#e88a9c" d="M94 111H106L100 118Z"/>
+  <g fill="none" stroke-linecap="round"><path stroke="#6b5560" stroke-width="2" d="M100 118V123M100 123Q94 129 88 125M100 123Q106 129 112 125"/>
+  <path stroke="#fff" stroke-opacity=".75" stroke-width="1.4" d="M60 114L34 108M60 119L34 121M140 114L166 108M140 119L166 121"/></g>
+</svg>

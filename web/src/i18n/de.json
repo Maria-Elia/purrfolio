@@ -64,6 +64,7 @@
   },
   "cat": {
     "photo": "Foto von {{name}}",
+    "drawing": "Gezeichnete Katze, noch kein Foto von {{name}}",
     "video": "Video von {{name}}",
     "photos": "Fotos und Videos",
     "female": "weiblich",

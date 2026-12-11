@@ -9,6 +9,7 @@ import { Problem } from "../components/Problem";
 import { TopLinks } from "../components/TopLinks";
 import { WaveEdge } from "../components/WaveEdge";
 import { factGroups, summary } from "../lib/facts";
+import { drawingOf } from "../lib/format";
 import styles from "./cat.module.css";
 
 export default function CatPage() {
@@ -27,6 +28,7 @@ function CatProfile({ cat }: { cat: Cat }) {
   const me = useMe();
   const mayAsk = !me.data || me.data.role === "adopter";
   const media = cat.media.filter((item) => item.full_url);
+  const drawing = drawingOf(cat);
   usePageTitle(cat.name ?? undefined);
 
   return (
@@ -37,6 +39,15 @@ function CatProfile({ cat }: { cat: Cat }) {
       </header>
       <section className={styles.photos} aria-label={t("cat.photos")}>
         <ul>
+          {drawing && (
+            <li>
+              <img
+                src={drawing}
+                className={styles.drawing}
+                alt={t("cat.drawing", { name: cat.name })}
+              />
+            </li>
+          )}
           {media.map((item) => (
             <li key={item.id}>
               {item.kind === "video" ? (

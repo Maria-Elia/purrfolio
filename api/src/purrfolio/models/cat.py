@@ -50,6 +50,20 @@ class TriState(StrEnum):
     UNKNOWN = "unknown"
 
 
+class Drawing(StrEnum):
+    """The drawn cat that stands in for a missing photo. web/public/drawings has the files."""
+
+    BLACK = "black"
+    BLACK_WHITE = "black_white"
+    WHITE = "white"
+    GREY = "grey"
+    TABBY = "tabby"
+    GINGER = "ginger"
+    GINGER_WHITE = "ginger_white"
+    CALICO = "calico"
+    TORTOISESHELL = "tortoiseshell"
+
+
 def _enum(enum_cls: type[StrEnum], name: str) -> Enum:
     return Enum(enum_cls, name=name, values_callable=enum_values)
 
@@ -83,6 +97,7 @@ class Cat(Base):
         _enum(DatePrecision, "date_precision")
     )
     color: Mapped[str | None] = mapped_column(String(100))
+    drawing: Mapped[Drawing | None] = mapped_column(_enum(Drawing, "cat_drawing"))
     description: Mapped[str | None] = mapped_column(Text)
     description_lang: Mapped[str | None] = mapped_column(String(2))
 

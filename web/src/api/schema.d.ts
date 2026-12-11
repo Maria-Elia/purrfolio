@@ -687,6 +687,7 @@ export interface components {
             birth_date_precision: components["schemas"]["DatePrecision"] | null;
             /** Color */
             color: string | null;
+            drawing: components["schemas"]["Drawing"] | null;
             /** Description */
             description: string | null;
             /** Description Lang */
@@ -779,6 +780,7 @@ export interface components {
             birth_date_precision?: components["schemas"]["DatePrecision"] | null;
             /** Color */
             color?: string | null;
+            drawing?: components["schemas"]["Drawing"] | null;
             /** Description */
             description?: string | null;
             /** Description Lang */
@@ -841,6 +843,12 @@ export interface components {
             /** Happened On */
             happened_on?: string | null;
         };
+        /**
+         * Drawing
+         * @description The drawn cat that stands in for a missing photo. web/public/drawings has the files.
+         * @enum {string}
+         */
+        Drawing: "black" | "black_white" | "white" | "grey" | "tabby" | "ginger" | "ginger_white" | "calico" | "tortoiseshell";
         /** ExpiryIn */
         ExpiryIn: {
             /** Expires On */
@@ -865,6 +873,7 @@ export interface components {
             birth_date_precision: components["schemas"]["DatePrecision"] | null;
             /** Color */
             color: string | null;
+            drawing: components["schemas"]["Drawing"] | null;
             /** Description */
             description: string | null;
             /** Description Lang */
