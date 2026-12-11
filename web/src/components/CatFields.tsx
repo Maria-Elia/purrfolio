@@ -35,6 +35,11 @@ export const SECTIONS = {
   adoption: ADOPTION,
 };
 
+/** Only for the eye: a screen reader already says "required". */
+function RequiredMark() {
+  return <span aria-hidden="true"> *</span>;
+}
+
 /** Some of a new cat's questions, side by side where there is room. */
 export function FieldGrid({ keys }: { keys: FieldKey[] }) {
   return (
@@ -153,7 +158,10 @@ function ChoiceInput({
       </label>
       {dateFor.includes(value) && (
         <label className="field">
-          {dateLabel}
+          <span>
+            {dateLabel}
+            {dateRequired && <RequiredMark />}
+          </span>
           <input type="date" name={`${field.key}.date`} max={max} required={dateRequired} />
         </label>
       )}
@@ -235,7 +243,10 @@ function VaccinationInputs({ label, vaccines }: { label: string; vaccines: strin
           </label>
           {vaccine && (
             <label className="field">
-              {t("my.vaccinatedOn")}
+              <span>
+                {t("my.vaccinatedOn")}
+                <RequiredMark />
+              </span>
               <input type="date" name="vaccinations.date" max={todayIso()} required />
             </label>
           )}

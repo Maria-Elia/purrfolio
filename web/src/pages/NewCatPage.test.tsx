@@ -32,6 +32,28 @@ test("every fact has a field, and none is required", async () => {
   expect(screen.getAllByText(/Kein Feld ist Pflicht/)).toHaveLength(2);
 });
 
+test("every section says it is optional", async () => {
+  await open();
+  const headings = screen.getAllByRole("heading", { level: 2 });
+  expect(headings).toHaveLength(6);
+  for (const heading of headings) expect(heading).toHaveTextContent("(optional)");
+});
+
+test.each([
+  ["Geimpft", "RCP", "weiß ich noch nicht", "Geimpft am *"],
+  ["Vermittlung", "bald zu haben", "sofort zu haben", "Zu haben ab *"],
+])("%s: only an answer that needs a date marks it with *", async (field, answer, none, date) => {
+  await open();
+  const note = "Nur Felder mit * sind Pflicht.";
+  expect(screen.queryByText(note)).toBeNull();
+  await userEvent.selectOptions(screen.getByLabelText(field), answer);
+  expect(screen.getByLabelText(date)).toBeRequired();
+  expect(screen.getByText(note)).toBeVisible();
+  await userEvent.selectOptions(screen.getByLabelText(field), none);
+  expect(screen.queryByLabelText(date)).toBeNull();
+  expect(screen.queryByText(note)).toBeNull();
+});
+
 test("an empty form is fine", async () => {
   const calls = await open();
   await save();
