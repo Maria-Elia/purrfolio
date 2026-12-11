@@ -20,8 +20,10 @@ export function Sunset() {
         <path fill="#fc97d1" d="M0 122C80 102 160 142 240 120S350 108 384 118V230H0Z" />
       </svg>
       <svg className={styles.land} viewBox="0 0 384 262" aria-hidden="true">
-        <path fill="#ffe7a6" transform="translate(222 60) scale(.6)" d={STAR} />
-        <path fill="#fff" transform="translate(252 88) scale(.4)" d={STAR} />
+        <g className={styles.stars}>
+          <path fill="#ffe7a6" transform="translate(222 60) scale(.6)" d={STAR} />
+          <path fill="#fff" transform="translate(252 88) scale(.4)" d={STAR} />
+        </g>
         <circle fill="#ffe7a6" cx="300" cy="166" r="46" />
         <path
           fill="#5540a5"

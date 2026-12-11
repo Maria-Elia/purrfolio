@@ -46,3 +46,10 @@
     left: calc(50% - 192px);
   }
 }
+
+/* Here the links wrap onto the sky's second line, where the stars would sit behind them. */
+@media (max-width: 360px) {
+  .stars {
+    display: none;
+  }
+}

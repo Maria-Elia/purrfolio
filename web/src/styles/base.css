@@ -131,6 +131,10 @@ textarea {
   width: 100%;
 }
 
+.stack > h2 {
+  margin-top: 24px;
+}
+
 .button,
 .button-quiet {
   display: inline-grid;

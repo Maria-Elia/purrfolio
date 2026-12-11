@@ -20,10 +20,26 @@ uv run uvicorn purrfolio.main:create_app --factory --reload   # API :8000
 uv run python -m purrfolio.worker                             # in a second shell
 ```
 
-Tests: `cd api; uv run pytest`
+The web app needs [Node](https://nodejs.org) 24. In another shell:
+
+```powershell
+cd web
+npm ci
+npm run dev   # http://localhost:5173
+```
+
+Demo cats: `cd api; uv run python scripts/seed_dev.py`. They use the photos in `data/stock`, or drawn ones if that folder is empty. Login codes appear in the API's log.
+
+Tests: `cd api; uv run pytest` and `cd web; npm test`
+
+## Your rescue
+
+Set `ORG_NAME` and `REGIONS` in `.env`. To show your logo, serve it as `/branding/logo.svg` next to the built web app.
 
 ## Project docs
 
+- `PRODUCT.md`: what this is and for whom
+- `DESIGN.md`: how it looks and why
 - `CONTRIBUTING.md`: development workflow and rules
 - `SECURITY.md`: how to report vulnerabilities
 

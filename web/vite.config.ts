@@ -1,6 +1,7 @@
 import { createReadStream, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
@@ -24,7 +25,31 @@ function devMedia(dir: string): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), devMedia(resolve(import.meta.dirname, "../data/media"))],
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: "autoUpdate",
+      injectRegister: "script", // a file of its own, so plan 8 can forbid inline scripts
+      pwaAssets: { preset: "minimal-2023", image: "public/icon.svg" },
+      manifest: {
+        name: "Purrfolio",
+        short_name: "Purrfolio",
+        lang: "de",
+        display: "standalone",
+        start_url: "/",
+        theme_color: "#a29bfd",
+        background_color: "#f2f7f8",
+      },
+      workbox: {
+        // The app itself works offline. Data and photos always come from the server.
+        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
+        globIgnores: ["**/*hebrew*", "**/*devanagari*"],
+        navigateFallback: "/index.html",
+        navigateFallbackDenylist: [/^\/(api|media|uploads|branding)\//],
+      },
+    }),
+    devMedia(resolve(import.meta.dirname, "../data/media")),
+  ],
   server: {
     port: 5173,
     strictPort: true,
