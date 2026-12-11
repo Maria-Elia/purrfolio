@@ -12,6 +12,7 @@ import NewCatPage from "./pages/NewCatPage";
 import EditCatPage from "./pages/EditCatPage";
 import AccountPage from "./pages/AccountPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import { useRunner } from "./uploads/useUploads";
 
 /** New pages start at the top. Going back keeps the browser's scroll position. */
 function ScrollToTop() {
@@ -24,6 +25,7 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  useRunner();
   return (
     <>
       <ScrollToTop />
