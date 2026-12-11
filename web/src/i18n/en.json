@@ -234,7 +234,7 @@
     "remove": "Remove",
     "removeThis": "Remove {{what}}",
     "done": "Done",
-    "newPublic": "That's name, sex, age and a picture. You can save without them and add them later.",
+    "newPublic": "You can always save and add the rest later.",
     "newReminder": "* needed for the gallery, not for saving",
     "mandatory": "(required)",
     "optional": "(optional)",
