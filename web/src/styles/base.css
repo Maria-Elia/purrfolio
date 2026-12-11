@@ -161,6 +161,10 @@ textarea {
   cursor: default;
 }
 
+.button-danger {
+  background: var(--danger);
+}
+
 .field {
   display: grid;
   gap: 6px;
@@ -217,7 +221,7 @@ legend {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .button:hover {
+  .button:not(.button-danger):hover {
     background: var(--sea);
   }
 }

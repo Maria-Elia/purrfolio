@@ -7,6 +7,7 @@ import AskPage from "./pages/AskPage";
 import { RequireLogin } from "./components/RequireLogin";
 import ThreadsPage from "./pages/ThreadsPage";
 import ThreadPage from "./pages/ThreadPage";
+import AccountPage from "./pages/AccountPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 /** New pages start at the top. Going back keeps the browser's scroll position. */
@@ -41,6 +42,14 @@ export default function App() {
           element={
             <RequireLogin>
               <ThreadPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/account"
+          element={
+            <RequireLogin>
+              <AccountPage />
             </RequireLogin>
           }
         />
