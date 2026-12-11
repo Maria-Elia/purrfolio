@@ -40,7 +40,7 @@ test("an answer is saved and moves to what is known", async () => {
   expect(
     within(section("Schon eingetragen")).getByRole("button", { name: /^Mag Hunde/ }),
   ).toHaveTextContent("ja");
-  expect(screen.getByText("14 von 21 Angaben")).toBeVisible();
+  expect(screen.getByText("14 von 21 Angaben")).toHaveFocus();
 });
 
 test("what keeps the cat from being public comes first", async () => {

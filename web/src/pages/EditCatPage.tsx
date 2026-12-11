@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router";
 import type { Me, StaffCat } from "../api/client";
@@ -33,6 +33,13 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
   const [asking, setAsking] = useState<Field | null>(null);
   const [leaving, setLeaving] = useState(false);
   const close = useCallback(() => setAsking(null), []);
+  // The row that was tapped may have moved to another list, and its focus with it.
+  const progress = useRef<HTMLParagraphElement>(null);
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asking) asked.current = true;
+    else if (asked.current && document.activeElement === document.body) progress.current?.focus();
+  }, [asking]);
   const stay = useCallback(() => setLeaving(false), []);
   const editable = mayEdit(me, cat);
   // A new cat's files that couldn't be uploaded (NewCatPage).
@@ -63,7 +70,9 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
       <MediaStrip cat={cat} me={me} editable={editable} refusedBefore={refused} />
       <div className={styles.progress}>
         <ProgressLine percent={cat.completeness} />
-        <p>{t("my.progress", { done: FACTS - cat.missing.length, all: FACTS })}</p>
+        <p ref={progress} tabIndex={-1}>
+          {t("my.progress", { done: FACTS - cat.missing.length, all: FACTS })}
+        </p>
       </div>
       <Facts title={t("my.missing")} cat={cat} fields={missing} open="" onAsk={ask} />
       <Facts title={t("my.known")} cat={cat} fields={known} onAsk={ask} />
