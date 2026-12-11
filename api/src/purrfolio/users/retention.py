@@ -19,7 +19,7 @@ def adopter_expiry(user: User, retention_days: int) -> datetime | None:
     return (user.last_active_at or user.created_at) + timedelta(days=retention_days)
 
 
-def expiry_clause(retention_days: int) -> ColumnElement[datetime | None]:
+def expiry_clause(retention_days: int) -> ColumnElement[datetime]:
     """adopter_expiry() as SQL. Only meaningful for adopters: filter by role too."""
     return func.coalesce(
         User.expiry_pinned_at,

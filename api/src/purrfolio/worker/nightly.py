@@ -11,22 +11,27 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.config import Settings
+from purrfolio.jobs import JobType, enqueue
 from purrfolio.media.files import key_of_file, upload_of_file
 from purrfolio.models.auth import AuthSession, LoginCode
 from purrfolio.models.cat import Cat
+from purrfolio.models.job import Job, JobStatus
 from purrfolio.models.media import Media, MediaKind, MediaStatus
 from purrfolio.models.rate_limit import RateLimit
+from purrfolio.models.user import Role, User
 from purrfolio.settings_store import get_value
+from purrfolio.users.retention import REMINDER_BEFORE, expiry_clause
 
 log = logging.getLogger("purrfolio.worker")
 
 ABANDONED_UPLOAD = timedelta(hours=24)
 GARBAGE_AGE = timedelta(hours=24)
 RATE_LIMIT_KEEP = timedelta(days=2)
+FAILED_JOB_KEEP = timedelta(days=30)
 
 
 async def _delete_archived_videos(db: AsyncSession, *, now: datetime) -> int:
@@ -62,6 +67,63 @@ async def _delete_expired_logins(db: AsyncSession, *, now: datetime) -> None:
     await db.execute(delete(RateLimit).where(RateLimit.window_start < now - RATE_LIMIT_KEEP))
 
 
+async def _remind_expiring_adopters(db: AsyncSession, *, now: datetime, retention_days: int) -> int:
+    """Queue the "your account will be deleted" email 7 days before the expiry, once
+    per expiry: a later expiry (activity, a new pin) gets its own reminder.
+    Deactivated adopters (spam) get none."""
+    expiry = expiry_clause(retention_days)
+    remind_from = expiry - REMINDER_BEFORE
+    rows = (
+        await db.execute(
+            update(User)
+            .where(
+                User.role == Role.ADOPTER,
+                User.active.is_(True),
+                remind_from <= now,
+                expiry > now,
+                or_(User.expiry_reminded_at.is_(None), User.expiry_reminded_at < remind_from),
+            )
+            .values(expiry_reminded_at=now)
+            .returning(User.id, expiry)
+            .execution_options(synchronize_session=False)
+        )
+    ).all()
+    for user_id, expires_at in rows:
+        await enqueue(
+            db,
+            JobType.SEND_EMAIL,
+            {
+                "template": "deletion_reminder",
+                "user_id": str(user_id),
+                "deletes_on": expires_at.date().isoformat(),
+            },
+            notify=False,
+        )
+    return len(rows)
+
+
+async def _delete_expired_adopters(db: AsyncSession, *, now: datetime, retention_days: int) -> int:
+    """Their threads and messages go with them (foreign keys). Not audited: this is an
+    automatic retention rule, and an audit entry would keep a trace of the account."""
+    result = await db.execute(
+        delete(User)
+        .where(User.role == Role.ADOPTER, expiry_clause(retention_days) <= now)
+        .returning(User.id)
+        .execution_options(synchronize_session=False)
+    )
+    return len(result.all())
+
+
+async def _delete_old_failed_jobs(db: AsyncSession, *, now: datetime) -> int:
+    result = await db.execute(
+        delete(Job)
+        .where(Job.status == JobStatus.FAILED, Job.created_at < now - FAILED_JOB_KEEP)
+        .returning(Job.id)
+        .execution_options(synchronize_session=False)
+    )
+    return len(result.all())
+
+
 def collect_garbage(
     folder: Path,
     live: set[str],
@@ -84,9 +146,13 @@ def collect_garbage(
 
 
 async def run_nightly(db: AsyncSession, *, settings: Settings, now: datetime) -> None:
+    retention_days: int = await get_value(db, "adopter_retention_days")
     videos = await _delete_archived_videos(db, now=now)
     uploads = await _delete_abandoned_uploads(db, now=now)
     await _delete_expired_logins(db, now=now)
+    reminded = await _remind_expiring_adopters(db, now=now, retention_days=retention_days)
+    adopters = await _delete_expired_adopters(db, now=now, retention_days=retention_days)
+    failed_jobs = await _delete_old_failed_jobs(db, now=now)
     await db.commit()  # rows first: the files of deleted rows are garbage below
 
     keys = {key for key in (await db.execute(select(Media.file_key))).scalars() if key is not None}
@@ -109,9 +175,13 @@ async def run_nightly(db: AsyncSession, *, settings: Settings, now: datetime) ->
         collect_garbage, settings.upload_dir, live_uploads, upload_of_file, older_than=cutoff
     )
     log.info(
-        "Nightly: %d archived videos, %d abandoned uploads, %d media files, %d upload files",
+        "Nightly: %d archived videos, %d abandoned uploads, %d adopter reminders, "
+        "%d expired adopters, %d old failed jobs, %d media files, %d upload files",
         videos,
         uploads,
+        reminded,
+        adopters,
+        failed_jobs,
         media_files,
         upload_files,
     )
