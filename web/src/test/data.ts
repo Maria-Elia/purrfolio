@@ -1,0 +1,96 @@
+import type { Cat, Me, PublicSettings, ThreadDetail } from "../api/client";
+
+export const SETTINGS: PublicSettings = {
+  org_name: "Test Rescue",
+  regions: ["Chania", "Heraklion"],
+  impressum_url: "https://rescue.example/impressum",
+  privacy_url: "https://rescue.example/datenschutz",
+  publish_mode: "auto",
+  max_photos_per_cat: 10,
+  max_videos_per_cat: 3,
+  max_video_seconds: 30,
+  max_video_upload_mb: 200,
+};
+
+export const CAT: Cat = {
+  id: "0b0f1f6e-0000-4000-8000-000000000001",
+  name: "Luna",
+  sex: "female",
+  birth_date: "2026-03-01",
+  birth_date_precision: "month",
+  color: null,
+  description: "Luna wurde am Hafen gefunden.",
+  description_lang: "de",
+  status: "available",
+  available_from: null,
+  neutered: "yes",
+  fiv: "negative",
+  fiv_tested_at: "2026-11-02",
+  felv: "not_tested",
+  felv_tested_at: null,
+  dewormed_at: null,
+  microchip: true,
+  eu_passport: null,
+  special_needs: null,
+  energy: 4,
+  affection: null,
+  personality: null,
+  personality_lang: null,
+  good_with_cats: "yes",
+  good_with_dogs: "unknown",
+  good_with_kids: "no",
+  indoor_only: "unknown",
+  region: "Chania",
+  travel_ready_date: null,
+  vaccinations: [
+    { id: "0b0f1f6e-0000-4000-8000-0000000000aa", vaccine: "Rabies", given_on: "2026-10-01" },
+  ],
+  media: [
+    {
+      id: "0b0f1f6e-0000-4000-8000-0000000000bb",
+      kind: "photo",
+      status: "ready",
+      position: 0,
+      duration_seconds: null,
+      thumb_url: "/media/a-thumb.webp",
+      full_url: "/media/a-full.webp",
+      video_url: null,
+    },
+  ],
+};
+
+export const ME: Me = {
+  id: "0b0f1f6e-0000-4000-8000-000000000002",
+  email: "kim@example.org",
+  name: "Kim",
+  role: "adopter",
+  language: "de",
+  notify_mode: "all",
+  expires_at: "2027-03-11T12:00:00Z",
+};
+
+export const THREAD: ThreadDetail = {
+  id: "0b0f1f6e-0000-4000-8000-000000000003",
+  cat_id: CAT.id,
+  cat_name: "Luna",
+  adopter: null,
+  created_at: "2026-12-10T10:00:00Z",
+  last_message_at: "2026-12-10T11:00:00Z",
+  waiting_since: null,
+  messages: [
+    {
+      id: "0b0f1f6e-0000-4000-8000-000000000004",
+      author: { name: "Kim", role: "adopter" },
+      mine: true,
+      body: "Mag Luna Hunde?",
+      created_at: "2026-12-10T10:00:00Z",
+    },
+    {
+      id: "0b0f1f6e-0000-4000-8000-000000000005",
+      author: { name: "Anna", role: "rescuer" },
+      mine: false,
+      body: "Ja, sie lebt hier mit zweien.",
+      created_at: "2026-12-10T11:00:00Z",
+    },
+  ],
+};

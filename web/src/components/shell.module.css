@@ -1,0 +1,83 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px var(--edge);
+}
+
+.links {
+  display: flex;
+  gap: 6px;
+  margin-right: -10px;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.links a,
+.links button,
+.back {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out);
+}
+
+.back {
+  margin-left: -10px;
+}
+
+.links a:active,
+.links button:active,
+.back:active {
+  transform: scale(0.97);
+}
+
+.main {
+  max-width: 760px;
+  min-height: 70svh;
+  margin: 0 auto;
+  padding: 12px var(--edge) 56px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 22px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px var(--edge) calc(28px + env(safe-area-inset-bottom));
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.footer span {
+  font-weight: 600;
+}
+
+.footer a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+}
+
+.footer img {
+  height: 40px;
+  width: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover,
+  .links button:hover,
+  .footer a:hover {
+    color: var(--purple);
+  }
+}

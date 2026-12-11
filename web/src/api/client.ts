@@ -1,0 +1,54 @@
+import { QueryCache, QueryClient } from "@tanstack/react-query";
+import createClient from "openapi-fetch";
+import type { components, paths } from "./schema";
+
+type Schemas = components["schemas"];
+export type Cat = Schemas["GalleryCatOut"];
+export type Me = Schemas["MeOut"];
+export type Thread = Schemas["ThreadOut"];
+export type ThreadDetail = Schemas["ThreadDetailOut"];
+export type PublicSettings = Schemas["PublicSettingsOut"];
+
+/** The API answered, but not with success. Network failures stay TypeErrors. */
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number) {
+    super(`API answered ${status}`);
+    this.status = status;
+  }
+}
+
+export const client = createClient<paths>({
+  baseUrl: window.location.origin,
+  fetch: (request) => globalThis.fetch(request),
+});
+
+/** The data of a successful call. Throws ApiError otherwise. */
+export async function unwrap<T>(call: Promise<{ data?: T; response: Response }>): Promise<T> {
+  const { data, response } = await call;
+  if (!response.ok) throw new ApiError(response.status);
+  return data as T;
+}
+
+export function statusOf(error: unknown): number | null {
+  return error instanceof ApiError ? error.status : null;
+}
+
+export function makeQueryClient({ retry = true } = {}): QueryClient {
+  const queryClient: QueryClient = new QueryClient({
+    queryCache: new QueryCache({
+      onError: (error) => {
+        // The session ended: find out, so that pages ask for a new login.
+        if (statusOf(error) === 401) void queryClient.invalidateQueries({ queryKey: ["me"] });
+      },
+    }),
+    defaultOptions: {
+      queries: {
+        staleTime: 30_000,
+        // An answer from the API won't change by asking again. A lost connection may.
+        retry: (count, error) => retry && statusOf(error) === null && count < 2,
+      },
+    },
+  });
+  return queryClient;
+}
