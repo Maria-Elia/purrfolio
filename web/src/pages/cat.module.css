@@ -1,0 +1,96 @@
+/* Room for the sea, which covers the bottom of the screen. */
+.withSea {
+  padding-bottom: calc(118px + env(safe-area-inset-bottom));
+}
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px var(--edge);
+}
+
+.photos {
+  position: relative;
+}
+
+/* Photos lie side by side. The next one peeks in, so you can see there is more. */
+.photos ul {
+  display: flex;
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.photos li {
+  flex: none;
+  width: min(92%, 720px);
+  scroll-snap-align: start;
+}
+
+.photos li:only-child {
+  width: 100%;
+}
+
+.photos img,
+.photos video {
+  width: 100%;
+  height: clamp(340px, 50svh, 560px);
+  background: var(--tile);
+  object-fit: cover;
+}
+
+/* Keeps the video's controls above the wave. */
+.photos video {
+  padding-bottom: 36px;
+}
+
+.main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 var(--edge) 40px;
+}
+
+.main h1 {
+  color: var(--purple);
+  font-size: clamp(2.4rem, 12vw, 3.2rem);
+  line-height: 1.05;
+}
+
+.summary {
+  margin-top: 8px;
+  font-size: 1.1rem;
+}
+
+.text {
+  max-width: 65ch;
+  margin-top: 16px;
+  white-space: pre-line;
+}
+
+.main h2 {
+  margin: 36px 0 8px;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 2fr) 3fr;
+  gap: 14px;
+  padding: 7px 0;
+}
+
+.facts dt {
+  color: var(--ink-soft);
+}
+
+.facts dd {
+  font-weight: 600;
+}
+
+.facts .unknown {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
