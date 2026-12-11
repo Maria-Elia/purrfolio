@@ -32,6 +32,7 @@ class JobType(StrEnum):
     PROCESS_MEDIA = "process_media"
     NIGHTLY = "nightly"
     SEND_EMAIL = "send_email"
+    HOURLY = "hourly"
 
 
 class PermanentJobError(Exception):
@@ -129,6 +130,21 @@ async def ensure_nightly(db: AsyncSession, *, now: datetime) -> None:
         JobType.NIGHTLY,
         run_at=next_nightly(now),
         dedupe_key=JobType.NIGHTLY.value,
+        notify=False,
+    )
+
+
+def next_hour(now: datetime) -> datetime:
+    return now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+
+
+async def ensure_hourly(db: AsyncSession, *, now: datetime) -> None:
+    """Make sure the next hourly run is queued, like ensure_nightly. The caller commits."""
+    await enqueue(
+        db,
+        JobType.HOURLY,
+        run_at=next_hour(now),
+        dedupe_key=JobType.HOURLY.value,
         notify=False,
     )
 

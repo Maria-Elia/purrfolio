@@ -16,6 +16,7 @@ from purrfolio.media.processing import InvalidMediaError, process_photo, process
 from purrfolio.models.media import Media, MediaKind, MediaStatus
 from purrfolio.settings_store import get_value
 from purrfolio.timeutil import utcnow
+from purrfolio.worker.hourly import run_hourly
 from purrfolio.worker.nightly import run_nightly
 from purrfolio.worker.runner import JobHandler
 
@@ -94,6 +95,9 @@ def make_handlers(settings: Settings, mailer: EmailSender) -> dict[str, JobHandl
     async def run_nightly_job(db: AsyncSession, payload: dict[str, Any]) -> None:
         await run_nightly(db, settings=settings, now=utcnow())
 
+    async def run_hourly_job(db: AsyncSession, payload: dict[str, Any]) -> None:
+        await run_hourly(db, now=utcnow())
+
     async def run_send_email(db: AsyncSession, payload: dict[str, Any]) -> None:
         await send_email(db, payload, app_url=settings.app_url, mailer=mailer)
 
@@ -101,4 +105,5 @@ def make_handlers(settings: Settings, mailer: EmailSender) -> dict[str, JobHandl
         JobType.PROCESS_MEDIA.value: JobHandler(run_process_media, give_up_process_media),
         JobType.NIGHTLY.value: JobHandler(run_nightly_job),
         JobType.SEND_EMAIL.value: JobHandler(run_send_email),
+        JobType.HOURLY.value: JobHandler(run_hourly_job),
     }

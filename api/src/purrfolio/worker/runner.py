@@ -11,7 +11,15 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from purrfolio.jobs import PermanentJobError, claim, complete, ensure_nightly, fail, listen
+from purrfolio.jobs import (
+    PermanentJobError,
+    claim,
+    complete,
+    ensure_hourly,
+    ensure_nightly,
+    fail,
+    listen,
+)
 from purrfolio.timeutil import utcnow
 
 log = logging.getLogger("purrfolio.worker")
@@ -72,6 +80,7 @@ async def run_forever(
             wake.clear()  # before working: a NOTIFY during the work wakes the next wait
             async with sessionmaker() as db:
                 await ensure_nightly(db, now=utcnow())
+                await ensure_hourly(db, now=utcnow())
                 await db.commit()
             while await run_once(sessionmaker, handlers):
                 pass
