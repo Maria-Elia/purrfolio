@@ -65,6 +65,7 @@ PUBLIC_KEYS = (
     "max_videos_per_cat",
     "max_video_seconds",
     "max_video_upload_mb",
+    "archive_video_grace_days",
 )
 
 
@@ -150,6 +151,7 @@ async def list_settings(db: Db, actor: CurrentUser) -> list[SettingOut]:
 class PublicSettingsOut(BaseModel):
     org_name: str
     regions: list[str]
+    vaccines: list[str]
     impressum_url: str | None
     privacy_url: str | None
     publish_mode: Literal["auto", "review"]
@@ -157,6 +159,7 @@ class PublicSettingsOut(BaseModel):
     max_videos_per_cat: int
     max_video_seconds: int
     max_video_upload_mb: int
+    archive_video_grace_days: int
 
 
 @router.get("/public")
@@ -165,6 +168,7 @@ async def public_settings(db: Db, settings: AppSettings) -> PublicSettingsOut:
     return PublicSettingsOut(
         org_name=settings.org_name,
         regions=settings.region_list,
+        vaccines=settings.vaccine_list,
         **{key: values[key] for key in PUBLIC_KEYS},
     )
 

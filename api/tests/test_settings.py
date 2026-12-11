@@ -115,6 +115,7 @@ async def test_public_settings_need_no_login(
     assert r.json() == {
         "org_name": "Test Rescue",
         "regions": settings.region_list,
+        "vaccines": settings.vaccine_list,
         "impressum_url": None,
         "privacy_url": None,
         "publish_mode": "auto",
@@ -122,4 +123,5 @@ async def test_public_settings_need_no_login(
         "max_videos_per_cat": 3,
         "max_video_seconds": 30,
         "max_video_upload_mb": 200,
+        "archive_video_grace_days": 30,
     }

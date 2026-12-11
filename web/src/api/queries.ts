@@ -7,7 +7,15 @@ import {
 } from "@tanstack/react-query";
 import { currentLanguage, setLanguage, type Lang } from "../i18n";
 import type { Filters } from "../lib/filters";
-import { client, statusOf, unwrap, type Me, type ThreadDetail } from "./client";
+import {
+  client,
+  statusOf,
+  unwrap,
+  type CatWrite,
+  type Me,
+  type StaffCat,
+  type ThreadDetail,
+} from "./client";
 
 const PAGE_SIZE = 24;
 
@@ -153,5 +161,100 @@ export function useReply(threadId: string) {
         }),
       ),
     onSuccess: useStoreThread(),
+  });
+}
+
+// Rescuers and admins
+
+export type CatList = "mine" | "all" | "archive";
+
+/** May look after cats at all. */
+export function isKeeper(me: Me): boolean {
+  return me.role !== "adopter";
+}
+
+/** May change this cat. The API has the last word. */
+export function mayEdit(me: Me, cat: StaffCat): boolean {
+  if (cat.archived_at !== null) return false;
+  return me.role === "admin" || me.role === "operator" || cat.rescuer_id === me.id;
+}
+
+export function useStaffCats(list: CatList) {
+  return useQuery({
+    queryKey: ["staff-cats", list],
+    queryFn: () =>
+      unwrap(
+        client.GET("/api/cats", {
+          params: { query: { mine: list === "mine", archived: list === "archive", limit: 500 } },
+        }),
+      ),
+  });
+}
+
+export function useStaffCat(id: string) {
+  return useQuery({
+    queryKey: ["staff-cat", id],
+    queryFn: () => unwrap(client.GET("/api/cats/{cat_id}", { params: { path: { cat_id: id } } })),
+  });
+}
+
+/** After a change to a cat: everything that shows it is out of date. */
+export function useRefreshCat() {
+  const queryClient = useQueryClient();
+  return (id: string) =>
+    Promise.all(
+      [["staff-cats"], ["staff-cat", id], ["cat", id], ["gallery"]].map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      ),
+    );
+}
+
+export function useCreateCat() {
+  const refresh = useRefreshCat();
+  return useMutation({
+    mutationFn: (cat: CatWrite) =>
+      unwrap(client.POST("/api/cats", { body: cat as Required<CatWrite> })),
+    onSuccess: (cat) => refresh(cat.id),
+  });
+}
+
+export function useSaveCat(id: string) {
+  const refresh = useRefreshCat();
+  return useMutation({
+    mutationFn: (cat: CatWrite) =>
+      unwrap(
+        client.PATCH("/api/cats/{cat_id}", {
+          params: { path: { cat_id: id } },
+          body: cat as Required<CatWrite>,
+        }),
+      ),
+    onSuccess: () => refresh(id),
+  });
+}
+
+export function useAddVaccination(id: string) {
+  const refresh = useRefreshCat();
+  return useMutation({
+    mutationFn: (body: { vaccine: string; given_on: string }) =>
+      unwrap(
+        client.POST("/api/cats/{cat_id}/vaccinations", {
+          params: { path: { cat_id: id } },
+          body,
+        }),
+      ),
+    onSuccess: () => refresh(id),
+  });
+}
+
+export function useRemoveVaccination(id: string) {
+  const refresh = useRefreshCat();
+  return useMutation({
+    mutationFn: (vaccinationId: string) =>
+      unwrap(
+        client.DELETE("/api/cats/{cat_id}/vaccinations/{vaccination_id}", {
+          params: { path: { cat_id: id, vaccination_id: vaccinationId } },
+        }),
+      ),
+    onSuccess: () => refresh(id),
   });
 }

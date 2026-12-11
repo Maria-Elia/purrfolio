@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { useMe, useUpdateMe } from "../api/queries";
+import { isKeeper, useMe, useUpdateMe } from "../api/queries";
 import { setLanguage } from "../i18n";
 import styles from "./shell.module.css";
 
@@ -17,6 +17,7 @@ export function TopLinks() {
 
   return (
     <nav className={styles.links}>
+      {me.data && isKeeper(me.data) && <Link to="/my/cats">{t("nav.cats")}</Link>}
       {me.data && <Link to="/threads">{t("nav.threads")}</Link>}
       {me.data && <Link to="/account">{t("nav.account")}</Link>}
       {me.data === null && <Link to="/login">{t("nav.login")}</Link>}

@@ -19,8 +19,16 @@
     "text": "Maybe this cat has already found a home.",
     "home": "See all cats"
   },
-  "nav": { "login": "Log in", "threads": "Questions", "account": "Account" },
-  "footer": { "impressum": "Legal notice", "privacy": "Privacy" },
+  "nav": {
+    "login": "Log in",
+    "threads": "Questions",
+    "account": "Account",
+    "cats": "My cats"
+  },
+  "footer": {
+    "impressum": "Legal notice",
+    "privacy": "Privacy"
+  },
   "gallery": {
     "welcome": "Who is moving in with you?",
     "from": "Cats from {{org}}",
@@ -175,5 +183,39 @@
     "deleteAdopter": "Your questions and all answers to them will be deleted. This can't be undone.",
     "deleteRescuer": "Your cats stay in the app and the team looks after them. This can't be undone.",
     "failed": "That didn't work. Try again in a moment."
+  },
+  "my": {
+    "title": {
+      "mine": "My cats",
+      "all": "All cats of the rescue",
+      "archive": "Archive"
+    },
+    "none": {
+      "mine": "No cats yet. Add the first one, a name is enough to begin with.",
+      "all": "No cats yet.",
+      "archive": "No cat is in the archive yet."
+    },
+    "others": "More cats",
+    "new": "New cat",
+    "newIntro": "A name or a sentence is enough. You can add the rest later.",
+    "name": "Name",
+    "sentence": "What do you know already?",
+    "next": "Continue",
+    "failed": "That wasn't saved. Try again in a moment.",
+    "noName": "No name",
+    "public": "Public",
+    "draft": "Not public yet",
+    "hidden": "Hidden",
+    "adopted": "Found a home on {{date}}",
+    "deceased": "Died on {{date}}",
+    "waiting": "Waiting for approval",
+    "progress": "{{done}} of {{all}} facts",
+    "blocked": "Missing: {{list}}",
+    "blocker": {
+      "name": "name",
+      "sex": "sex",
+      "birth_date": "birth date",
+      "photo": "photo"
+    }
   }
 }

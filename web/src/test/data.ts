@@ -1,8 +1,9 @@
-import type { Cat, Me, PublicSettings, ThreadDetail } from "../api/client";
+import type { Cat, Me, PublicSettings, StaffCat, ThreadDetail } from "../api/client";
 
 export const SETTINGS: PublicSettings = {
   org_name: "Test Rescue",
   regions: ["Chania", "Heraklion"],
+  vaccines: ["Rabies", "RCP"],
   impressum_url: "https://rescue.example/impressum",
   privacy_url: "https://rescue.example/datenschutz",
   publish_mode: "auto",
@@ -10,6 +11,7 @@ export const SETTINGS: PublicSettings = {
   max_videos_per_cat: 3,
   max_video_seconds: 30,
   max_video_upload_mb: 200,
+  archive_video_grace_days: 30,
 };
 
 export const CAT: Cat = {
@@ -93,5 +95,40 @@ export const THREAD: ThreadDetail = {
       body: "Ja, sie lebt hier mit zweien.",
       created_at: "2026-12-10T11:00:00Z",
     },
+  ],
+};
+
+export const RESCUER: Me = {
+  ...ME,
+  id: "0b0f1f6e-0000-4000-8000-000000000006",
+  email: "anna@example.org",
+  name: "Anna",
+  role: "rescuer",
+  expires_at: null,
+};
+
+/** Anna's cat, the way Anna sees it. */
+export const MY_CAT: StaffCat = {
+  ...CAT,
+  rescuer_id: RESCUER.id,
+  keep_hidden: false,
+  adopted_at: null,
+  deceased_at: null,
+  adoption_details: null,
+  created_at: "2026-12-01T10:00:00Z",
+  updated_at: "2026-12-01T10:00:00Z",
+  archived_at: null,
+  published_at: null,
+  is_public: true,
+  completeness: 52,
+  missing: [
+    "color",
+    "felv",
+    "dewormed_at",
+    "eu_passport",
+    "affection",
+    "personality",
+    "good_with_dogs",
+    "indoor_only",
   ],
 };

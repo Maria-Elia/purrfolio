@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import type { Cat } from "../api/client";
 import { useCat, useMe } from "../api/queries";
-import { AskBar } from "../components/AskBar";
+import { BottomBar } from "../components/BottomBar";
 import { Footer } from "../components/Footer";
 import { BackButton, Page, usePageTitle } from "../components/Page";
 import { Problem } from "../components/Problem";
@@ -98,7 +98,7 @@ function CatProfile({ cat }: { cat: Cat }) {
         ))}
       </main>
       <Footer />
-      {mayAsk && <AskBar to={`/cats/${cat.id}/ask`} label={t("cat.ask", { name: cat.name })} />}
+      {mayAsk && <BottomBar to={`/cats/${cat.id}/ask`} label={t("cat.ask", { name: cat.name })} />}
     </div>
   );
 }

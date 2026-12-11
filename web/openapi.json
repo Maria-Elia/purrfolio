@@ -3426,6 +3426,13 @@
             "type": "array",
             "title": "Regions"
           },
+          "vaccines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Vaccines"
+          },
           "impressum_url": {
             "anyOf": [
               {
@@ -3471,19 +3478,25 @@
           "max_video_upload_mb": {
             "type": "integer",
             "title": "Max Video Upload Mb"
+          },
+          "archive_video_grace_days": {
+            "type": "integer",
+            "title": "Archive Video Grace Days"
           }
         },
         "type": "object",
         "required": [
           "org_name",
           "regions",
+          "vaccines",
           "impressum_url",
           "privacy_url",
           "publish_mode",
           "max_photos_per_cat",
           "max_videos_per_cat",
           "max_video_seconds",
-          "max_video_upload_mb"
+          "max_video_upload_mb",
+          "archive_video_grace_days"
         ],
         "title": "PublicSettingsOut"
       },

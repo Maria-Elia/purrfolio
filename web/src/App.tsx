@@ -7,6 +7,9 @@ import AskPage from "./pages/AskPage";
 import { RequireLogin } from "./components/RequireLogin";
 import ThreadsPage from "./pages/ThreadsPage";
 import ThreadPage from "./pages/ThreadPage";
+import MyCatsPage from "./pages/MyCatsPage";
+import NewCatPage from "./pages/NewCatPage";
+import EditCatPage from "./pages/EditCatPage";
 import AccountPage from "./pages/AccountPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
@@ -50,6 +53,46 @@ export default function App() {
           element={
             <RequireLogin>
               <AccountPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/my/cats"
+          element={
+            <RequireLogin keeper>
+              <MyCatsPage key="mine" list="mine" />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/my/cats/all"
+          element={
+            <RequireLogin keeper>
+              <MyCatsPage key="all" list="all" />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/my/cats/archive"
+          element={
+            <RequireLogin keeper>
+              <MyCatsPage key="archive" list="archive" />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/my/cats/new"
+          element={
+            <RequireLogin keeper>
+              <NewCatPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/my/cats/:id"
+          element={
+            <RequireLogin keeper>
+              <EditCatPage />
             </RequireLogin>
           }
         />

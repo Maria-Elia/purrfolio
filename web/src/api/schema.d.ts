@@ -1056,6 +1056,8 @@ export interface components {
             org_name: string;
             /** Regions */
             regions: string[];
+            /** Vaccines */
+            vaccines: string[];
             /** Impressum Url */
             impressum_url: string | null;
             /** Privacy Url */
@@ -1073,6 +1075,8 @@ export interface components {
             max_video_seconds: number;
             /** Max Video Upload Mb */
             max_video_upload_mb: number;
+            /** Archive Video Grace Days */
+            archive_video_grace_days: number;
         };
         /** ReassignIn */
         ReassignIn: {

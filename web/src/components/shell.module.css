@@ -9,7 +9,9 @@
 
 .links {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 6px;
   margin-right: -10px;
   font-weight: 600;
   font-size: 0.95rem;
@@ -39,7 +41,7 @@
   transform: scale(0.97);
 }
 
-.ask {
+.bottom {
   position: fixed;
   inset: auto 0 0;
   z-index: 1;
@@ -47,7 +49,7 @@
   background: var(--ground);
 }
 
-.ask a {
+.bottom a {
   display: grid;
   max-width: calc(760px - 2 * var(--edge));
   min-height: 54px;
