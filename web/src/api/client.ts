@@ -6,6 +6,8 @@ type Schemas = components["schemas"];
 export type Cat = Schemas["GalleryCatOut"];
 /** A cat as rescuers and admins see it. */
 export type StaffCat = Schemas["CatOut"];
+export type Media = Schemas["MediaOut"];
+export type Drawing = Schemas["Drawing"];
 export type CatWrite = Partial<Schemas["CatWrite"]>;
 export type Me = Schemas["MeOut"];
 export type Thread = Schemas["ThreadOut"];

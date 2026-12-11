@@ -6,6 +6,8 @@ import { setLanguage } from "../i18n";
 
 // jsdom has no layout, so it can't scroll, and it may not open dialogs.
 window.scrollTo = () => {};
+URL.createObjectURL = () => "blob:test";
+URL.revokeObjectURL = () => {};
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true;
 };

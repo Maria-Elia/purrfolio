@@ -7,6 +7,8 @@ import { Sheet } from "../components/Sheet";
 import { setLanguage, type Lang } from "../i18n";
 import { formatDate } from "../lib/format";
 import { leave } from "../lib/leave";
+import { cancelAll } from "../uploads/runner";
+import { useUploads } from "../uploads/useUploads";
 
 const NOTIFY_MODES = [
   ["all", "account.notifyAll"],
@@ -30,11 +32,18 @@ function Account({ me }: { me: Me }) {
   const saveName = useUpdateMe();
   const update = useUpdateMe();
   const logout = useLogout();
+  const waiting = useUploads(me).length;
+  const [asking, setAsking] = useState(false);
+  const stopAsking = useCallback(() => setAsking(false), []);
   const isStaff = me.role === "admin" || me.role === "operator";
 
   function submitName(event: FormEvent) {
     event.preventDefault();
     saveName.mutate({ name });
+  }
+
+  function logOut() {
+    logout.mutate(undefined, { onSuccess: () => leaveNothing(me) });
   }
 
   function changeLanguage(language: Lang) {
@@ -102,22 +111,44 @@ function Account({ me }: { me: Me }) {
         type="button"
         className="button-quiet"
         disabled={logout.isPending}
-        onClick={() => logout.mutate(undefined, { onSuccess: leave })}
+        onClick={() => (waiting > 0 ? setAsking(true) : logOut())}
       >
         {t("account.logout")}
       </button>
+      <Sheet open={asking} title={t("account.logout")} onClose={stopAsking}>
+        <div className="stack">
+          <p>{t("account.logoutUploads", { count: waiting })}</p>
+          <button type="button" className="button-quiet" onClick={stopAsking}>
+            {t("cancel")}
+          </button>
+          <button
+            type="button"
+            className="button button-danger"
+            disabled={logout.isPending}
+            onClick={logOut}
+          >
+            {t("account.logout")}
+          </button>
+        </div>
+      </Sheet>
 
       <h2>{t("account.data")}</h2>
       {me.expires_at && <p>{t("account.expires", { date: formatDate(me.expires_at) })}</p>}
       <a className="button-quiet" href="/api/me/export" download>
         {t("account.download")}
       </a>
-      {!isStaff && <DeleteAccount role={me.role} />}
+      {!isStaff && <DeleteAccount me={me} />}
     </div>
   );
 }
 
-function DeleteAccount({ role }: { role: Me["role"] }) {
+/** Takes this person's waiting files off the phone, then leaves. */
+async function leaveNothing(me: Me) {
+  await cancelAll(me.id).catch(() => {}); // no storage, no files
+  leave();
+}
+
+function DeleteAccount({ me }: { me: Me }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const deleteMe = useDeleteMe();
@@ -130,7 +161,7 @@ function DeleteAccount({ role }: { role: Me["role"] }) {
       </button>
       <Sheet open={open} title={t("account.deleteTitle")} onClose={close}>
         <div className="stack">
-          <p>{t(role === "rescuer" ? "account.deleteRescuer" : "account.deleteAdopter")}</p>
+          <p>{t(me.role === "rescuer" ? "account.deleteRescuer" : "account.deleteAdopter")}</p>
           {deleteMe.isError && (
             <p className="error" role="alert">
               {t("account.failed")}
@@ -143,7 +174,7 @@ function DeleteAccount({ role }: { role: Me["role"] }) {
             type="button"
             className="button button-danger"
             disabled={deleteMe.isPending}
-            onClick={() => deleteMe.mutate(undefined, { onSuccess: leave })}
+            onClick={() => deleteMe.mutate(undefined, { onSuccess: () => leaveNothing(me) })}
           >
             {t("account.delete")}
           </button>

@@ -182,7 +182,9 @@
     "deleteTitle": "Really delete your account?",
     "deleteAdopter": "Your questions and all answers to them will be deleted. This can't be undone.",
     "deleteRescuer": "Your cats stay in the app and the team looks after them. This can't be undone.",
-    "failed": "That didn't work. Try again in a moment."
+    "failed": "That didn't work. Try again in a moment.",
+    "logoutUploads_one": "One file isn't uploaded yet. If you log out, it is lost here.",
+    "logoutUploads_other": "{{count}} files aren't uploaded yet. If you log out, they are lost here."
   },
   "my": {
     "title": {
@@ -311,5 +313,70 @@
     "months": "months",
     "years": "years",
     "estimated": "The day is only a guess"
+  },
+  "drawing": {
+    "title": "No photo yet?",
+    "text": "Choose a cat that looks like {{name}}. It goes away once there is a photo.",
+    "instead": "No photo yet? Then choose a cat that looks similar.",
+    "take": "Use this one",
+    "pick": "Choose a cat",
+    "change": "Choose another cat",
+    "none": "none",
+    "black": "black",
+    "black_white": "black and white",
+    "white": "white",
+    "grey": "grey",
+    "tabby": "tabby",
+    "ginger": "ginger",
+    "ginger_white": "ginger and white",
+    "calico": "calico",
+    "tortoiseshell": "tortoiseshell"
+  },
+  "media": {
+    "add": "Photo or video",
+    "chosen_one": "One file chosen",
+    "chosen_other": "{{count}} files chosen",
+    "preparing": "Preparing",
+    "photo": "Photo {{number}}",
+    "video": "Video {{number}}",
+    "isVideo": "Video",
+    "one": {
+      "photo": "Photo",
+      "video": "Video"
+    },
+    "processing": "Preparing",
+    "broken": "That didn't work",
+    "isCover": "This is the cover photo.",
+    "makeCover": "Make it the cover",
+    "delete": "Delete",
+    "deleteNow": "Yes, delete",
+    "sure": {
+      "photo": "Really delete this photo?",
+      "video": "Really delete this video?"
+    }
+  },
+  "refused": {
+    "photo": "Your browser can't read this photo. Use a JPEG or PNG.",
+    "video": "This video format doesn't work. Use MP4 or MOV.",
+    "long": "A video can be at most {{seconds}} seconds long.",
+    "big": "A video can be at most {{mb}} MB.",
+    "many": "More than {{photos}} photos and {{videos}} videos aren't possible.",
+    "room": "Your phone has no room left for the upload."
+  },
+  "upload": {
+    "percent": "{{percent}}%",
+    "waiting": "Waiting",
+    "offline": "Waiting for a connection",
+    "retry": "Try again",
+    "some_one": "One file is uploading",
+    "some_other": "{{count}} files are uploading",
+    "someFailed": "An upload didn't work",
+    "error": {
+      "tooMany": "The cat already has enough of these.",
+      "tooBig": "The file is too big.",
+      "type": "This format doesn't work.",
+      "gone": "The cat no longer exists.",
+      "unknown": "That didn't work."
+    }
   }
 }

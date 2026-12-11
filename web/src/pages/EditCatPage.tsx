@@ -1,15 +1,17 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import type { Me, StaffCat } from "../api/client";
 import { mayEdit, useMe, useStaffCat } from "../api/queries";
 import { Arrow } from "../components/Arrow";
 import { FieldSheet } from "../components/FieldSheet";
+import { MediaStrip } from "../components/MediaStrip";
 import { Page } from "../components/Page";
 import { Problem } from "../components/Problem";
 import { ProgressLine } from "../components/ProgressLine";
 import { answerText, FIELDS, type Field } from "../lib/catFields";
 import { blockers, FACTS, statusText } from "../lib/catLines";
+import type { Refused } from "../uploads/useAddFiles";
 import styles from "./my.module.css";
 
 export default function EditCatPage() {
@@ -30,6 +32,8 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
   const [asking, setAsking] = useState<Field | null>(null);
   const close = useCallback(() => setAsking(null), []);
   const editable = mayEdit(me, cat);
+  // A new cat's files that couldn't be uploaded (NewCatPage).
+  const { refused } = (useLocation().state ?? {}) as { refused?: Refused[] };
   const ask = editable ? setAsking : undefined;
 
   const counted = FIELDS.filter((field) => !field.extra);
@@ -52,6 +56,7 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
           </Link>
         </p>
       )}
+      <MediaStrip cat={cat} me={me} editable={editable} refusedBefore={refused} />
       <div className={styles.progress}>
         <ProgressLine percent={cat.completeness} />
         <p>{t("my.progress", { done: FACTS - cat.missing.length, all: FACTS })}</p>

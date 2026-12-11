@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { Cat } from "../api/client";
+import type { Cat, Drawing } from "../api/client";
 import { currentLanguage } from "../i18n";
 
 /** "2026-03-01" as a local date. `new Date("2026-03-01")` would be UTC and can shift a day. */
@@ -44,7 +44,23 @@ export function firstPhoto(cat: Cat) {
   return cat.media.find((m) => m.kind === "photo" && m.thumb_url);
 }
 
+export const DRAWINGS = [
+  "black",
+  "black_white",
+  "white",
+  "grey",
+  "tabby",
+  "ginger",
+  "ginger_white",
+  "calico",
+  "tortoiseshell",
+] as const satisfies readonly Drawing[];
+
+export function drawingUrl(drawing: Drawing): string {
+  return `/drawings/${drawing}.svg`;
+}
+
 /** The drawn cat the rescuer chose, for as long as there is no photo. */
 export function drawingOf(cat: Cat): string | undefined {
-  return cat.drawing && !firstPhoto(cat) ? `/drawings/${cat.drawing}.svg` : undefined;
+  return cat.drawing && !firstPhoto(cat) ? drawingUrl(cat.drawing) : undefined;
 }

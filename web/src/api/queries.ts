@@ -195,6 +195,9 @@ export function useStaffCat(id: string) {
   return useQuery({
     queryKey: ["staff-cat", id],
     queryFn: () => unwrap(client.GET("/api/cats/{cat_id}", { params: { path: { cat_id: id } } })),
+    // The server is still working on a photo or video: look again soon.
+    refetchInterval: ({ state }) =>
+      state.data?.media.some((m) => m.status === "processing") ? 5000 : false,
   });
 }
 
@@ -255,6 +258,34 @@ export function useRemoveVaccination(id: string) {
       unwrap(
         client.DELETE("/api/cats/{cat_id}/vaccinations/{vaccination_id}", {
           params: { path: { cat_id: id, vaccination_id: vaccinationId } },
+        }),
+      ),
+    onSuccess: () => refresh(id),
+  });
+}
+
+export function useDeleteMedia(id: string) {
+  const refresh = useRefreshCat();
+  return useMutation({
+    mutationFn: (mediaId: string) =>
+      unwrap(
+        client.DELETE("/api/cats/{cat_id}/media/{media_id}", {
+          params: { path: { cat_id: id, media_id: mediaId } },
+        }),
+      ),
+    onSuccess: () => refresh(id),
+  });
+}
+
+/** The API wants the ids of all photos and videos, in their new order. */
+export function useOrderMedia(id: string) {
+  const refresh = useRefreshCat();
+  return useMutation({
+    mutationFn: (mediaIds: string[]) =>
+      unwrap(
+        client.PUT("/api/cats/{cat_id}/media/order", {
+          params: { path: { cat_id: id } },
+          body: { media_ids: mediaIds },
         }),
       ),
     onSuccess: () => refresh(id),

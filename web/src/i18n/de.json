@@ -182,7 +182,9 @@
     "deleteTitle": "Konto wirklich löschen?",
     "deleteAdopter": "Deine Fragen und alle Antworten darauf werden gelöscht. Das lässt sich nicht rückgängig machen.",
     "deleteRescuer": "Deine Katzen bleiben in der App, das Team kümmert sich um sie. Das lässt sich nicht rückgängig machen.",
-    "failed": "Das hat nicht geklappt. Versuch es gleich noch mal."
+    "failed": "Das hat nicht geklappt. Versuch es gleich noch mal.",
+    "logoutUploads_one": "Eine Datei ist noch nicht hochgeladen. Wenn du dich abmeldest, geht sie hier verloren.",
+    "logoutUploads_other": "{{count}} Dateien sind noch nicht hochgeladen. Wenn du dich abmeldest, gehen sie hier verloren."
   },
   "my": {
     "title": {
@@ -311,5 +313,70 @@
     "months": "Monate",
     "years": "Jahre",
     "estimated": "Der Tag ist nur geschätzt"
+  },
+  "drawing": {
+    "title": "Noch kein Foto?",
+    "text": "Such eine Katze aus, die {{name}} ähnlich sieht. Sobald ein Foto da ist, verschwindet sie.",
+    "instead": "Noch kein Foto? Dann such eine Katze aus, die ihr ähnlich sieht.",
+    "take": "Übernehmen",
+    "pick": "Katze aussuchen",
+    "change": "Andere Katze aussuchen",
+    "none": "keine",
+    "black": "schwarz",
+    "black_white": "schwarz-weiß",
+    "white": "weiß",
+    "grey": "grau",
+    "tabby": "getigert",
+    "ginger": "orange",
+    "ginger_white": "orange-weiß",
+    "calico": "tricolor",
+    "tortoiseshell": "schildpatt"
+  },
+  "media": {
+    "add": "Foto oder Video",
+    "chosen_one": "Eine Datei ausgewählt",
+    "chosen_other": "{{count}} Dateien ausgewählt",
+    "preparing": "Wird vorbereitet",
+    "photo": "Foto {{number}}",
+    "video": "Video {{number}}",
+    "isVideo": "Video",
+    "one": {
+      "photo": "Foto",
+      "video": "Video"
+    },
+    "processing": "Wird vorbereitet",
+    "broken": "Das hat nicht geklappt",
+    "isCover": "Das ist das Titelbild.",
+    "makeCover": "Als Titelbild",
+    "delete": "Löschen",
+    "deleteNow": "Ja, löschen",
+    "sure": {
+      "photo": "Das Foto wirklich löschen?",
+      "video": "Das Video wirklich löschen?"
+    }
+  },
+  "refused": {
+    "photo": "Dieses Foto kann dein Browser nicht lesen. Nimm ein JPEG oder PNG.",
+    "video": "Dieses Videoformat geht nicht. Nimm MP4 oder MOV.",
+    "long": "Das Video darf höchstens {{seconds}} Sekunden lang sein.",
+    "big": "Das Video darf höchstens {{mb}} MB groß sein.",
+    "many": "Mehr als {{photos}} Fotos und {{videos}} Videos gehen nicht.",
+    "room": "Auf deinem Handy ist kein Platz mehr für den Upload."
+  },
+  "upload": {
+    "percent": "{{percent}} %",
+    "waiting": "Wartet",
+    "offline": "Wartet auf Verbindung",
+    "retry": "Noch mal",
+    "some_one": "Eine Datei wird hochgeladen",
+    "some_other": "{{count}} Dateien werden hochgeladen",
+    "someFailed": "Ein Upload hat nicht geklappt",
+    "error": {
+      "tooMany": "Die Katze hat schon genug davon.",
+      "tooBig": "Die Datei ist zu groß.",
+      "type": "Dieses Format geht nicht.",
+      "gone": "Die Katze gibt es nicht mehr.",
+      "unknown": "Das hat nicht geklappt."
+    }
   }
 }
