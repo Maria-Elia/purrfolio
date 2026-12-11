@@ -75,6 +75,22 @@ a {
   text-decoration: none;
 }
 
+/* A link inside a page's text: ink, bold, with an arrow. Never coloured and underlined. */
+.link {
+  font-weight: 600;
+}
+
+.link::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: 0.4em;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
 img,
 svg,
 video {
@@ -109,6 +125,10 @@ textarea {
   display: grid;
   gap: 20px;
   justify-items: start;
+}
+
+.stack > form {
+  width: 100%;
 }
 
 .button,
