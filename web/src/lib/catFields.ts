@@ -210,14 +210,6 @@ export function catFrom(form: FormData): CatWrite {
   return cat;
 }
 
-/** Two answers need a date: a vaccination, and a cat that is available later. */
-export function needsDate(form: FormData): boolean {
-  return (
-    form.get("status.value") === "available_from" ||
-    form.getAll("vaccinations.vaccine").some((vaccine) => vaccine !== "")
-  );
-}
-
 export interface NewVaccination {
   vaccine: string;
   given_on: string;

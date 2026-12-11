@@ -35,9 +35,24 @@ export const SECTIONS = {
   adoption: ADOPTION,
 };
 
-/** Only for the eye: a screen reader already says "required". */
-function RequiredMark() {
-  return <span aria-hidden="true"> *</span>;
+/** Without these, a cat isn't shown in the gallery. */
+const FOR_GALLERY: FieldKey[] = ["name", "sex", "birth_date"];
+
+/** A question and whether it needs an answer. */
+function Question({ text, mandatory, field }: QuestionProps) {
+  const { t } = useTranslation();
+  if (field && FOR_GALLERY.includes(field)) return <span>{text} *</span>;
+  return (
+    <span>
+      {text} <span className={styles.mark}>{t(mandatory ? "my.mandatory" : "my.optional")}</span>
+    </span>
+  );
+}
+
+interface QuestionProps {
+  text: string;
+  field?: FieldKey;
+  mandatory?: boolean;
 }
 
 /** Some of a new cat's questions, side by side where there is room. */
@@ -55,7 +70,7 @@ function FieldInput({ field }: { field: Field }) {
   const { t } = useTranslation();
   const { data: settings } = usePublicSettings();
   const { key, kind, maxLength } = field;
-  const label = t(`field.${key}`);
+  const label = <Question text={t(`field.${key}`)} field={key} />;
   const name = `${key}.value`;
 
   switch (kind) {
@@ -93,9 +108,9 @@ function FieldInput({ field }: { field: Field }) {
         </label>
       );
     case "birth":
-      return <BirthInput label={label} />;
+      return <BirthInput />;
     case "vaccinations":
-      return <VaccinationInputs label={label} vaccines={settings?.vaccines ?? []} />;
+      return <VaccinationInputs vaccines={settings?.vaccines ?? []} />;
     case "lab":
       return (
         <ChoiceInput
@@ -143,7 +158,7 @@ function ChoiceInput({
   return (
     <>
       <label className="field">
-        {t(`field.${field.key}`)}
+        <Question text={t(`field.${field.key}`)} field={field.key} />
         <select
           name={`${field.key}.value`}
           value={value}
@@ -158,10 +173,7 @@ function ChoiceInput({
       </label>
       {dateFor.includes(value) && (
         <label className="field">
-          <span>
-            {dateLabel}
-            {dateRequired && <RequiredMark />}
-          </span>
+          <Question text={dateLabel!} mandatory={dateRequired} />
           <input type="date" name={`${field.key}.date`} max={max} required={dateRequired} />
         </label>
       )}
@@ -169,13 +181,13 @@ function ChoiceInput({
   );
 }
 
-function BirthInput({ label }: { label: string }) {
+function BirthInput() {
   const { t } = useTranslation();
   const [how, setHow] = useState("");
   return (
     <>
       <label className="field">
-        {label}
+        <Question text={t("field.birth_date")} field="birth_date" />
         <select name="birth_date.how" value={how} onChange={(event) => setHow(event.target.value)}>
           <option value="">{t("option.unknown")}</option>
           <option value="age">{t("birth.age")}</option>
@@ -217,7 +229,7 @@ function BirthInput({ label }: { label: string }) {
 }
 
 /** As soon as one vaccination is chosen, there is room for another. */
-function VaccinationInputs({ label, vaccines }: { label: string; vaccines: string[] }) {
+function VaccinationInputs({ vaccines }: { vaccines: string[] }) {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState<string[]>([]);
   return (
@@ -225,7 +237,7 @@ function VaccinationInputs({ label, vaccines }: { label: string; vaccines: strin
       {[...chosen, ""].map((vaccine, index) => (
         <div key={index} className={styles.grid}>
           <label className="field">
-            {index === 0 ? label : t("my.anotherVaccine")}
+            <Question text={t(index === 0 ? "field.vaccinations" : "my.anotherVaccine")} />
             <select
               name="vaccinations.vaccine"
               value={vaccine}
@@ -243,10 +255,7 @@ function VaccinationInputs({ label, vaccines }: { label: string; vaccines: strin
           </label>
           {vaccine && (
             <label className="field">
-              <span>
-                {t("my.vaccinatedOn")}
-                <RequiredMark />
-              </span>
+              <Question text={t("my.vaccinatedOn")} mandatory />
               <input type="date" name="vaccinations.date" max={todayIso()} required />
             </label>
           )}
@@ -261,7 +270,7 @@ export function LanguageInput() {
   const { t } = useTranslation();
   return (
     <label className="field">
-      {t("my.textLanguage")}
+      <Question text={t("my.textLanguage")} />
       <select name="language" defaultValue={currentLanguage()}>
         <option value="de">Deutsch</option>
         <option value="en">English</option>

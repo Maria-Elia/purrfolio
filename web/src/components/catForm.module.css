@@ -24,11 +24,9 @@
   margin-bottom: 14px;
 }
 
-.form h2 span {
+.mark {
   color: var(--ink-soft);
   font-weight: 400;
-  font-size: 1rem;
-  letter-spacing: 0;
 }
 
 .grid,

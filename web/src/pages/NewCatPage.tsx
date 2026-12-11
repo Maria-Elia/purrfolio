@@ -9,7 +9,7 @@ import styles from "../components/catForm.module.css";
 import { DrawingChoices, drawingIn } from "../components/DrawingSheet";
 import { FileInput } from "../components/FileInput";
 import { Page } from "../components/Page";
-import { catFrom, needsDate, vaccinationsFrom, type NewVaccination } from "../lib/catFields";
+import { catFrom, vaccinationsFrom, type NewVaccination } from "../lib/catFields";
 import { useAddFiles } from "../uploads/useAddFiles";
 
 /** Every question about a cat on one page. None of them has to be answered. */
@@ -25,15 +25,6 @@ export default function NewCatPage() {
   );
 }
 
-function OptionalHeading({ children }: { children: string }) {
-  const { t } = useTranslation();
-  return (
-    <h2>
-      {children} <span>{t("my.optional")}</span>
-    </h2>
-  );
-}
-
 function NewCat({ me }: { me: Me }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -41,7 +32,6 @@ function NewCat({ me }: { me: Me }) {
   const refresh = useRefreshCat();
   const { addFiles } = useAddFiles(me.id);
   const [files, setFiles] = useState<File[]>([]);
-  const [dateNeeded, setDateNeeded] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -73,24 +63,19 @@ function NewCat({ me }: { me: Me }) {
 
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-    <form
-      className={styles.form}
-      onSubmit={submit}
-      onKeyDown={keepOpen}
-      onChange={(event) => setDateNeeded(needsDate(new FormData(event.currentTarget)))}
-    >
+    <form className={styles.form} onSubmit={submit} onKeyDown={keepOpen}>
       <h1>{t("my.new")}</h1>
       <p className={styles.lead}>{t("my.newIntro")}</p>
       <p>{t("my.newPublic")}</p>
 
       <section>
-        <OptionalHeading>{t("section.basics")}</OptionalHeading>
+        <h2>{t("section.basics")}</h2>
         <FieldGrid keys={SECTIONS.basics} />
         <LanguageInput />
       </section>
 
       <section>
-        <OptionalHeading>{t("section.picture")}</OptionalHeading>
+        <h2>{t("section.picture")} *</h2>
         <div className={styles.picture}>
           <FileInput
             label={files.length > 0 ? t("media.chosen", { count: files.length }) : t("media.add")}
@@ -107,7 +92,7 @@ function NewCat({ me }: { me: Me }) {
 
       {(["nature", "health", "travel", "adoption"] as const).map((section) => (
         <section key={section}>
-          <OptionalHeading>{t(`section.${section}`)}</OptionalHeading>
+          <h2>{t(`section.${section}`)}</h2>
           <FieldGrid keys={SECTIONS[section]} />
         </section>
       ))}
@@ -118,7 +103,7 @@ function NewCat({ me }: { me: Me }) {
             {t(statusOf(create.error) === 422 ? "my.invalid" : "my.failed")}
           </p>
         ) : (
-          <p>{t(dateNeeded ? "my.newReminderDate" : "my.newReminder")}</p>
+          <p>{t("my.newReminder")}</p>
         )}
         <button className="button" disabled={create.isPending || create.isSuccess}>
           {t("my.create")}

@@ -8,6 +8,9 @@ import { mockApi, renderApp, type Call } from "../test/utils";
 
 const VACCINATIONS = `/api/cats/${MY_CAT.id}/vaccinations`;
 const posts = (calls: Call[]) => calls.filter((c) => c.method === "POST");
+/** A question's field, whatever its mark. */
+const field = (label: string) =>
+  screen.getByLabelText((text) => text.replace(/ (\*|\(.+\))$/, "") === label);
 const save = () => userEvent.click(screen.getByRole("button", { name: "Katze anlegen" }));
 const isSaved = async () =>
   expect(await screen.findByRole("heading", { name: "Luna" })).toBeVisible();
@@ -24,34 +27,28 @@ async function open(vaccination: object | number = 201) {
   return calls;
 }
 
-test("every fact has a field, and none is required", async () => {
+test("every fact has a field, marked * for the gallery or as optional", async () => {
   await open();
-  for (const { key } of FIELDS) expect(screen.getByLabelText(de.field[key])).toBeVisible();
+  const forGallery = ["name", "sex", "birth_date"];
+  for (const { key } of FIELDS) {
+    const mark = forGallery.includes(key) ? "*" : "(optional)";
+    expect(screen.getByLabelText(`${de.field[key]} ${mark}`)).toBeVisible();
+  }
+  expect(screen.getByRole("heading", { name: "Bild *" })).toBeVisible();
   expect(screen.getByLabelText("Foto oder Video")).toBeInTheDocument();
   expect(document.querySelectorAll("form :required")).toHaveLength(0);
-  expect(screen.getAllByText(/Kein Feld ist Pflicht/)).toHaveLength(2);
-});
-
-test("every section says it is optional", async () => {
-  await open();
-  const headings = screen.getAllByRole("heading", { level: 2 });
-  expect(headings).toHaveLength(6);
-  for (const heading of headings) expect(heading).toHaveTextContent("(optional)");
+  expect(screen.getByText("* nötig für die Galerie, nicht zum Speichern")).toBeVisible();
 });
 
 test.each([
-  ["Geimpft", "RCP", "weiß ich noch nicht", "Geimpft am *"],
-  ["Vermittlung", "bald zu haben", "sofort zu haben", "Zu haben ab *"],
-])("%s: only an answer that needs a date marks it with *", async (field, answer, none, date) => {
+  ["Geimpft", "RCP", "weiß ich noch nicht", "Geimpft am (Pflicht)"],
+  ["Vermittlung", "bald zu haben", "sofort zu haben", "Zu haben ab (Pflicht)"],
+])("%s: some answers need a date", async (question, answer, none, date) => {
   await open();
-  const note = "Nur Felder mit * sind Pflicht.";
-  expect(screen.queryByText(note)).toBeNull();
-  await userEvent.selectOptions(screen.getByLabelText(field), answer);
+  await userEvent.selectOptions(field(question), answer);
   expect(screen.getByLabelText(date)).toBeRequired();
-  expect(screen.getByText(note)).toBeVisible();
-  await userEvent.selectOptions(screen.getByLabelText(field), none);
+  await userEvent.selectOptions(field(question), none);
   expect(screen.queryByLabelText(date)).toBeNull();
-  expect(screen.queryByText(note)).toBeNull();
 });
 
 test("an empty form is fine", async () => {
@@ -63,7 +60,7 @@ test("an empty form is fine", async () => {
 
 test("sends only what was filled in, once, and opens the cat", async () => {
   const calls = await open();
-  await userEvent.type(screen.getByLabelText("Name"), " Luna ");
+  await userEvent.type(field("Name"), " Luna ");
   await userEvent.dblClick(screen.getByRole("button", { name: "Katze anlegen" }));
   await isSaved();
   expect(posts(calls).map((c) => c.body)).toEqual([{ name: "Luna" }]);
@@ -71,17 +68,16 @@ test("sends only what was filled in, once, and opens the cat", async () => {
 
 test("sends every kind of answer", async () => {
   const calls = await open();
-  const pick = (label: string, option: string) =>
-    userEvent.selectOptions(screen.getByLabelText(label), option);
+  const pick = (label: string, option: string) => userEvent.selectOptions(field(label), option);
   await pick("Geschlecht", "weiblich");
   await pick("Geboren", "Geburtsdatum eingeben");
   await userEvent.type(screen.getByLabelText("Datum"), "2026-03-14");
-  await userEvent.type(screen.getByLabelText("Geschichte"), "Sehr lieb.");
+  await userEvent.type(field("Geschichte"), "Sehr lieb.");
   await pick("Mag Hunde", "ja");
   await pick("Energie", "aktiv");
   await pick("Mikrochip", "nein");
   await pick("FIV", "negativ");
-  await userEvent.type(screen.getByLabelText("Getestet am"), "2026-11-02");
+  await userEvent.type(field("Getestet am"), "2026-11-02");
   await pick("Vermittlung", "reserviert");
   await pick("Galerie", "nein, verstecken");
   await userEvent.click(screen.getByLabelText("tricolor"));
@@ -107,7 +103,7 @@ test("sends every kind of answer", async () => {
 
 test("an age without a number is left out", async () => {
   const calls = await open();
-  await userEvent.selectOptions(screen.getByLabelText("Geboren"), "Alter schätzen");
+  await userEvent.selectOptions(field("Geboren"), "Alter schätzen");
   await save();
   await isSaved();
   expect(posts(calls)[0]!.body).toEqual({});
@@ -115,9 +111,9 @@ test("an age without a number is left out", async () => {
 
 test("vaccinations follow the cat", async () => {
   const calls = await open();
-  await userEvent.selectOptions(screen.getByLabelText("Geimpft"), "RCP");
+  await userEvent.selectOptions(field("Geimpft"), "RCP");
   await userEvent.type(screen.getByLabelText(/Geimpft am/), "2026-10-05");
-  expect(screen.getByLabelText("Noch eine Impfung")).toBeVisible();
+  expect(field("Noch eine Impfung")).toBeVisible();
   await save();
   await isSaved();
   expect(posts(calls)[1]).toMatchObject({
@@ -128,7 +124,7 @@ test("vaccinations follow the cat", async () => {
 
 test("says so if the vaccinations didn't work", async () => {
   await open(500);
-  await userEvent.selectOptions(screen.getByLabelText("Geimpft"), "RCP");
+  await userEvent.selectOptions(field("Geimpft"), "RCP");
   await userEvent.type(screen.getByLabelText(/Geimpft am/), "2026-10-05");
   await save();
   await isSaved();
@@ -137,15 +133,15 @@ test("says so if the vaccinations didn't work", async () => {
 
 test("Enter in a field doesn't send the form", async () => {
   const calls = await open();
-  await userEvent.type(screen.getByLabelText("Name"), "Luna{Enter}");
+  await userEvent.type(field("Name"), "Luna{Enter}");
   expect(posts(calls)).toEqual([]);
 });
 
 test("keeps the words when saving fails", async () => {
   mockApi({ "GET /api/me": RESCUER, "POST /api/cats": 500 });
   renderApp("/my/cats/new");
-  await userEvent.type(await screen.findByLabelText("Geschichte"), "Sehr lieb.");
+  await userEvent.type(await screen.findByLabelText("Geschichte (optional)"), "Sehr lieb.");
   await save();
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("nicht gespeichert"));
-  expect(screen.getByLabelText("Geschichte")).toHaveValue("Sehr lieb.");
+  expect(field("Geschichte")).toHaveValue("Sehr lieb.");
 });
