@@ -201,6 +201,12 @@ export function useStaffCat(id: string) {
   });
 }
 
+export function addVaccination(id: string, body: { vaccine: string; given_on: string }) {
+  return unwrap(
+    client.POST("/api/cats/{cat_id}/vaccinations", { params: { path: { cat_id: id } }, body }),
+  );
+}
+
 /** After a change to a cat: everything that shows it is out of date. */
 export function useRefreshCat() {
   const queryClient = useQueryClient();
@@ -240,13 +246,7 @@ export function useSaveCat(id: string) {
 export function useAddVaccination(id: string) {
   const refresh = useRefreshCat();
   return useMutation({
-    mutationFn: (body: { vaccine: string; given_on: string }) =>
-      unwrap(
-        client.POST("/api/cats/{cat_id}/vaccinations", {
-          params: { path: { cat_id: id } },
-          body,
-        }),
-      ),
+    mutationFn: (body: { vaccine: string; given_on: string }) => addVaccination(id, body),
     onSuccess: () => refresh(id),
   });
 }

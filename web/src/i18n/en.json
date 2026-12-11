@@ -199,9 +199,7 @@
     },
     "others": "More cats",
     "new": "New cat",
-    "newIntro": "A name or a sentence is enough. You can add the rest later.",
-    "name": "Name",
-    "sentence": "What do you know already?",
+    "newIntro": "No field is required. Fill in what you know and leave the rest empty.",
     "next": "Continue",
     "failed": "That wasn't saved. Try again in a moment.",
     "noName": "No name",
@@ -235,7 +233,16 @@
     "add": "Add",
     "remove": "Remove",
     "removeThis": "Remove {{what}}",
-    "done": "Done"
+    "done": "Done",
+    "newPublic": "The cat appears in the gallery once it has a name, sex, age and a picture. You can add everything later.",
+    "newReminder": "No field is required.",
+    "create": "Add cat",
+    "testedOn": "Tested on",
+    "availableFrom": "Available from (needed if not available yet)",
+    "vaccinatedOn": "Vaccinated on (needed for a vaccination)",
+    "anotherVaccine": "Another vaccination",
+    "noOtherVaccine": "no other",
+    "vaccinationsLost": "The vaccinations weren't saved. Enter them here again."
   },
   "field": {
     "name": "Name",
@@ -259,7 +266,7 @@
     "microchip": "Microchip",
     "eu_passport": "EU pet passport",
     "status": "Adoption",
-    "special_needs": "Needs",
+    "special_needs": "Special needs",
     "travel_ready_date": "Ready to travel from",
     "keep_hidden": "Gallery"
   },
@@ -391,5 +398,13 @@
     "sureDelete": "The profile is deleted with all photos and videos. This can't be undone.",
     "archive": "Move to the archive",
     "delete": "Delete for good"
+  },
+  "section": {
+    "basics": "The cat",
+    "picture": "Picture",
+    "nature": "Nature",
+    "health": "Health",
+    "travel": "Travel",
+    "adoption": "Adoption and gallery"
   }
 }

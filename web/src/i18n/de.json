@@ -199,9 +199,7 @@
     },
     "others": "Weitere Katzen",
     "new": "Neue Katze",
-    "newIntro": "Ein Name oder ein Satz reicht. Den Rest kannst du später ergänzen.",
-    "name": "Name",
-    "sentence": "Was weißt du schon?",
+    "newIntro": "Kein Feld ist Pflicht. Füll aus, was du weißt, und lass den Rest leer.",
     "next": "Weiter",
     "failed": "Das wurde nicht gespeichert. Versuch es gleich noch mal.",
     "noName": "Ohne Namen",
@@ -235,7 +233,16 @@
     "add": "Hinzufügen",
     "remove": "Entfernen",
     "removeThis": "{{what}} entfernen",
-    "done": "Fertig"
+    "done": "Fertig",
+    "newPublic": "In der Galerie erscheint die Katze, sobald Name, Geschlecht, Alter und ein Bild da sind. Du kannst alles später ergänzen.",
+    "newReminder": "Kein Feld ist Pflicht.",
+    "create": "Katze anlegen",
+    "testedOn": "Getestet am",
+    "availableFrom": "Zu haben ab (bei „bald zu haben“ nötig)",
+    "vaccinatedOn": "Geimpft am (bei einer Impfung nötig)",
+    "anotherVaccine": "Noch eine Impfung",
+    "noOtherVaccine": "keine weitere",
+    "vaccinationsLost": "Die Impfungen wurden nicht gespeichert. Trag sie hier noch mal ein."
   },
   "field": {
     "name": "Name",
@@ -259,7 +266,7 @@
     "microchip": "Mikrochip",
     "eu_passport": "EU-Heimtierausweis",
     "status": "Vermittlung",
-    "special_needs": "Braucht",
+    "special_needs": "Besondere Bedürfnisse",
     "travel_ready_date": "Reisebereit ab",
     "keep_hidden": "Galerie"
   },
@@ -391,5 +398,13 @@
     "sureDelete": "Das Profil wird mit allen Fotos und Videos gelöscht. Das lässt sich nicht rückgängig machen.",
     "archive": "Ins Archiv",
     "delete": "Endgültig löschen"
+  },
+  "section": {
+    "basics": "Die Katze",
+    "picture": "Bild",
+    "nature": "Wesen",
+    "health": "Gesundheit",
+    "travel": "Reise",
+    "adoption": "Vermittlung und Galerie"
   }
 }

@@ -19,7 +19,7 @@ React + Vite single-page app, installable as a PWA (`vite-plugin-pwa`), react-i1
 
 ## Product Purpose
 
-Cat profiles for animal rescues. Rescuers maintain their cats' photos, videos and facts themselves; adopters browse and ask questions. A cat starts with one photo and one sentence and is completed over time. Success: pilot rescuers create at least five cats with a video each without asking for help.
+Cat profiles for animal rescues. Rescuers maintain their cats' photos, videos and facts themselves; adopters browse and ask questions. A cat can start with nothing but a photo and is completed over time: every field is shown, none is required. Success: pilot rescuers create at least five cats with a video each without asking for help.
 
 ## Positioning
 
@@ -54,5 +54,5 @@ Purrfolio has its own visual identity. Each installation adds the rescue's name 
 
 - The cat leads; the interface recedes around its photos.
 - Honest about gaps: a missing fact is an invitation to ask.
-- Seconds, not forms: a first profile takes one photo and one sentence.
+- Seconds, not duties: the form shows every field and says that none is required.
 - Works on a weak connection and a cheap phone.

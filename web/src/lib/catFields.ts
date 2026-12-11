@@ -178,3 +178,50 @@ export function changesOf(field: Field, form: FormData): CatWrite {
       return { [key]: value };
   }
 }
+
+/** What a question left alone says, and the API's own default. */
+export function defaultOf({ key, kind }: Field): string {
+  if (kind === "lab") return "not_tested";
+  if (kind === "status") return "available";
+  return key === "keep_hidden" ? "no" : "unknown";
+}
+
+function isAnswered(field: Field, form: FormData): boolean {
+  if (field.kind === "birth")
+    return text(form, form.get("how") === "age" ? "count" : "date") !== null;
+  const value = text(form, "value");
+  return value !== null && value !== defaultOf(field);
+}
+
+/** A new cat from one form with all questions, where a name is "sex.value" instead of "value".
+ * Leaves out what nobody answered. */
+export function catFrom(form: FormData): CatWrite {
+  const cat: CatWrite = {};
+  for (const field of FIELDS) {
+    const own = new FormData();
+    for (const [name, value] of form) {
+      if (name.startsWith(`${field.key}.`)) own.set(name.slice(field.key.length + 1), value);
+    }
+    if (field.hasLanguage) own.set("language", form.get("language") ?? "");
+    if (field.kind !== "vaccinations" && isAnswered(field, own)) {
+      Object.assign(cat, changesOf(field, own));
+    }
+  }
+  return cat;
+}
+
+export interface NewVaccination {
+  vaccine: string;
+  given_on: string;
+}
+
+export function vaccinationsFrom(form: FormData): NewVaccination[] {
+  return form
+    .getAll("vaccinations.vaccine")
+    .filter((vaccine) => vaccine !== "")
+    .map((vaccine, index) => ({
+      vaccine: String(vaccine),
+      // Only a chosen vaccine has a date next to it.
+      given_on: String(form.getAll("vaccinations.date")[index]),
+    }));
+}

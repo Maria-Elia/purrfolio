@@ -49,8 +49,15 @@
   background: var(--ground);
 }
 
-.bottom a {
+.bottom p {
+  max-width: calc(760px - 2 * var(--edge));
+  margin: 0 auto 8px;
+  font-size: 0.95rem;
+}
+
+.bottom :is(a, button) {
   display: grid;
+  width: 100%;
   max-width: calc(760px - 2 * var(--edge));
   min-height: 54px;
   margin: 0 auto;

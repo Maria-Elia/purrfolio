@@ -181,6 +181,12 @@ textarea {
   font-weight: 400;
 }
 
+.field select {
+  padding-right: 44px;
+  background: #fff url("/chevron.svg") right 14px center / 18px no-repeat;
+  appearance: none;
+}
+
 .field textarea {
   min-height: 9rem;
   resize: vertical;

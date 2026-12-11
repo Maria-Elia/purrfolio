@@ -1,0 +1,67 @@
+/* Room for the button at the bottom of the screen. */
+.withBar {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
+
+.lead {
+  margin-top: 14px;
+  font-weight: 600;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.lead + p {
+  margin-top: 8px;
+  max-width: 60ch;
+  color: var(--ink-soft);
+}
+
+.form section {
+  margin-top: 40px;
+}
+
+.form h2 {
+  margin-bottom: 14px;
+}
+
+.grid,
+.rows {
+  display: grid;
+  gap: 18px 16px;
+  align-items: start;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.grid + label {
+  margin-top: 18px;
+}
+
+.picture {
+  width: min(100%, 200px);
+  margin-bottom: 18px;
+}
+
+.picture ~ p {
+  margin-bottom: 12px;
+}
+
+/* Never hidden behind the button when the keyboard moves on. */
+.form :is(input, select, textarea) {
+  scroll-margin-bottom: 140px;
+}
+
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}

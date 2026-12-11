@@ -25,7 +25,7 @@ test("a new cat with a photo appears in the gallery", async ({ page }) => {
   await rescuer.getByRole("link", { name: "Neue Katze" }).click();
   await rescuer.getByLabel("Name").fill("Luna");
   await rescuer.getByLabel("Foto oder Video").setInputFiles("e2e/files/cat.jpg");
-  await rescuer.getByRole("button", { name: "Weiter" }).click();
+  await rescuer.getByRole("button", { name: "Katze anlegen" }).click();
   await expect(rescuer.getByRole("heading", { name: "Luna" })).toBeVisible();
   await expect(rescuer.getByText("Noch nicht öffentlich")).toBeVisible();
 
@@ -45,7 +45,7 @@ test("a drawn cat does without a photo", async ({ page }) => {
   await rescuer.goto("/my/cats/new");
   await rescuer.getByLabel("Name").fill("Maya");
   await rescuer.getByText("tricolor").click();
-  await rescuer.getByRole("button", { name: "Weiter" }).click();
+  await rescuer.getByRole("button", { name: "Katze anlegen" }).click();
   await expect(rescuer.getByRole("heading", { name: "Maya" })).toBeVisible();
   await answerRequired(rescuer);
   await expect(rescuer.getByText("Öffentlich, sofort zu haben")).toBeVisible();

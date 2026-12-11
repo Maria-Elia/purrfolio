@@ -42,8 +42,11 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
   }, [asking]);
   const stay = useCallback(() => setLeaving(false), []);
   const editable = mayEdit(me, cat);
-  // A new cat's files that couldn't be uploaded (NewCatPage).
-  const { refused } = (useLocation().state ?? {}) as { refused?: Refused[] };
+  // What didn't work when the cat was added (NewCatPage).
+  const { refused, vaccinationsLost } = (useLocation().state ?? {}) as {
+    refused?: Refused[];
+    vaccinationsLost?: boolean;
+  };
   const ask = editable ? setAsking : undefined;
 
   const counted = FIELDS.filter((field) => !field.extra);
@@ -65,6 +68,11 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
           <Link className={`link ${styles.view}`} to={`/cats/${cat.id}`}>
             {t("my.view")}
           </Link>
+        </p>
+      )}
+      {vaccinationsLost && (
+        <p className="error" role="alert">
+          {t("my.vaccinationsLost")}
         </p>
       )}
       <MediaStrip cat={cat} me={me} editable={editable} refusedBefore={refused} />
