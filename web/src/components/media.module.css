@@ -63,7 +63,7 @@ label.tile:active {
   text-align: center;
 }
 
-.add:focus-within {
+.add:has(:focus-visible) {
   outline: 3px solid var(--purple);
   outline-offset: 3px;
 }

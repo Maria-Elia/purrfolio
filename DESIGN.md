@@ -12,7 +12,7 @@ Defined in `web/src/styles/base.css`. Colour appears only as a small accent.
 | `--ink` / `--ink-soft` | `#22343d` / `#566870` | text / secondary text |
 | `--pink` / `--pink-pale` | `#e07fb3` / `#fbe1ee` | the line / selected text |
 | `--purple` | `#5540a5` | the word Purrfolio, focus rings, hover on links |
-| `--sea` / `--sea-deep` | `#0f7f88` / `#0b6870` | buttons / hover |
+| `--sea` / `--sea-deep` | `#0f7f88` / `#0b6870` | buttons, the chosen drawing / hover |
 | `--tile` / `--line` | `#e6eef1` / `#d7e2e6` | quiet buttons, photos while loading / rules between facts |
 | `--danger` | `#a12b3c` | errors, deleting |
 
@@ -27,13 +27,15 @@ Poppins (400, 600) for everything, bundled. Cat names are ink, not coloured.
 - Phone first, 20 px at the edges. Reading pages are up to 760 px wide, the gallery up to 1080 px.
 - The gallery opens with one large cat and its story: the first available one with a description in the visitor's language. The others follow in two columns (four from 720 px).
 - Photos have 14 px corners and no box. On the cat page they run from edge to edge.
-- On the cat page the button "Ask about Luna" stays at the bottom of the screen.
+- On the cat page the button "Ask about Luna" stays at the bottom of the screen. "New cat" does the same on a rescuer's list.
+- A rescuer's cat is a list of facts. A tap on one opens a sheet with that one question, and the answer is saved at once. What is missing comes first.
+- Photos, videos, uploads and the tile that adds more are squares in two columns. An upload says in words how far it is.
 
 ## Ornament
 
 - **The line** (`CatLine.tsx`): under the gallery's heading. Only its straight parts stretch.
 - **The wave** (`WaveEdge.tsx`): the line again, along the lower edge of a cat's photos.
-
+- **The progress line** (`ProgressLine.tsx`): the line once more. It turns pink from the left, as far as a profile is filled in, next to the words that say so.
 - **Drawn cats** (`web/public/drawings`): nine coats, for cats without a photo. The rescuer chooses one. Soft walls, flat colour. The first real photo replaces it.
 
 ## Rules
