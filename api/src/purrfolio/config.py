@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     # Relative paths are relative to the working directory (api/ in development).
     upload_dir: Path = Path("../data/uploads")
     media_dir: Path = Path("../data/media")
+    # The built web app's index.html, served with link previews for single cats.
+    web_index: Path = Path("../web/dist/index.html")
 
     mail_backend: Literal["console", "memory", "smtp"] = "console"
     mail_from: str = "Purrfolio <noreply@localhost>"

@@ -1,4 +1,4 @@
-# Purrfolio behind Caddy (shared by all projects on the server). Verified in plan 6.
+# Purrfolio behind Caddy (shared by all projects on the server). Verified in plan 8.
 # /internal/* is deliberately not routed: tusd and Caddy reach the API directly.
 purrfolio.example.org {
 	encode zstd gzip
@@ -30,7 +30,13 @@ purrfolio.example.org {
 		}
 	}
 
-	# The PWA (plan 5).
+	# A single cat: the API adds link-preview tags to the app's page.
+	@cat path_regexp ^/cats/[0-9a-f-]{36}$
+	handle @cat {
+		reverse_proxy api:8000
+	}
+
+	# The web app.
 	handle {
 		root * /srv/web
 		try_files {path} /index.html

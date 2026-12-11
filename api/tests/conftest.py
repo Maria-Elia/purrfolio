@@ -54,6 +54,7 @@ def settings(database_url: str, tmp_path: Path) -> Settings:
         hook_secret=HOOK_SECRET,
         upload_dir=upload_dir,
         media_dir=media_dir,
+        web_index=tmp_path / "index.html",
     )
 
 

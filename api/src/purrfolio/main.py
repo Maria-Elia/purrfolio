@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from purrfolio import audit, health, settings_store
+from purrfolio import audit, health, settings_store, share
 from purrfolio.auth import routes as auth_routes
 from purrfolio.cats import export as cat_export
 from purrfolio.cats import gallery as cat_gallery
@@ -59,4 +59,5 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
     app.include_router(media_routes.router)
     app.include_router(media_delivery.router)
     app.include_router(thread_routes.router)
+    app.include_router(share.router)
     return app
