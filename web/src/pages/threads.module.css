@@ -1,0 +1,46 @@
+.list,
+.messages {
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.list a {
+  display: block;
+  padding: 12px 0;
+}
+
+.list strong,
+.name {
+  color: var(--purple);
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+.list strong {
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.list span {
+  display: block;
+  color: var(--ink-soft);
+}
+
+.messages {
+  display: grid;
+  gap: 26px;
+}
+
+.messages li {
+  max-width: 34rem;
+  margin-right: 2.5rem;
+}
+
+.messages .mine {
+  margin: 0 0 0 2.5rem;
+}
+
+.messages p {
+  white-space: pre-line;
+}
