@@ -6,6 +6,7 @@ import { BottomBar } from "../components/BottomBar";
 import { Footer } from "../components/Footer";
 import { BackButton, Page, usePageTitle } from "../components/Page";
 import { Problem } from "../components/Problem";
+import { Skeleton } from "../components/Skeleton";
 import { TopLinks } from "../components/TopLinks";
 import { WaveEdge } from "../components/WaveEdge";
 import { factGroups, summary } from "../lib/facts";
@@ -18,6 +19,7 @@ export default function CatPage() {
   if (cat.isSuccess) return <CatProfile cat={cat.data} />;
   return (
     <Page back>
+      {cat.isPending && <Skeleton shape="cat" />}
       {cat.isError && <Problem error={cat.error} onRetry={() => void cat.refetch()} />}
     </Page>
   );

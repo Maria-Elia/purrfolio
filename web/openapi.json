@@ -1316,6 +1316,24 @@
             }
           },
           {
+            "name": "shuffle",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "exclusiveMaximum": 2147483648
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Shuffle"
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,

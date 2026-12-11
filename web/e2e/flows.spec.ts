@@ -44,6 +44,7 @@ test("a new cat with a photo appears in the gallery", async ({ page }) => {
 test("a drawn cat does without a photo", async ({ page }) => {
   await rescuer.goto("/my/cats/new");
   await rescuer.getByLabel("Name").fill("Maya");
+  await rescuer.getByText("Noch kein Foto?").click();
   await rescuer.getByText("tricolor").click();
   await rescuer.getByRole("button", { name: "Katze anlegen" }).click();
   await expect(rescuer.getByRole("heading", { name: "Maya" })).toBeVisible();

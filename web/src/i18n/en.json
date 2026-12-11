@@ -199,7 +199,7 @@
     },
     "others": "More cats",
     "new": "New cat",
-    "newIntro": "Fields with * are needed for the gallery. Everything else is optional.",
+    "newIntro": "One photo and three answers, and the cat is in the gallery.",
     "next": "Continue",
     "failed": "That wasn't saved. Try again in a moment.",
     "noName": "No name",
@@ -234,7 +234,6 @@
     "remove": "Remove",
     "removeThis": "Remove {{what}}",
     "done": "Done",
-    "newPublic": "You can always save and add the rest later.",
     "newReminder": "* needed for the gallery, not for saving",
     "mandatory": "(required)",
     "optional": "(optional)",
@@ -244,7 +243,11 @@
     "vaccinatedOn": "Vaccinated on",
     "anotherVaccine": "Another vaccination",
     "noOtherVaccine": "no other",
-    "vaccinationsLost": "The vaccinations weren't saved. Enter them here again."
+    "vaccinationsLost": "The vaccinations weren't saved. Enter them here again.",
+    "more": "More about the cat",
+    "moreText": "You can do this later. The more it says here, the easier the cat finds a home.",
+    "answered": "{{done}} of {{all}}",
+    "creating": "Saving"
   },
   "field": {
     "name": "Name",
@@ -321,12 +324,13 @@
     "weeks": "weeks",
     "months": "months",
     "years": "years",
-    "estimated": "The day is only a guess"
+    "estimated": "The day is only a guess",
+    "howOld": "Age, roughly"
   },
   "drawing": {
     "title": "No photo yet?",
     "text": "Choose a cat that looks like {{name}}. It goes away once there is a photo.",
-    "instead": "No photo yet? Then choose a cat that looks similar.",
+    "instead": "No photo yet? Choose a similar cat",
     "take": "Use this one",
     "pick": "Choose a cat",
     "change": "Choose another cat",
@@ -402,11 +406,16 @@
     "delete": "Delete for good"
   },
   "section": {
-    "basics": "The cat",
-    "picture": "Picture",
+    "looks": "Colour and place",
     "nature": "Nature",
     "health": "Health",
     "travel": "Travel",
     "adoption": "Adoption and gallery"
+  },
+  "loading": "Loading",
+  "traits": {
+    "indoor": "indoors only",
+    "outdoor": "may go outside",
+    "likes": "likes {{list}}"
   }
 }

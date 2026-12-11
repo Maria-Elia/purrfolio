@@ -1,18 +1,19 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { statusOf, type Me, type StaffCat } from "../api/client";
 import { addVaccination, useCreateCat, useMe, useRefreshCat } from "../api/queries";
+import { Arrow } from "../components/Arrow";
 import { BottomArea } from "../components/BottomBar";
-import { FieldGrid, LanguageInput, SECTIONS } from "../components/CatFields";
+import { FieldGrid, GROUPS, LanguageInput } from "../components/CatFields";
 import styles from "../components/catForm.module.css";
 import { DrawingChoices, drawingIn } from "../components/DrawingSheet";
 import { FileInput } from "../components/FileInput";
 import { Page } from "../components/Page";
-import { catFrom, vaccinationsFrom, type NewVaccination } from "../lib/catFields";
+import { catFrom, countAnswers, vaccinationsFrom, type NewVaccination } from "../lib/catFields";
 import { useAddFiles } from "../uploads/useAddFiles";
 
-/** Every question about a cat on one page. None of them has to be answered. */
+/** What the gallery needs comes first. Everything else is folded away, and nothing is mandatory. */
 export default function NewCatPage() {
   const { t } = useTranslation();
   const { data: me } = useMe();
@@ -32,6 +33,7 @@ function NewCat({ me }: { me: Me }) {
   const refresh = useRefreshCat();
   const { addFiles } = useAddFiles(me.id);
   const [files, setFiles] = useState<File[]>([]);
+  const [form, setForm] = useState<FormData | null>(null);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,41 +63,56 @@ function NewCat({ me }: { me: Me }) {
     if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
   }
 
+  /** The browser can't point at a field that is folded away. */
+  function unfold(event: FormEvent) {
+    const folded = (event.target as HTMLElement).closest("details");
+    if (folded) folded.open = true;
+  }
+
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-    <form className={styles.form} onSubmit={submit} onKeyDown={keepOpen}>
+    <form
+      className={styles.form}
+      onSubmit={submit}
+      onKeyDown={keepOpen}
+      onInvalidCapture={unfold}
+      onChange={(event) => setForm(new FormData(event.currentTarget))}
+    >
       <h1>{t("my.new")}</h1>
       <p className={styles.lead}>{t("my.newIntro")}</p>
-      <p>{t("my.newPublic")}</p>
 
-      <section>
-        <h2>{t("section.basics")}</h2>
-        <FieldGrid keys={SECTIONS.basics} />
-        <LanguageInput />
-      </section>
+      <FileInput
+        wide
+        label={
+          files.length > 0 ? t("media.chosen", { count: files.length }) : `${t("media.add")} *`
+        }
+        onFiles={setFiles}
+      />
+      {files.length === 0 && (
+        <Fold title={t("drawing.instead")}>
+          <DrawingChoices current={null} />
+        </Fold>
+      )}
+      <div className={styles.first}>
+        <FieldGrid keys={["name", "sex", "birth_date", "description"]} />
+      </div>
 
-      <section>
-        <h2>{t("section.picture")} *</h2>
-        <div className={styles.picture}>
-          <FileInput
-            label={files.length > 0 ? t("media.chosen", { count: files.length }) : t("media.add")}
-            onFiles={setFiles}
-          />
-        </div>
-        {files.length === 0 && (
-          <>
-            <p>{t("drawing.instead")}</p>
-            <DrawingChoices current={null} />
-          </>
-        )}
-      </section>
-
-      {(["nature", "health", "travel", "adoption"] as const).map((section) => (
-        <section key={section}>
-          <h2>{t(`section.${section}`)}</h2>
-          <FieldGrid keys={SECTIONS[section]} />
-        </section>
-      ))}
+      <h2>{t("my.more")}</h2>
+      <p className="soft">{t("my.moreText")}</p>
+      {(["looks", "nature", "health", "travel", "adoption"] as const).map((group) => {
+        const keys = GROUPS[group];
+        const done = form ? countAnswers(form, keys) : 0;
+        return (
+          <Fold
+            key={group}
+            title={t(`section.${group}`)}
+            note={t("my.answered", { done, all: keys.length })}
+          >
+            <FieldGrid keys={keys} />
+            {group === "nature" && <LanguageInput />}
+          </Fold>
+        );
+      })}
 
       <BottomArea>
         {create.isError ? (
@@ -106,9 +123,22 @@ function NewCat({ me }: { me: Me }) {
           <p>{t("my.newReminder")}</p>
         )}
         <button className="button" disabled={create.isPending || create.isSuccess}>
-          {t("my.create")}
+          {t(create.isPending || create.isSuccess ? "my.creating" : "my.create")}
         </button>
       </BottomArea>
     </form>
+  );
+}
+
+function Fold({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <details className={styles.fold}>
+      <summary>
+        <span>{title}</span>
+        {note && <span className="soft">{note}</span>}
+        <Arrow />
+      </summary>
+      <div>{children}</div>
+    </details>
   );
 }

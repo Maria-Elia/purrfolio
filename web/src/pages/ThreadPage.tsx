@@ -5,6 +5,7 @@ import { statusOf, type ThreadDetail } from "../api/client";
 import { useReply, useThread } from "../api/queries";
 import { Page } from "../components/Page";
 import { Problem } from "../components/Problem";
+import { Skeleton } from "../components/Skeleton";
 import { formatDate } from "../lib/format";
 import styles from "./threads.module.css";
 
@@ -15,6 +16,7 @@ export default function ThreadPage() {
   const thread = useThread(id);
   return (
     <Page title={thread.data?.cat_name ?? undefined} back>
+      {thread.isPending && <Skeleton shape="lines" />}
       {thread.isSuccess ? (
         <Conversation thread={thread.data} />
       ) : (

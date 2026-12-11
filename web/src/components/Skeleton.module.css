@@ -1,0 +1,74 @@
+/* Appears only if it takes a moment, so that fast answers don't flicker. */
+.skeleton {
+  animation: appear 200ms 180ms both;
+}
+
+.line,
+.square,
+.photo {
+  border-radius: var(--radius);
+  background: var(--tile);
+  animation: breathe 1.4s ease-in-out infinite alternate;
+}
+
+.skeleton .line {
+  height: 14px;
+  margin-top: 12px;
+  border-radius: 7px;
+}
+
+.skeleton .title {
+  width: 55%;
+  height: 34px;
+  margin: 4px 0 24px;
+  border-radius: 10px;
+}
+
+.short {
+  width: 45%;
+}
+
+.medium {
+  width: 75%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.row .square {
+  flex: none;
+  width: 92px;
+  height: 92px;
+}
+
+.words {
+  flex: 1;
+}
+
+.photo {
+  height: clamp(300px, 45svh, 500px);
+  margin-bottom: 24px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .skeleton * {
+    animation: none;
+  }
+}

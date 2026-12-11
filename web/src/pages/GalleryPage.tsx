@@ -13,7 +13,7 @@ import { parseFilters, toParams, type Filters } from "../lib/filters";
 import styles from "./gallery.module.css";
 
 export default function GalleryPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const [filtering, setFiltering] = useState(false);
   const filters = parseFilters(params);
@@ -21,13 +21,9 @@ export default function GalleryPage() {
   const gallery = useGallery(filters);
   const org = usePublicSettings().data?.org_name;
   const all = gallery.data?.pages.flat() ?? [];
-  // A cat that can move in and has a story in the visitor's language opens the page. Only the first load is searched,
-  // so that the opening cat stays when more are loaded.
-  const lead =
-    gallery.data?.pages[0]?.find(
-      (cat) =>
-        cat.description && cat.description_lang === i18n.language && cat.status === "available",
-    ) ?? all[0];
+  // The API mixes the cats. Only the first load is searched, so that the opening cat stays
+  // when more are loaded.
+  const lead = gallery.data?.pages[0]?.find((cat) => cat.status !== "reserved") ?? all[0];
   const cats = lead ? [lead, ...all.filter((cat) => cat.id !== lead.id)] : [];
   const heading = count
     ? t("gallery.filtered")
@@ -73,9 +69,13 @@ export default function GalleryPage() {
             <p className="visually-hidden" role="status">
               {t("gallery.loading")}
             </p>
-            <div className={styles.grid} aria-hidden="true">
+            <div className={`${styles.grid} ${styles.loading}`} aria-hidden="true">
               {[0, 1, 2, 3, 4].map((n) => (
-                <div key={n} className={styles.empty} />
+                <div key={n} className={styles.card}>
+                  <div className={styles.empty} />
+                  <div className={styles.line} />
+                  <div className={styles.line} />
+                </div>
               ))}
             </div>
           </>

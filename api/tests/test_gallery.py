@@ -107,3 +107,35 @@ async def test_staff_see_the_same_public_gallery(
     await make_cat(db, None, name="Draft")
 
     assert await _names(client) == ["Luna"]
+
+
+async def test_shuffled_pages_fit_together(
+    db: AsyncSession, make_client: Callable[..., AsyncClient]
+) -> None:
+    names = [f"Cat{n}" for n in range(8)]
+    for name in names:
+        await make_public_cat(db, None, name=name)
+    client = make_client(origin=None)
+
+    async def order(shuffle: int) -> list[str]:
+        found: list[str] = []
+        for offset in (0, 3, 6):
+            r = await client.get(
+                "/api/gallery", params={"shuffle": shuffle, "limit": 3, "offset": offset}
+            )
+            found += [cat["name"] for cat in r.json()]
+        return found
+
+    first = await order(1)
+    assert sorted(first) == names
+    assert await order(1) == first
+    # Every cat gets its turn at the top.
+    assert len({(await order(n))[0] for n in range(60)}) == len(names)
+
+
+async def test_shuffle_still_hides_drafts(
+    db: AsyncSession, make_client: Callable[..., AsyncClient]
+) -> None:
+    await make_public_cat(db, None, name="Luna")
+    await make_cat(db, None, name="Draft")
+    assert await _names(make_client(origin=None), shuffle="7") == ["Luna"]

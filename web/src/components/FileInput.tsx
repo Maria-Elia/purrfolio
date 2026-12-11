@@ -5,15 +5,18 @@ import styles from "./media.module.css";
 export function FileInput({
   label,
   disabled,
+  wide = false,
   onFiles,
 }: {
   label: string;
   disabled?: boolean;
+  /** As wide as the page, instead of a square. */
+  wide?: boolean;
   onFiles: (files: File[]) => void;
 }) {
   const { t } = useTranslation();
   return (
-    <label className={`${styles.tile} ${styles.add}`}>
+    <label className={[styles.tile, styles.add, wide && styles.wide].filter(Boolean).join(" ")}>
       <input
         className="visually-hidden"
         type="file"

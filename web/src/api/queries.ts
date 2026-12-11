@@ -19,6 +19,9 @@ import {
 
 const PAGE_SIZE = 24;
 
+/** Every visit mixes the gallery anew, so that each cat is the large one at times. */
+const SHUFFLE = Math.floor(Math.random() * 2 ** 31);
+
 export function usePublicSettings() {
   return useQuery({
     queryKey: ["settings"],
@@ -50,7 +53,7 @@ export function useGallery(filters: Filters) {
     queryFn: ({ pageParam }) =>
       unwrap(
         client.GET("/api/gallery", {
-          params: { query: { ...filters, limit: PAGE_SIZE, offset: pageParam } },
+          params: { query: { ...filters, shuffle: SHUFFLE, limit: PAGE_SIZE, offset: pageParam } },
         }),
       ),
     initialPageParam: 0,

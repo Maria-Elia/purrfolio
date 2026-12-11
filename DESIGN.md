@@ -53,3 +53,7 @@ Poppins (400, 600) for everything, bundled. Cat names are ink, not coloured.
 - Only `transform` and `opacity`, under 300 ms, with `--ease-out` (or `--ease-drawer` for sheets).
 - Buttons and links shrink to 0.97 when pressed. Hover effects only where there is a mouse.
 - None with `prefers-reduced-motion`.
+
+## Loading and long forms
+
+While something loads, quiet `--tile` outlines stand where the content will be. A request that takes longer than 15 seconds shows the problem page. "New cat" shows only what the gallery needs; everything else is folded away with a count of its answers.

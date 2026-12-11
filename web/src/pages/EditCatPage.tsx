@@ -9,6 +9,7 @@ import { FieldSheet } from "../components/FieldSheet";
 import { MediaStrip } from "../components/MediaStrip";
 import { Page } from "../components/Page";
 import { Problem } from "../components/Problem";
+import { Skeleton } from "../components/Skeleton";
 import { ProgressLine } from "../components/ProgressLine";
 import { answerText, FIELDS, type Field } from "../lib/catFields";
 import { blockers, FACTS, statusText } from "../lib/catLines";
@@ -22,6 +23,7 @@ export default function EditCatPage() {
   const { data: me } = useMe();
   return (
     <Page title={cat.data ? (cat.data.name ?? t("my.noName")) : undefined} back>
+      {cat.isPending && <Skeleton shape="cat" />}
       {cat.isError && !cat.data && <Problem error={cat.error} onRetry={() => void cat.refetch()} />}
       {cat.data && me && <EditCat cat={cat.data} me={me} />}
     </Page>

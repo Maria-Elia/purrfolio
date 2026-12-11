@@ -6,34 +6,22 @@ import { todayIso } from "../lib/birth";
 import { defaultOf, FIELDS, optionText, type Field, type FieldKey } from "../lib/catFields";
 import styles from "./catForm.module.css";
 
-const BASICS: FieldKey[] = ["name", "sex", "birth_date", "region", "color", "description"];
-const NATURE: FieldKey[] = [
-  "good_with_cats",
-  "good_with_dogs",
-  "good_with_kids",
-  "indoor_only",
-  "energy",
-  "affection",
-  "personality",
-];
-const HEALTH: FieldKey[] = [
-  "neutered",
-  "dewormed_at",
-  "fiv",
-  "felv",
-  "vaccinations",
-  "special_needs",
-];
-const TRAVEL: FieldKey[] = ["microchip", "eu_passport", "travel_ready_date"];
-const ADOPTION: FieldKey[] = ["status", "keep_hidden"];
-
-export const SECTIONS = {
-  basics: BASICS,
-  nature: NATURE,
-  health: HEALTH,
-  travel: TRAVEL,
-  adoption: ADOPTION,
-};
+/** The questions that are folded away at first. */
+export const GROUPS = {
+  looks: ["color", "region"],
+  nature: [
+    "good_with_cats",
+    "good_with_dogs",
+    "good_with_kids",
+    "indoor_only",
+    "energy",
+    "affection",
+    "personality",
+  ],
+  health: ["neutered", "dewormed_at", "fiv", "felv", "vaccinations", "special_needs"],
+  travel: ["microchip", "eu_passport", "travel_ready_date"],
+  adoption: ["status", "keep_hidden"],
+} satisfies Record<string, FieldKey[]>;
 
 /** Without these, a cat isn't shown in the gallery. */
 const FOR_GALLERY: FieldKey[] = ["name", "sex", "birth_date"];
@@ -85,7 +73,7 @@ function FieldInput({ field }: { field: Field }) {
       return (
         <label className={`field ${styles.wide}`}>
           {label}
-          <textarea name={name} maxLength={maxLength} />
+          <textarea name={name} rows={3} maxLength={maxLength} />
         </label>
       );
     case "date":
@@ -132,6 +120,7 @@ function FieldInput({ field }: { field: Field }) {
         />
       );
     default:
+      if (key === "sex") return <SexInput />;
       return <ChoiceInput field={field} options={field.options!} />;
   }
 }
@@ -181,27 +170,40 @@ function ChoiceInput({
   );
 }
 
+function SexInput() {
+  const { t } = useTranslation();
+  return (
+    <fieldset className={styles.wide}>
+      <legend>
+        <Question text={t("field.sex")} field="sex" />
+      </legend>
+      <div className={styles.choices}>
+        {(["female", "male", "unknown"] as const).map((option) => (
+          <label key={option} className="choice">
+            <input type="radio" name="sex.value" value={option} />
+            {optionText(t, "sex", option)}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Mostly nobody knows the day, so it asks for the age first. */
 function BirthInput() {
   const { t } = useTranslation();
-  const [how, setHow] = useState("");
+  const [how, setHow] = useState<"age" | "date">("age");
   return (
-    <>
-      <label className="field">
-        <Question text={t("field.birth_date")} field="birth_date" />
-        <select name="birth_date.how" value={how} onChange={(event) => setHow(event.target.value)}>
-          <option value="">{t("option.unknown")}</option>
-          <option value="age">{t("birth.age")}</option>
-          <option value="date">{t("birth.date")}</option>
-        </select>
-      </label>
-      {how === "age" && (
+    <div>
+      <input type="hidden" name="birth_date.how" value={how} />
+      {how === "age" ? (
         <div className={styles.pair}>
           <label className="field">
-            {t("birth.count")}
+            <Question text={t("birth.howOld")} field="birth_date" />
             <input type="number" name="birth_date.count" inputMode="numeric" min={1} max={99} />
           </label>
           <label className="field">
-            {t("birth.unit")}
+            <span className="visually-hidden">{t("birth.unit")}</span>
             <select name="birth_date.unit" defaultValue="months">
               {(["weeks", "months", "years"] as const).map((unit) => (
                 <option key={unit} value={unit}>
@@ -211,20 +213,26 @@ function BirthInput() {
             </select>
           </label>
         </div>
-      )}
-      {how === "date" && (
-        <div>
+      ) : (
+        <>
           <label className="field">
-            {t("my.date")}
+            <Question text={t("field.birth_date")} field="birth_date" />
             <input type="date" name="birth_date.date" max={todayIso()} />
           </label>
           <label className="choice">
             <input type="checkbox" name="birth_date.estimated" />
             {t("birth.estimated")}
           </label>
-        </div>
+        </>
       )}
-    </>
+      <button
+        type="button"
+        className={styles.switch}
+        onClick={() => setHow(how === "age" ? "date" : "age")}
+      >
+        {t(how === "age" ? "birth.date" : "birth.age")}
+      </button>
+    </div>
   );
 }
 

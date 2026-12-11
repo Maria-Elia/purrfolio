@@ -145,6 +145,7 @@ label.tile:active {
   outline-offset: 3px;
 }
 
-.single {
-  width: min(100%, 200px);
+.wide {
+  aspect-ratio: auto;
+  min-height: 132px;
 }

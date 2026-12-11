@@ -2188,6 +2188,7 @@ export interface operations {
                 good_with_cats?: boolean;
                 good_with_dogs?: boolean;
                 good_with_kids?: boolean;
+                shuffle?: number | null;
                 limit?: number;
                 offset?: number;
             };

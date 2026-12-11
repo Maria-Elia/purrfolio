@@ -6,6 +6,7 @@ import { Arrow } from "../components/Arrow";
 import { BottomBar } from "../components/BottomBar";
 import { Page } from "../components/Page";
 import { Problem } from "../components/Problem";
+import { Skeleton } from "../components/Skeleton";
 import { catLines } from "../lib/catLines";
 import { drawingOf, firstPhoto } from "../lib/format";
 import type { Upload } from "../uploads/store";
@@ -22,6 +23,7 @@ export default function MyCatsPage({ list }: { list: CatList }) {
     <div className={mine ? styles.withBar : undefined}>
       <Page title={title} back>
         <h1>{title}</h1>
+        {cats.isPending && <Skeleton shape="cats" />}
         {cats.isError && <Problem error={cats.error} onRetry={() => void cats.refetch()} />}
         {cats.data?.length === 0 && <p className={styles.none}>{t(`my.none.${list}`)}</p>}
         <ul className={styles.list}>

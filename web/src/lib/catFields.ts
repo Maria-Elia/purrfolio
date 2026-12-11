@@ -190,7 +190,27 @@ function isAnswered(field: Field, form: FormData): boolean {
   if (field.kind === "birth")
     return text(form, form.get("how") === "age" ? "count" : "date") !== null;
   const value = text(form, "value");
+  // Starts without an answer, and "can't tell yet" is one.
+  if (field.key === "sex") return value !== null;
   return value !== null && value !== defaultOf(field);
+}
+
+/** One question's part of a form with all questions. */
+function partOf(form: FormData, key: FieldKey): FormData {
+  const own = new FormData();
+  for (const [name, value] of form) {
+    if (name.startsWith(`${key}.`)) own.set(name.slice(key.length + 1), value);
+  }
+  return own;
+}
+
+/** How many of these questions have an answer. */
+export function countAnswers(form: FormData, keys: readonly FieldKey[]): number {
+  return keys.filter((key) => {
+    if (key === "vaccinations") return vaccinationsFrom(form).length > 0;
+    const field = FIELDS.find((item) => item.key === key)!;
+    return isAnswered(field, partOf(form, key));
+  }).length;
 }
 
 /** A new cat from one form with all questions, where a name is "sex.value" instead of "value".
@@ -198,10 +218,7 @@ function isAnswered(field: Field, form: FormData): boolean {
 export function catFrom(form: FormData): CatWrite {
   const cat: CatWrite = {};
   for (const field of FIELDS) {
-    const own = new FormData();
-    for (const [name, value] of form) {
-      if (name.startsWith(`${field.key}.`)) own.set(name.slice(field.key.length + 1), value);
-    }
+    const own = partOf(form, field.key);
     if (field.hasLanguage) own.set("language", form.get("language") ?? "");
     if (field.kind !== "vaccinations" && isAnswered(field, own)) {
       Object.assign(cat, changesOf(field, own));

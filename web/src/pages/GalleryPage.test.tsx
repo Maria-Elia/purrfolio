@@ -72,22 +72,49 @@ test("more cats load on request", async () => {
   expect(screen.queryByRole("button", { name: "Mehr Katzen" })).toBeNull();
 });
 
-test("a cat with a story in the visitor's language opens the page", async () => {
-  mockApi({
+test("the first cat that isn't reserved is the large one, with its story", async () => {
+  const calls = mockApi({
     "GET /api/gallery": [
-      { ...CAT, id: "a", name: "Aris", description: null },
-      { ...CAT, id: "b", name: "Nikos", description: "Loves the sun.", description_lang: "en" },
-      { ...CAT, id: "c", name: "Zoe", description: "Schläft gern.", description_lang: "de" },
+      { ...CAT, id: "a", name: "Aris", status: "reserved", description: "Mag Sonne." },
+      { ...CAT, id: "b", name: "Zoe", description: "Schläft gern." },
     ],
   });
   renderApp("/");
   expect(await screen.findByText("Schläft gern.")).toBeVisible();
+  expect(screen.queryByText("Mag Sonne.")).toBeNull();
   const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-  expect(hrefs.filter((href) => href?.startsWith("/cats/"))).toEqual([
-    "/cats/c",
-    "/cats/a",
-    "/cats/b",
-  ]);
-  expect(screen.queryByText("Loves the sun.")).toBeNull();
-  expect(screen.getByRole("heading", { name: "3 Katzen" })).toBeVisible();
+  expect(hrefs.filter((href) => href?.startsWith("/cats/"))).toEqual(["/cats/b", "/cats/a"]);
+  expect(screen.getByRole("heading", { name: "2 Katzen" })).toBeVisible();
+  expect(calls.find((c) => c.path === "/api/gallery")!.search).toMatch(/shuffle=\d+/);
+});
+
+test("a card says in a few words what the cat is like", async () => {
+  mockApi({
+    "GET /api/gallery": [
+      { ...CAT, affection: 5, indoor_only: "yes", good_with_dogs: "yes", energy: 2 },
+      {
+        ...CAT,
+        id: "x",
+        name: "Aris",
+        affection: null,
+        energy: null,
+        good_with_cats: "unknown",
+        good_with_dogs: "no",
+      },
+    ],
+  });
+  renderApp("/");
+  const luna = await screen.findByRole("link", { name: /Luna/ });
+  expect(luna).toHaveTextContent("sehr verschmust, nur drinnen, mag Katzen und Hunde");
+  expect(luna).not.toHaveTextContent("ruhig");
+  // What speaks against a cat is on its own page.
+  expect(screen.getByRole("link", { name: /Aris/ })).not.toHaveTextContent("Hunde");
+});
+
+test("the gallery shows outlines while it loads", async () => {
+  mockApi({ "GET /api/gallery": [CAT] });
+  renderApp("/");
+  expect(screen.getByRole("status")).toHaveTextContent("Katzen werden geladen");
+  await screen.findByRole("link", { name: /Luna/ });
+  expect(screen.queryByRole("status")).toBeNull();
 });

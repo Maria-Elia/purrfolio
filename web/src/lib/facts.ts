@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
 import type { Cat } from "../api/client";
+import { currentLanguage } from "../i18n";
 import { ageText, formatDate } from "./format";
 
 /** The cat in one or two sentences: "Weiblich, 9 Monate, kastriert. Wohnt in Chania." */
@@ -22,6 +23,26 @@ export function summary(t: TFunction, cat: Cat): string {
     );
   }
   return sentences.join(" ");
+}
+
+/** What the cat is like, in a few words, most telling first: "verschmust", "nur drinnen". */
+export function traits(t: TFunction, cat: Cat): string[] {
+  const likes = (["cats", "dogs", "kids"] as const).filter(
+    (kind) => cat[`good_with_${kind}`] === "yes",
+  );
+  return [
+    cat.affection === null ? null : t(`affection.${cat.affection}`),
+    cat.indoor_only === "yes" ? t("traits.indoor") : null,
+    cat.indoor_only === "no" ? t("traits.outdoor") : null,
+    likes.length > 0
+      ? t("traits.likes", {
+          list: new Intl.ListFormat(currentLanguage()).format(
+            likes.map((kind) => t(`facts.${kind}`)),
+          ),
+        })
+      : null,
+    cat.energy === null ? null : t(`energy.${cat.energy}`),
+  ].filter((trait) => trait !== null);
 }
 
 export interface Fact {

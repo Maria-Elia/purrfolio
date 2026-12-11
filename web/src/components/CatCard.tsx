@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { Cat } from "../api/client";
+import { traits } from "../lib/facts";
 import { ageText, drawingOf, firstPhoto } from "../lib/format";
 import styles from "../pages/gallery.module.css";
 
@@ -17,6 +18,7 @@ export function CatCard({ cat, lead = false }: { cat: Cat; lead?: boolean }) {
   ]
     .filter(Boolean)
     .join(", ");
+  const about = traits(t, cat).slice(0, 3).join(", ");
   return (
     <Link to={`/cats/${cat.id}`} className={lead ? `${styles.cat} ${styles.lead}` : styles.cat}>
       {/* The name follows as text, so the photo needs no description. */}
@@ -34,6 +36,7 @@ export function CatCard({ cat, lead = false }: { cat: Cat; lead?: boolean }) {
           <p lang={cat.description_lang ?? undefined}>{cat.description}</p>
         )}
         <span>{line}</span>
+        {about && <span className={styles.about}>{about}</span>}
       </div>
     </Link>
   );

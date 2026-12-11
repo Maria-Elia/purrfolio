@@ -199,7 +199,7 @@
     },
     "others": "Weitere Katzen",
     "new": "Neue Katze",
-    "newIntro": "Felder mit * braucht die Katze für die Galerie. Alles andere ist optional.",
+    "newIntro": "Ein Foto und drei Angaben, und die Katze ist in der Galerie.",
     "next": "Weiter",
     "failed": "Das wurde nicht gespeichert. Versuch es gleich noch mal.",
     "noName": "Ohne Namen",
@@ -234,7 +234,6 @@
     "remove": "Entfernen",
     "removeThis": "{{what}} entfernen",
     "done": "Fertig",
-    "newPublic": "Speichern kannst du immer und später alles ergänzen.",
     "newReminder": "* nötig für die Galerie, nicht zum Speichern",
     "mandatory": "(Pflicht)",
     "optional": "(optional)",
@@ -244,7 +243,11 @@
     "vaccinatedOn": "Geimpft am",
     "anotherVaccine": "Noch eine Impfung",
     "noOtherVaccine": "keine weitere",
-    "vaccinationsLost": "Die Impfungen wurden nicht gespeichert. Trag sie hier noch mal ein."
+    "vaccinationsLost": "Die Impfungen wurden nicht gespeichert. Trag sie hier noch mal ein.",
+    "more": "Mehr über die Katze",
+    "moreText": "Geht auch später. Je mehr hier steht, desto leichter findet sie ein Zuhause.",
+    "answered": "{{done}} von {{all}}",
+    "creating": "Wird gespeichert"
   },
   "field": {
     "name": "Name",
@@ -321,12 +324,13 @@
     "weeks": "Wochen",
     "months": "Monate",
     "years": "Jahre",
-    "estimated": "Der Tag ist nur geschätzt"
+    "estimated": "Der Tag ist nur geschätzt",
+    "howOld": "Alter, ungefähr"
   },
   "drawing": {
     "title": "Noch kein Foto?",
     "text": "Such eine Katze aus, die {{name}} ähnlich sieht. Sobald ein Foto da ist, verschwindet sie.",
-    "instead": "Noch kein Foto? Dann such eine Katze aus, die ihr ähnlich sieht.",
+    "instead": "Noch kein Foto? Such eine ähnliche Katze aus",
     "take": "Übernehmen",
     "pick": "Katze aussuchen",
     "change": "Andere Katze aussuchen",
@@ -402,11 +406,16 @@
     "delete": "Endgültig löschen"
   },
   "section": {
-    "basics": "Die Katze",
-    "picture": "Bild",
+    "looks": "Farbe und Ort",
     "nature": "Wesen",
     "health": "Gesundheit",
     "travel": "Reise",
     "adoption": "Vermittlung und Galerie"
+  },
+  "loading": "Wird geladen",
+  "traits": {
+    "indoor": "nur drinnen",
+    "outdoor": "darf raus",
+    "likes": "mag {{list}}"
   }
 }

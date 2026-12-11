@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from pydantic import BaseModel
-from sqlalchemy import ColumnElement, select
+from sqlalchemy import ColumnElement, String, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.cats.rules import completeness
@@ -34,9 +34,16 @@ async def load_cats(
     *where: ColumnElement[bool],
     limit: int | None = None,
     offset: int = 0,
+    shuffle: int | None = None,
 ) -> list[CatRow]:
     """Cats matching `where`, newest first, with `is_public` and `has_photo` computed
-    in the same query and vaccinations loaded in one more."""
+    in the same query and vaccinations loaded in one more. `shuffle` mixes them instead:
+    the same number gives the same order, so that pages fit together."""
+    order = (
+        [Cat.created_at.desc()]
+        if shuffle is None
+        else [func.md5(cast(Cat.id, String) + str(shuffle))]
+    )
     stmt = (
         select(
             Cat,
@@ -44,7 +51,7 @@ async def load_cats(
             has_ready_photo().label("has_photo"),
         )
         .where(*where)
-        .order_by(Cat.created_at.desc(), Cat.id)
+        .order_by(*order, Cat.id)
         .offset(offset)
         .limit(limit)
     )

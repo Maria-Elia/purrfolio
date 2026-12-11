@@ -10,18 +10,78 @@
   line-height: 1.4;
 }
 
-.lead + p {
-  margin-top: 8px;
-  max-width: 60ch;
-  color: var(--ink-soft);
+.lead {
+  margin-bottom: 18px;
 }
 
-.form section {
-  margin-top: 40px;
+.first {
+  margin: 20px 0 40px;
 }
 
-.form h2 {
-  margin-bottom: 14px;
+.form h2 + p {
+  margin: 4px 0 10px;
+}
+
+.fold {
+  border-bottom: 1px solid var(--line);
+}
+
+.fold summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary > :first-child {
+  flex: 1;
+}
+
+.fold summary > :global(.soft) {
+  font-weight: 400;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fold summary svg {
+  flex: none;
+  transform: rotate(90deg);
+  transition: transform 180ms var(--ease-out);
+}
+
+.fold[open] summary svg {
+  transform: rotate(-90deg);
+}
+
+.fold > div {
+  padding: 4px 0 26px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+
+.switch {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.form textarea {
+  min-height: 6rem;
 }
 
 .mark {
@@ -47,15 +107,6 @@
   margin-top: 18px;
 }
 
-.picture {
-  width: min(100%, 200px);
-  margin-bottom: 18px;
-}
-
-.picture ~ p {
-  margin-bottom: 12px;
-}
-
 /* Never hidden behind the button when the keyboard moves on. */
 .form :is(input, select, textarea) {
   scroll-margin-bottom: 140px;
@@ -68,5 +119,11 @@
 
   .wide {
     grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold summary svg {
+    transition: none;
   }
 }

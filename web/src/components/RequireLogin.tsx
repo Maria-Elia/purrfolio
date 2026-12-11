@@ -4,6 +4,7 @@ import { isKeeper, useMe } from "../api/queries";
 import NotFoundPage from "../pages/NotFoundPage";
 import { Page } from "./Page";
 import { Problem } from "./Problem";
+import { Skeleton } from "./Skeleton";
 
 /** `keeper`: for rescuers and admins only. */
 export function RequireLogin({
@@ -21,6 +22,9 @@ export function RequireLogin({
     return <Navigate to={`/login?${next}`} replace />;
   }
   return (
-    <Page back>{me.isError && <Problem error={me.error} onRetry={() => void me.refetch()} />}</Page>
+    <Page back>
+      {me.isPending && <Skeleton shape="lines" />}
+      {me.isError && <Problem error={me.error} onRetry={() => void me.refetch()} />}
+    </Page>
   );
 }

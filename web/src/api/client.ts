@@ -23,9 +23,16 @@ export class ApiError extends Error {
   }
 }
 
+const GET_TIMEOUT = 15_000;
+
 export const client = createClient<paths>({
   baseUrl: window.location.origin,
-  fetch: (request) => globalThis.fetch(request),
+  fetch: (request) =>
+    // Nobody waits forever. Saving may take longer: giving up could save something twice.
+    globalThis.fetch(
+      request,
+      request.method === "GET" ? { signal: AbortSignal.timeout(GET_TIMEOUT) } : undefined,
+    ),
 });
 
 /** The data of a successful call. Throws ApiError otherwise. */
@@ -39,6 +46,10 @@ export function statusOf(error: unknown): number | null {
   return error instanceof ApiError ? error.status : null;
 }
 
+function isTimeout(error: unknown): boolean {
+  return error instanceof DOMException && error.name === "TimeoutError";
+}
+
 export function makeQueryClient({ retry = true } = {}): QueryClient {
   const queryClient: QueryClient = new QueryClient({
     queryCache: new QueryCache({
@@ -48,10 +59,15 @@ export function makeQueryClient({ retry = true } = {}): QueryClient {
       },
     }),
     defaultOptions: {
+      // Without a connection: fail and say so, instead of waiting silently.
+      mutations: { networkMode: "always" },
       queries: {
+        networkMode: "always",
+        refetchOnReconnect: true,
         staleTime: 30_000,
         // An answer from the API won't change by asking again. A lost connection may.
-        retry: (count, error) => retry && statusOf(error) === null && count < 2,
+        retry: (count, error) =>
+          retry && statusOf(error) === null && !isTimeout(error) && count < 2,
       },
     },
   });

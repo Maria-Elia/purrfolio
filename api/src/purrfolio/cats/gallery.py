@@ -25,6 +25,7 @@ async def list_gallery(
     good_with_cats: bool = False,
     good_with_dogs: bool = False,
     good_with_kids: bool = False,
+    shuffle: Annotated[int | None, Query(ge=0, lt=2**31)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[GalleryCatOut]:
@@ -42,7 +43,7 @@ async def list_gallery(
     ):
         if wanted:
             where.append(column == TriState.YES)
-    rows = await load_cats(db, *where, limit=limit, offset=offset)
+    rows = await load_cats(db, *where, limit=limit, offset=offset, shuffle=shuffle)
     return [to_gallery_out(row) for row in rows]
 
 

@@ -97,6 +97,48 @@
   object-fit: cover;
 }
 
+/* Appears only if it takes a moment, so that fast answers don't flicker. */
+.loading {
+  animation: appear 200ms 180ms both;
+}
+
+.loading .empty,
+.line {
+  animation: breathe 1.4s ease-in-out infinite alternate;
+}
+
+.line {
+  width: 60%;
+  height: 14px;
+  margin-top: 10px;
+  border-radius: 7px;
+  background: var(--tile);
+}
+
+.line + .line {
+  width: 85%;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading,
+  .loading .empty,
+  .line {
+    animation: none;
+  }
+}
+
 .cat strong {
   display: block;
   margin-top: 8px;
@@ -112,13 +154,17 @@
   line-height: 1.4;
 }
 
+.cat .about {
+  color: var(--ink);
+}
+
 /* The drawing fits itself into the space and fills the rest with its wall. */
 .cat .drawing {
   object-fit: fill;
 }
 
 .lead img,
-.grid > .empty:first-child {
+.card:first-child .empty {
   aspect-ratio: 5 / 3;
 }
 
@@ -157,7 +203,7 @@
     aspect-ratio: 3 / 2;
   }
 
-  .grid > .empty:first-child {
+  .card:first-child .empty {
     aspect-ratio: 5 / 2;
   }
 
