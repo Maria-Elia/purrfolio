@@ -1,0 +1,48 @@
+.sunset {
+  position: relative;
+  height: 262px;
+  overflow: hidden;
+}
+
+.wide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.land {
+  position: absolute;
+  bottom: 0;
+  right: max(0px, calc(50% - 540px));
+  width: 384px;
+  max-width: none;
+  height: 262px;
+}
+
+.top {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 12px var(--edge);
+}
+
+.top nav {
+  margin-left: auto;
+}
+
+.logo {
+  color: #fff;
+  font: 600 2.5rem/1.1 var(--display);
+  text-shadow: 0 2px 0 var(--purple);
+}
+
+@media (max-width: 400px) {
+  .land {
+    right: auto;
+    left: calc(50% - 192px);
+  }
+}

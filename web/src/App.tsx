@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Route, Routes, useLocation, useNavigationType } from "react-router";
+import GalleryPage from "./pages/GalleryPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 /** New pages start at the top. Going back keeps the browser's scroll position. */
@@ -17,6 +18,7 @@ export default function App() {
     <>
       <ScrollToTop />
       <Routes>
+        <Route path="/" element={<GalleryPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>

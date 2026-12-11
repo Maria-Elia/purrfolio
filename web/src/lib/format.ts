@@ -1,0 +1,43 @@
+import type { TFunction } from "i18next";
+import type { Cat } from "../api/client";
+import { currentLanguage } from "../i18n";
+
+/** "2026-03-01" as a local date. `new Date("2026-03-01")` would be UTC and can shift a day. */
+function localDate(iso: string): Date {
+  const [year = 0, month = 1, day = 1] = iso.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+/** A day ("2027-03-07") or a moment ("2027-03-07T10:00:00Z") as readable date. */
+export function formatDate(iso: string): string {
+  const date = iso.includes("T") ? new Date(iso) : localDate(iso);
+  const locale = currentLanguage() === "de" ? "de-DE" : "en-GB";
+  return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(date);
+}
+
+interface Age {
+  unit: "newborn" | "weeks" | "months" | "years";
+  count: number;
+}
+
+export function ageOf(born: string, precision: "month" | "day" | null, today = new Date()): Age {
+  const birth = localDate(born);
+  let months =
+    (today.getFullYear() - birth.getFullYear()) * 12 + today.getMonth() - birth.getMonth();
+  if (precision === "day" && today.getDate() < birth.getDate()) months -= 1;
+  if (months >= 24) return { unit: "years", count: Math.floor(months / 12) };
+  if (months >= 1) return { unit: "months", count: months };
+  const weeks = Math.floor((today.getTime() - birth.getTime()) / (7 * 24 * 60 * 60 * 1000));
+  if (precision === "day" && weeks >= 1) return { unit: "weeks", count: weeks };
+  return { unit: "newborn", count: 0 };
+}
+
+export function ageText(t: TFunction, cat: Cat): string | null {
+  if (!cat.birth_date) return null;
+  const { unit, count } = ageOf(cat.birth_date, cat.birth_date_precision);
+  return t(`age.${unit}`, { count });
+}
+
+export function firstPhoto(cat: Cat) {
+  return cat.media.find((m) => m.kind === "photo" && m.thumb_url);
+}
