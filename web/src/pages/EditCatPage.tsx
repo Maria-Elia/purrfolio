@@ -1,5 +1,114 @@
+import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useParams } from "react-router";
+import type { Me, StaffCat } from "../api/client";
+import { mayEdit, useMe, useStaffCat } from "../api/queries";
+import { Arrow } from "../components/Arrow";
+import { FieldSheet } from "../components/FieldSheet";
 import { Page } from "../components/Page";
+import { Problem } from "../components/Problem";
+import { ProgressLine } from "../components/ProgressLine";
+import { answerText, FIELDS, type Field } from "../lib/catFields";
+import { blockers, FACTS, statusText } from "../lib/catLines";
+import styles from "./my.module.css";
 
 export default function EditCatPage() {
-  return <Page back>{null}</Page>;
+  const { t } = useTranslation();
+  const { id = "" } = useParams();
+  const cat = useStaffCat(id);
+  const { data: me } = useMe();
+  return (
+    <Page title={cat.data ? (cat.data.name ?? t("my.noName")) : undefined} back>
+      {cat.isError && !cat.data && <Problem error={cat.error} onRetry={() => void cat.refetch()} />}
+      {cat.data && me && <EditCat cat={cat.data} me={me} />}
+    </Page>
+  );
+}
+
+function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
+  const { t } = useTranslation();
+  const [asking, setAsking] = useState<Field | null>(null);
+  const close = useCallback(() => setAsking(null), []);
+  const editable = mayEdit(me, cat);
+  const ask = editable ? setAsking : undefined;
+
+  const counted = FIELDS.filter((field) => !field.extra);
+  const blocking: string[] = blockers(cat);
+  // What keeps the cat from being public comes first. sort() keeps the order otherwise.
+  const missing = counted
+    .filter((field) => cat.missing.includes(field.key))
+    .sort((a, b) => Number(blocking.includes(b.key)) - Number(blocking.includes(a.key)));
+  const known = counted.filter((field) => !cat.missing.includes(field.key));
+  const extra = FIELDS.filter((field) => field.extra);
+
+  return (
+    <>
+      <h1>{cat.name ?? t("my.noName")}</h1>
+      <p className="soft">{statusText(t, cat)}</p>
+      {cat.is_public && (
+        <p>
+          <Link className={`link ${styles.view}`} to={`/cats/${cat.id}`}>
+            {t("my.view")}
+          </Link>
+        </p>
+      )}
+      <div className={styles.progress}>
+        <ProgressLine percent={cat.completeness} />
+        <p>{t("my.progress", { done: FACTS - cat.missing.length, all: FACTS })}</p>
+      </div>
+      <Facts title={t("my.missing")} cat={cat} fields={missing} open="" onAsk={ask} />
+      <Facts title={t("my.known")} cat={cat} fields={known} onAsk={ask} />
+      <Facts title={t("my.extra")} cat={cat} fields={extra} onAsk={ask} />
+      <FieldSheet cat={cat} field={asking} onClose={close} />
+    </>
+  );
+}
+
+function Facts({
+  title,
+  cat,
+  fields,
+  open,
+  onAsk,
+}: {
+  title: string;
+  cat: StaffCat;
+  fields: readonly Field[];
+  /** What stands in for an answer. Left out, it says that nobody knows yet. */
+  open?: string;
+  onAsk?: (field: Field) => void;
+}) {
+  const { t } = useTranslation();
+  if (fields.length === 0) return null;
+  return (
+    <section>
+      <h2>{title}</h2>
+      <ul className={styles.facts}>
+        {fields.map((field) => {
+          const known = answerText(t, cat, field.key);
+          const answer = known ?? open ?? t("my.open");
+          const content = (
+            <>
+              <span>{t(`field.${field.key}`)}</span>
+              {answer && (
+                <span className={known === null ? styles.open : styles.answer}>{answer}</span>
+              )}
+            </>
+          );
+          return (
+            <li key={field.key}>
+              {onAsk ? (
+                <button type="button" className={styles.fact} onClick={() => onAsk(field)}>
+                  {content}
+                  <Arrow />
+                </button>
+              ) : (
+                <div className={styles.fact}>{content}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }

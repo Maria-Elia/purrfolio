@@ -22,15 +22,12 @@ test("only rescuers and admins see the link", async () => {
   mockApi({ "GET /api/me": ME, "GET /api/gallery": [] });
   const { unmount } = renderApp("/");
   expect(await screen.findByRole("link", { name: "Konto" })).toBeVisible();
-  expect(screen.queryByRole("link", { name: "Meine Katzen" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Katzen" })).toBeNull();
   unmount();
 
   mockApi({ "GET /api/me": RESCUER, "GET /api/gallery": [] });
   renderApp("/");
-  expect(await screen.findByRole("link", { name: "Meine Katzen" })).toHaveAttribute(
-    "href",
-    "/my/cats",
-  );
+  expect(await screen.findByRole("link", { name: "Katzen" })).toHaveAttribute("href", "/my/cats");
 });
 
 test("says where each cat stands", async () => {

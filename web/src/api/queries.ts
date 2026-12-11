@@ -201,12 +201,14 @@ export function useStaffCat(id: string) {
 /** After a change to a cat: everything that shows it is out of date. */
 export function useRefreshCat() {
   const queryClient = useQueryClient();
-  return (id: string) =>
-    Promise.all(
-      [["staff-cats"], ["staff-cat", id], ["cat", id], ["gallery"]].map((queryKey) =>
-        queryClient.invalidateQueries({ queryKey }),
-      ),
-    );
+  // Not awaited: a saved answer counts as saved, even if loading the rest takes a while.
+  return (id: string, cat?: StaffCat) => {
+    if (cat) queryClient.setQueryData(["staff-cat", id], cat);
+    const outdated = [["staff-cats"], ["cat", id], ["gallery"]];
+    for (const queryKey of cat ? outdated : [...outdated, ["staff-cat", id]]) {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  };
 }
 
 export function useCreateCat() {
@@ -214,7 +216,7 @@ export function useCreateCat() {
   return useMutation({
     mutationFn: (cat: CatWrite) =>
       unwrap(client.POST("/api/cats", { body: cat as Required<CatWrite> })),
-    onSuccess: (cat) => refresh(cat.id),
+    onSuccess: (cat) => refresh(cat.id, cat),
   });
 }
 
@@ -228,7 +230,7 @@ export function useSaveCat(id: string) {
           body: cat as Required<CatWrite>,
         }),
       ),
-    onSuccess: () => refresh(id),
+    onSuccess: (cat) => refresh(id, cat),
   });
 }
 

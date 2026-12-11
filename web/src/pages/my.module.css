@@ -64,3 +64,67 @@
   min-height: 48px;
   font-weight: 600;
 }
+
+.view {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.progress {
+  margin-top: 20px;
+}
+
+.progress p {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.facts {
+  margin: 6px 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.progress ~ section:first-of-type {
+  margin-top: 28px;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 2fr) 3fr 18px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Without an answer, the question has all the room. */
+button.fact > span:first-child:nth-last-child(2) {
+  grid-column: span 2;
+}
+
+button.fact {
+  cursor: pointer;
+}
+
+.fact > svg,
+.fact > span:first-child,
+.open {
+  color: var(--ink-soft);
+}
+
+.answer {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

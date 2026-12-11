@@ -9,10 +9,12 @@ function localDate(iso: string): Date {
 }
 
 /** A day ("2027-03-07") or a moment ("2027-03-07T10:00:00Z") as readable date. */
-export function formatDate(iso: string): string {
+export function formatDate(iso: string, precision: "day" | "month" = "day"): string {
   const date = iso.includes("T") ? new Date(iso) : localDate(iso);
   const locale = currentLanguage() === "de" ? "de-DE" : "en-GB";
-  return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(date);
+  const options: Intl.DateTimeFormatOptions =
+    precision === "month" ? { month: "long", year: "numeric" } : { dateStyle: "long" };
+  return new Intl.DateTimeFormat(locale, options).format(date);
 }
 
 interface Age {

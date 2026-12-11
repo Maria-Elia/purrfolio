@@ -97,3 +97,16 @@
     color: var(--purple);
   }
 }
+
+@media (max-width: 400px) {
+  .links {
+    gap: 0;
+    margin-right: -6px;
+    font-size: 0.9rem;
+  }
+
+  .links a,
+  .links button {
+    padding: 0 6px;
+  }
+}

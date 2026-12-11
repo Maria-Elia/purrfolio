@@ -15,6 +15,7 @@ test("sends only what was filled in, once, and opens the cat", async () => {
   renderApp("/my/cats/new");
   await userEvent.type(await screen.findByLabelText("Name"), " Luna ");
   await userEvent.dblClick(screen.getByRole("button", { name: "Weiter" }));
+  expect(await screen.findByRole("heading", { name: "Luna" })).toBeVisible();
   expect(posts(calls).map((c) => c.body)).toEqual([{ name: "Luna" }]);
   expect(screen.queryByRole("button", { name: "Weiter" })).toBeNull();
 });
