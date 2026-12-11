@@ -291,3 +291,30 @@ export function useOrderMedia(id: string) {
     onSuccess: () => refresh(id),
   });
 }
+
+export type Farewell =
+  | { what: "adopted"; happened_on: string; details: string | null }
+  | { what: "deceased"; happened_on: string }
+  | { what: "mistake" };
+
+/** Takes a cat out of the gallery for good: into the archive, or deleted if it was a mistake. */
+export function useFarewell(id: string) {
+  const refresh = useRefreshCat();
+  const params = { path: { cat_id: id } };
+  return useMutation({
+    mutationFn: async (farewell: Farewell): Promise<void> => {
+      if (farewell.what === "mistake") {
+        await unwrap(client.DELETE("/api/cats/{cat_id}", { params }));
+      } else if (farewell.what === "adopted") {
+        const { happened_on, details } = farewell;
+        await unwrap(
+          client.POST("/api/cats/{cat_id}/adopt", { params, body: { happened_on, details } }),
+        );
+      } else {
+        const { happened_on } = farewell;
+        await unwrap(client.POST("/api/cats/{cat_id}/deceased", { params, body: { happened_on } }));
+      }
+    },
+    onSuccess: () => refresh(id),
+  });
+}

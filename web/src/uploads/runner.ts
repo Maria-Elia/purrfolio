@@ -137,7 +137,9 @@ export function retry(id: string): Promise<void> {
   return store.patch(id, { state: "waiting", error: undefined });
 }
 
-/** Before logging out: nothing of this person stays on the phone. */
-export async function cancelAll(userId: string): Promise<void> {
-  await Promise.all((await store.list(userId)).map((item) => cancel(item.id)));
+/** Takes this person's files off the phone: all of them, or only those of one cat. */
+export async function cancelAll(userId: string, catId?: string): Promise<void> {
+  const items = await store.list(userId);
+  const unwanted = catId ? items.filter((item) => item.catId === catId) : items;
+  await Promise.all(unwanted.map((item) => cancel(item.id)));
 }

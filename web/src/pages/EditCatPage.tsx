@@ -4,6 +4,7 @@ import { Link, useLocation, useParams } from "react-router";
 import type { Me, StaffCat } from "../api/client";
 import { mayEdit, useMe, useStaffCat } from "../api/queries";
 import { Arrow } from "../components/Arrow";
+import { FarewellSheet } from "../components/FarewellSheet";
 import { FieldSheet } from "../components/FieldSheet";
 import { MediaStrip } from "../components/MediaStrip";
 import { Page } from "../components/Page";
@@ -30,7 +31,9 @@ export default function EditCatPage() {
 function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
   const { t } = useTranslation();
   const [asking, setAsking] = useState<Field | null>(null);
+  const [leaving, setLeaving] = useState(false);
   const close = useCallback(() => setAsking(null), []);
+  const stay = useCallback(() => setLeaving(false), []);
   const editable = mayEdit(me, cat);
   // A new cat's files that couldn't be uploaded (NewCatPage).
   const { refused } = (useLocation().state ?? {}) as { refused?: Refused[] };
@@ -49,6 +52,7 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
     <>
       <h1>{cat.name ?? t("my.noName")}</h1>
       <p className="soft">{statusText(t, cat)}</p>
+      {cat.adoption_details && <p>{cat.adoption_details}</p>}
       {cat.is_public && (
         <p>
           <Link className={`link ${styles.view}`} to={`/cats/${cat.id}`}>
@@ -64,7 +68,13 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
       <Facts title={t("my.missing")} cat={cat} fields={missing} open="" onAsk={ask} />
       <Facts title={t("my.known")} cat={cat} fields={known} onAsk={ask} />
       <Facts title={t("my.extra")} cat={cat} fields={extra} onAsk={ask} />
+      {editable && (
+        <button type="button" className="button-quiet" onClick={() => setLeaving(true)}>
+          {t("farewell.title")}
+        </button>
+      )}
       <FieldSheet cat={cat} field={asking} onClose={close} />
+      <FarewellSheet cat={cat} me={me} open={leaving} onClose={stay} />
     </>
   );
 }

@@ -378,5 +378,18 @@
       "gone": "The cat no longer exists.",
       "unknown": "That didn't work."
     }
+  },
+  "farewell": {
+    "title": "What happened?",
+    "adopted": "{{name}} found a home",
+    "deceased": "{{name}} died",
+    "mistake": "The profile was a mistake",
+    "when": "When?",
+    "details": "Notes about the family (only the rescue sees them)",
+    "sureArchive_one": "{{name}} leaves the gallery and moves to the archive. Videos are deleted after one day.",
+    "sureArchive_other": "{{name}} leaves the gallery and moves to the archive. Videos are deleted after {{count}} days.",
+    "sureDelete": "The profile is deleted with all photos and videos. This can't be undone.",
+    "archive": "Move to the archive",
+    "delete": "Delete for good"
   }
 }

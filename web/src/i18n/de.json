@@ -378,5 +378,18 @@
       "gone": "Die Katze gibt es nicht mehr.",
       "unknown": "Das hat nicht geklappt."
     }
+  },
+  "farewell": {
+    "title": "Was ist passiert?",
+    "adopted": "{{name}} hat ein Zuhause gefunden",
+    "deceased": "{{name}} ist gestorben",
+    "mistake": "Das Profil war ein Versehen",
+    "when": "Wann?",
+    "details": "Notizen zur Familie (sieht nur der Verein)",
+    "sureArchive_one": "{{name}} verschwindet aus der Galerie und kommt ins Archiv. Videos werden nach einem Tag gelöscht.",
+    "sureArchive_other": "{{name}} verschwindet aus der Galerie und kommt ins Archiv. Videos werden nach {{count}} Tagen gelöscht.",
+    "sureDelete": "Das Profil wird mit allen Fotos und Videos gelöscht. Das lässt sich nicht rückgängig machen.",
+    "archive": "Ins Archiv",
+    "delete": "Endgültig löschen"
   }
 }
