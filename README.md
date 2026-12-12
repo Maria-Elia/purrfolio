@@ -4,7 +4,7 @@ Cat profiles for animal rescues: rescuers maintain their cats' photos, videos an
 
 Built first for Hope for Paws Kreta e.V. Open source under AGPL-3.0.
 
-Status: early development.
+Status: ready for a pilot.
 
 ## Development
 
@@ -32,7 +32,11 @@ Demo cats: `cd api; uv run python scripts/seed_dev.py`. They use the photos in `
 
 Tests: `cd api; uv run pytest` and `cd web; npm test`
 
-End-to-end tests: `cd web; npm run e2e`. They need Chrome, the Postgres from above and Docker. They use a database, ports and folders of their own.
+End-to-end tests: `cd web; npm run e2e`. They need Chrome, the Postgres from above and Docker. They use a database, ports and folders of their own, and run the built app under the production Content-Security-Policy.
+
+## Running it
+
+A tag `v*` builds the images and publishes them to GHCR (`.github/workflows/release.yml`). A server runs them with `deploy/docker-compose.prod.yml` behind Caddy. Everything else, from preparing the server to backups and restores, is in [`docs/operations.md`](docs/operations.md) and [`deploy/restore.md`](deploy/restore.md).
 
 ## First steps
 
@@ -42,7 +46,7 @@ End-to-end tests: `cd web; npm run e2e`. They need Chrome, the Postgres from abo
 
 ## Your rescue
 
-Set `ORG_NAME` and `REGIONS` in `.env`. To show your logo, serve it as `/branding/logo.svg` next to the built web app.
+Set `ORG_NAME` and `REGIONS` in `.env`. To show your logo, serve it as `/branding/logo.svg` next to the built web app (in production: `${DATA_ROOT}/web/branding/logo.svg`). Set `SOURCE_URL` to where your code is published: the AGPL asks you to offer it to everyone who uses the app, and the footer links to it.
 
 ## Project docs
 
