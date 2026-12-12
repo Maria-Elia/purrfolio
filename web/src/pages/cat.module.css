@@ -108,6 +108,7 @@
   gap: 14px;
   padding: 8px 0;
   border-top: 1px solid var(--line);
+  hyphens: auto;
 }
 
 .facts dt {

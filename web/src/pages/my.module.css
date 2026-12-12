@@ -103,7 +103,9 @@
   border-top: 1px solid var(--line);
   background: none;
   text-align: left;
-  overflow-wrap: anywhere;
+  /* Long German words break with a hyphen, not anywhere. */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 button.fact,

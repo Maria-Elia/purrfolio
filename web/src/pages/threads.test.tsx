@@ -46,7 +46,15 @@ test("lists the threads with their state", async () => {
 test("says when there are no questions yet", async () => {
   mockApi({ "GET /api/me": ME, "GET /api/threads": [] });
   renderApp("/threads");
-  expect(await screen.findByText(/Noch keine Fragen/)).toBeVisible();
+  expect(await screen.findByText(/Such dir eine Katze aus/)).toBeVisible();
+  expect(screen.getByRole("link", { name: "Alle Katzen ansehen" })).toBeVisible();
+});
+
+test("tells rescuers that questions about their cats will show up here", async () => {
+  mockApi({ "GET /api/me": { ...ME, role: "rescuer" }, "GET /api/threads": [] });
+  renderApp("/threads");
+  expect(await screen.findByText(/Noch keine Fragen zu euren Katzen/)).toBeVisible();
+  expect(screen.queryByRole("link", { name: "Alle Katzen ansehen" })).toBeNull();
 });
 
 test("shows the conversation and who wrote what", async () => {

@@ -42,14 +42,16 @@ async def update_me(body: ProfileIn, db: Db, user: CurrentUser) -> MeOut:
     changed = sorted(key for key, value in updates.items() if getattr(user, key) != value)
     for key in changed:
         setattr(user, key, updates[key])
-    if changed:
+    # The language is a display preference; switching it is not worth a history line.
+    audited = [key for key in changed if key != "language"]
+    if audited:
         await record_audit(
             db,
             actor=user,
             entity="user",
             entity_id=user.id,
             action="update_profile",
-            changes={"fields": changed},  # no values: names must not outlive the account
+            changes={"fields": audited},  # no values: names must not outlive the account
         )
     await db.commit()
     return await _me_out(db, user)

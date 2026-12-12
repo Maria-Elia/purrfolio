@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { useThreads } from "../api/queries";
+import { isStaff, useMe, useThreads } from "../api/queries";
 import { Page } from "../components/Page";
 import { Loading } from "../components/Loading";
 import { Skeleton } from "../components/Skeleton";
@@ -10,6 +10,9 @@ import styles from "./threads.module.css";
 export default function ThreadsPage() {
   const { t } = useTranslation();
   const threads = useThreads();
+  const me = useMe();
+  // Rescuers and admins get questions; adopters ask them.
+  const answers = !!me.data && (isStaff(me.data) || me.data.role === "rescuer");
   return (
     <Page title={t("threads.title")} back>
       <div className="stack">
@@ -17,10 +20,12 @@ export default function ThreadsPage() {
         <Loading query={threads} outline={<Skeleton shape="lines" />} />
         {threads.data?.length === 0 && (
           <>
-            <p>{t("threads.empty")}</p>
-            <Link className="button" to="/">
-              {t("notFound.home")}
-            </Link>
+            <p>{t(answers ? "threads.emptyForStaff" : "threads.empty")}</p>
+            {!answers && (
+              <Link className="button" to="/">
+                {t("notFound.home")}
+              </Link>
+            )}
           </>
         )}
         <ul className={styles.list}>

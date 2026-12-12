@@ -114,7 +114,7 @@
     "specialNeeds": "Braucht",
     "travel": "Reise",
     "microchip": "Mikrochip",
-    "passport": "EU-Heimtierausweis",
+    "passport": "EU-Heimtier\u00adausweis",
     "ready": "Reisebereit ab"
   },
   "energy": {
@@ -161,6 +161,7 @@
   "threads": {
     "title": "Fragen",
     "empty": "Noch keine Fragen. Such dir eine Katze aus und frag nach ihr.",
+    "emptyForStaff": "Noch keine Fragen zu euren Katzen. Wenn jemand fragt, steht es hier.",
     "noName": "Katze ohne Namen",
     "waiting": "wartet auf Antwort",
     "answered": "beantwortet",
@@ -286,7 +287,7 @@
     "felv": "FeLV",
     "dewormed_at": "Entwurmt am",
     "microchip": "Mikrochip",
-    "eu_passport": "EU-Heimtierausweis",
+    "eu_passport": "EU-Heimtier\u00adausweis",
     "status": "Vermittlung",
     "special_needs": "Besondere Bedürfnisse",
     "travel_ready_date": "Reisebereit ab",
@@ -611,7 +612,7 @@
     "auto": "sofort in der Galerie",
     "review": "erst nach Freigabe",
     "impressum_url": "Impressum",
-    "privacy_url": "Datenschutzerklärung",
+    "privacy_url": "Datenschutz\u00aderklärung",
     "unanswered_thread_hours": "Erinnerung an offene Fragen",
     "max_photos_per_cat": "Fotos pro Katze",
     "max_videos_per_cat": "Videos pro Katze",

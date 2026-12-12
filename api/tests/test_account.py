@@ -91,8 +91,23 @@ async def test_users_update_their_name_and_language(
         await db.execute(select(AuditLog).where(AuditLog.action == "update_profile"))
     ).scalar_one()
     # Field names only: a name in the audit log would outlive a deleted account.
-    assert audit.changes == {"fields": ["language", "name"]}
+    # The language is left out: it is a display preference.
+    assert audit.changes == {"fields": ["name"]}
     assert audit.actor_id == adopter.id
+
+
+async def test_switching_the_language_alone_leaves_no_history(
+    db: AsyncSession, make_client: Clients, outbox: list[Email]
+) -> None:
+    adopter = await make_user(db, "anna@example.com", Role.ADOPTER, name="A")
+    client = await logged_in(make_client, outbox, adopter)
+
+    r = await client.patch("/api/me", json={"language": "en"})
+
+    assert r.status_code == 200
+    assert r.json()["language"] == "en"
+    audits = await db.execute(select(AuditLog).where(AuditLog.action == "update_profile"))
+    assert audits.scalars().all() == []
 
 
 async def test_only_admins_choose_their_thread_emails(

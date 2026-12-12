@@ -161,6 +161,7 @@
   "threads": {
     "title": "Questions",
     "empty": "No questions yet. Pick a cat and ask about it.",
+    "emptyForStaff": "No questions about your cats yet. When someone asks, it shows up here.",
     "noName": "Cat without a name",
     "waiting": "waiting for an answer",
     "answered": "answered",
