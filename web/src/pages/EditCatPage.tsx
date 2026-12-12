@@ -2,7 +2,8 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router";
 import type { Me, StaffCat } from "../api/client";
-import { mayEdit, useMe, useStaffCat } from "../api/queries";
+import { isStaff, mayEdit, useMe, useStaffCat } from "../api/queries";
+import { AdminActions, AdminSection } from "../components/AdminSection";
 import { Arrow } from "../components/Arrow";
 import { GROUPS } from "../components/CatFields";
 import { FarewellSheet } from "../components/FarewellSheet";
@@ -75,6 +76,7 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
           </Link>
         </p>
       )}
+      {isStaff(me) && <AdminActions cat={cat} />}
       {vaccinationsLost && (
         <p className="error" role="alert">
           {t("my.vaccinationsLost")}
@@ -100,6 +102,7 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
             </Fold>
           );
         })}
+        {isStaff(me) && <AdminSection cat={cat} />}
       </div>
       {editable && (
         <button type="button" className="button-quiet" onClick={() => setLeaving(true)}>

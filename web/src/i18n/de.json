@@ -249,7 +249,18 @@
     "moreText": "Geht auch später. Je mehr hier steht, desto leichter findet sie ein Zuhause.",
     "answered": "{{done}} von {{all}}",
     "creating": "Wird gespeichert",
-    "fillIn": "eintragen"
+    "fillIn": "eintragen",
+    "searchHint": "nach Katze oder Retter:in",
+    "choose": "Zeigen",
+    "only": {
+      "all": "alle",
+      "waiting": "wartet auf Freigabe",
+      "hidden": "nicht öffentlich",
+      "nobody": "ohne Retter:in"
+    },
+    "noneSuch": "Gerade passt keine Katze dazu.",
+    "with": "Bei {{name}}",
+    "withNobody": "Ohne Retter:in"
   },
   "field": {
     "name": "Name",
@@ -507,5 +518,17 @@
     "expiryPinned": "Das Datum ist fest. Es ändert sich auch nicht, wenn die Person wieder hier ist.",
     "tonight": "Das Konto wird heute Nacht mit allen Fragen gelöscht.",
     "automatic": "Wieder automatisch"
+  },
+  "forAdmins": {
+    "title": "Verein",
+    "rescuer": "Retter:in",
+    "nobody": "niemand",
+    "reassign": "Neue Retter:in",
+    "seeHistory": "ansehen",
+    "approve": "Freigeben",
+    "unapprove": "Freigabe zurücknehmen",
+    "restore": "Zurückholen",
+    "restoreText": "{{name}} ist dann wieder zu haben und steht wieder in der Galerie.",
+    "videosGone": "Fotos sind noch da, Videos nicht mehr."
   }
 }

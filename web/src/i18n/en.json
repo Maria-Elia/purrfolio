@@ -249,7 +249,18 @@
     "moreText": "You can do this later. The more it says here, the easier the cat finds a home.",
     "answered": "{{done}} of {{all}}",
     "creating": "Saving",
-    "fillIn": "fill in"
+    "fillIn": "fill in",
+    "searchHint": "by cat or rescuer",
+    "choose": "Show",
+    "only": {
+      "all": "all",
+      "waiting": "waiting for approval",
+      "hidden": "not public",
+      "nobody": "without a rescuer"
+    },
+    "noneSuch": "No cat fits that right now.",
+    "with": "With {{name}}",
+    "withNobody": "Without a rescuer"
   },
   "field": {
     "name": "Name",
@@ -507,5 +518,17 @@
     "expiryPinned": "The date is fixed. It doesn't change, even if they come back.",
     "tonight": "The account is deleted tonight, with all its questions.",
     "automatic": "Automatic again"
+  },
+  "forAdmins": {
+    "title": "Organisation",
+    "rescuer": "Rescuer",
+    "nobody": "nobody",
+    "reassign": "New rescuer",
+    "seeHistory": "view",
+    "approve": "Approve",
+    "unapprove": "Take approval back",
+    "restore": "Bring back",
+    "restoreText": "{{name}} is then available again and back in the gallery.",
+    "videosGone": "Photos are still there, videos are not."
   }
 }

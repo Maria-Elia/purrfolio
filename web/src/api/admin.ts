@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { client, unwrap, type Me, type Person } from "./client";
-import { isStaff } from "./queries";
+import { isStaff, useRefreshCat } from "./queries";
 
 /** Everyone with an account: the team and the adopters. */
 export function usePeople() {
@@ -74,4 +74,43 @@ export function usePinExpiry(id: string) {
   return usePersonChange((day: string | null) =>
     unwrap(client.PUT("/api/users/{user_id}/expiry", { params, body: { expires_on: day } })),
   );
+}
+
+/** Review mode: shows a cat in the gallery, or takes that back. */
+export function useApprove(catId: string) {
+  const refresh = useRefreshCat();
+  const params = { path: { cat_id: catId } };
+  return useMutation({
+    mutationFn: (approved: boolean) =>
+      approved
+        ? unwrap(client.POST("/api/cats/{cat_id}/publish", { params }))
+        : unwrap(client.POST("/api/cats/{cat_id}/unpublish", { params })),
+    onSuccess: (cat) => refresh(catId, cat),
+  });
+}
+
+export function useReassign(catId: string) {
+  const refresh = useRefreshCat();
+  const queryClient = useQueryClient();
+  const params = { path: { cat_id: catId } };
+  return useMutation({
+    mutationFn: (rescuerId: string) =>
+      unwrap(
+        client.POST("/api/cats/{cat_id}/reassign", { params, body: { rescuer_id: rescuerId } }),
+      ),
+    onSuccess: (cat) => {
+      refresh(catId, cat);
+      void queryClient.invalidateQueries({ queryKey: ["people"] }); // how many cats each has
+    },
+  });
+}
+
+/** Brings a cat back from the archive. */
+export function useRestore(catId: string) {
+  const refresh = useRefreshCat();
+  const params = { path: { cat_id: catId } };
+  return useMutation({
+    mutationFn: () => unwrap(client.POST("/api/cats/{cat_id}/restore", { params })),
+    onSuccess: (cat) => refresh(catId, cat),
+  });
 }

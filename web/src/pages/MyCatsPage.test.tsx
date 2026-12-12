@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
-import { ME, MY_CAT, RESCUER } from "../test/data";
+import { ADMIN, ME, MY_CAT, RESCUER, SETTINGS } from "../test/data";
 import { mockApi, renderApp } from "../test/utils";
 
 const API = "GET /api/cats";
@@ -72,4 +73,81 @@ test("without cats it invites to add one", async () => {
   renderApp("/my/cats");
   expect(await screen.findByText(/Noch keine Katze/)).toBeVisible();
   expect(screen.getByRole("link", { name: "Neue Katze" })).toHaveAttribute("href", "/my/cats/new");
+});
+
+const APPROVED = { ...MY_CAT, published_at: "2026-12-02T10:00:00Z" };
+const FOUR = [
+  { ...APPROVED, id: "1", name: "Luna" },
+  { ...APPROVED, id: "2", name: "Filou", rescuer_id: "n", rescuer_name: "Nikos" },
+  { ...MY_CAT, id: "3", name: "Maya", rescuer_id: null, rescuer_name: null, is_public: false },
+  { ...MY_CAT, id: "4", name: null, is_public: false, sex: null },
+];
+const names = () =>
+  screen
+    .queryAllByRole("link", { name: /Angaben|Es fehlt|Wartet/ })
+    .map((link) => link.querySelector("strong")!.textContent);
+
+test("cats are found by their name and their rescuer's", async () => {
+  as(FOUR);
+  renderApp("/my/cats/all");
+  const search = await screen.findByLabelText(/Suchen/);
+  expect(names()).toEqual(["Luna", "Filou", "Maya", "Ohne Namen"]);
+  expect(screen.getByRole("link", { name: /^Filou/ })).toHaveTextContent("Bei Nikos");
+  expect(screen.getByRole("link", { name: /^Maya/ })).toHaveTextContent("Ohne Retter:in");
+  await userEvent.type(search, "lun");
+  expect(names()).toEqual(["Luna"]);
+  await userEvent.clear(search);
+  await userEvent.type(search, "nik");
+  expect(names()).toEqual(["Filou"]);
+  await userEvent.type(search, "x");
+  expect(names()).toEqual([]);
+  expect(screen.getByRole("status")).toHaveTextContent("Nichts gefunden zu „nikx“");
+});
+
+test("the list can be narrowed down", async () => {
+  mockApi({
+    "GET /api/me": ADMIN,
+    "GET /api/settings/public": { ...SETTINGS, publish_mode: "review" },
+    [API]: FOUR,
+  });
+  renderApp("/my/cats/all?show=waiting");
+  await screen.findByRole("option", { name: "wartet auf Freigabe" });
+  const show = screen.getByLabelText("Zeigen");
+  expect(names()).toEqual(["Maya"]);
+  await userEvent.selectOptions(show, "nicht öffentlich");
+  expect(names()).toEqual(["Maya", "Ohne Namen"]);
+  await userEvent.selectOptions(show, "ohne Retter:in");
+  expect(names()).toEqual(["Maya"]);
+  await userEvent.selectOptions(show, "alle");
+  expect(names()).toHaveLength(4);
+});
+
+test("going back keeps the search and the choice", async () => {
+  mockApi({ "GET /api/me": RESCUER, [API]: FOUR, "GET /api/cats/3": FOUR[2]! });
+  renderApp("/my/cats/all");
+  await userEvent.selectOptions(await screen.findByLabelText("Zeigen"), "nicht öffentlich");
+  await userEvent.type(screen.getByLabelText(/Suchen/), "maya");
+  await new Promise((resolve) => setTimeout(resolve, 350)); // it reaches the address a bit later
+  await userEvent.click(screen.getByRole("link", { name: /^Maya/ }));
+  await screen.findByRole("heading", { name: "Maya" });
+  await userEvent.click(screen.getByRole("button", { name: "Zurück" }));
+  expect(await screen.findByLabelText(/Suchen/)).toHaveValue("maya");
+  expect(screen.getByLabelText("Zeigen")).toHaveDisplayValue("nicht öffentlich");
+  expect(names()).toEqual(["Maya"]);
+});
+
+test("rescuers have nothing to approve, and the archive has no choice", async () => {
+  mockApi({
+    "GET /api/me": RESCUER,
+    "GET /api/settings/public": { ...SETTINGS, publish_mode: "review" },
+    [API]: FOUR,
+  });
+  const { unmount } = renderApp("/my/cats/all?show=waiting");
+  await screen.findByLabelText("Zeigen");
+  expect(screen.queryByRole("option", { name: "wartet auf Freigabe" })).toBeNull();
+  expect(names()).toHaveLength(4);
+  unmount();
+  renderApp("/my/cats/archive");
+  await screen.findByLabelText(/Suchen/);
+  expect(screen.queryByLabelText("Zeigen")).toBeNull();
 });

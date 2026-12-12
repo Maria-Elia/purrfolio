@@ -106,7 +106,8 @@
   overflow-wrap: anywhere;
 }
 
-button.fact {
+button.fact,
+a.fact {
   cursor: pointer;
 }
 
@@ -130,4 +131,20 @@ button.fact {
   font-weight: 600;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+.find {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+@media (min-width: 640px) {
+  .find {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+.action {
+  margin: 16px 0;
 }

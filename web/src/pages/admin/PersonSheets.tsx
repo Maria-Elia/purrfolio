@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useHandOver, usePinExpiry, useSetAccess, useSetRole } from "../../api/admin";
 import type { Person } from "../../api/client";
+import { KeeperSelect } from "../../components/KeeperSelect";
 import { todayIso } from "../../lib/birth";
 
 interface SheetProps {
@@ -31,9 +32,6 @@ function Cancel({ onClose }: { onClose: () => void }) {
 export function HandOver({ person, onClose, people }: SheetProps & { people: Person[] }) {
   const { t } = useTranslation();
   const handOver = useHandOver(person.id);
-  const others = people.filter(
-    (other) => other.active && other.role !== "adopter" && other.id !== person.id,
-  );
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,19 +41,7 @@ export function HandOver({ person, onClose, people }: SheetProps & { people: Per
 
   return (
     <form className="stack" onSubmit={submit}>
-      <label className="field">
-        {t("person.newRescuer")}
-        <select name="to" required defaultValue="">
-          <option value="" disabled>
-            {t("person.choose")}
-          </option>
-          {others.map((other) => (
-            <option key={other.id} value={other.id}>
-              {other.name ?? other.email}
-            </option>
-          ))}
-        </select>
-      </label>
+      <KeeperSelect people={people} now={person.id} />
       <p className="soft">{t("person.handOverText")}</p>
       {handOver.isError && <Failed />}
       <button className="button" disabled={handOver.isPending}>
