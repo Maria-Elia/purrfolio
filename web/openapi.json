@@ -174,46 +174,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserOut"
+                  "$ref": "#/components/schemas/InviteOut"
                 }
               }
             }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/users/{user_id}/deactivate": {
-      "post": {
-        "tags": [
-          "users"
-        ],
-        "summary": "Deactivate",
-        "operationId": "deactivate_api_users__user_id__deactivate_post",
-        "parameters": [
-          {
-            "name": "user_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "User Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -335,6 +299,186 @@
         }
       }
     },
+    "/api/users/{user_id}/deactivate": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Deactivate",
+        "operationId": "deactivate_api_users__user_id__deactivate_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/{user_id}/reactivate": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Reactivate",
+        "operationId": "reactivate_api_users__user_id__reactivate_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/{user_id}/role": {
+      "put": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Change Role",
+        "description": "Takes effect at once: the role is read with every request.",
+        "operationId": "change_role_api_users__user_id__role_put",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAdminOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/{user_id}/hand-over": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Hand Over",
+        "description": "Gives all of somebody's cats to somebody else, for example before they leave.",
+        "operationId": "hand_over_api_users__user_id__hand_over_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandOverIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandOverOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me": {
       "get": {
         "tags": [
@@ -433,6 +577,7 @@
           "audit"
         ],
         "summary": "List Audit Log",
+        "description": "Newest first. `before` is the last entry of the page before.",
         "operationId": "list_audit_log_api_audit_log_get",
         "parameters": [
           {
@@ -465,6 +610,35 @@
                 }
               ],
               "title": "Entity Id"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
             }
           }
         ],
@@ -1883,6 +2057,17 @@
             ],
             "title": "Actor Id"
           },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name"
+          },
           "entity": {
             "type": "string",
             "title": "Entity"
@@ -1890,6 +2075,17 @@
           "entity_id": {
             "type": "string",
             "title": "Entity Id"
+          },
+          "entity_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Name"
           },
           "action": {
             "type": "string",
@@ -1910,8 +2106,10 @@
         "required": [
           "id",
           "actor_id",
+          "actor_name",
           "entity",
           "entity_id",
+          "entity_name",
           "action",
           "changes",
           "created_at"
@@ -2247,6 +2445,17 @@
             ],
             "title": "Rescuer Id"
           },
+          "rescuer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rescuer Name"
+          },
           "keep_hidden": {
             "type": "boolean",
             "title": "Keep Hidden"
@@ -2371,6 +2580,7 @@
           "vaccinations",
           "media",
           "rescuer_id",
+          "rescuer_name",
           "keep_hidden",
           "adopted_at",
           "deceased_at",
@@ -3096,6 +3306,34 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HandOverIn": {
+        "properties": {
+          "rescuer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Rescuer Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rescuer_id"
+        ],
+        "title": "HandOverIn"
+      },
+      "HandOverOut": {
+        "properties": {
+          "cats": {
+            "type": "integer",
+            "title": "Cats"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cats"
+        ],
+        "title": "HandOverOut"
+      },
       "InviteIn": {
         "properties": {
           "email": {
@@ -3135,6 +3373,55 @@
           "role"
         ],
         "title": "InviteIn"
+      },
+      "InviteOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "notify_mode": {
+            "$ref": "#/components/schemas/NotifyMode"
+          },
+          "mail_sent": {
+            "type": "boolean",
+            "title": "Mail Sent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "name",
+          "role",
+          "language",
+          "notify_mode",
+          "mail_sent"
+        ],
+        "title": "InviteOut"
       },
       "LabResult": {
         "type": "string",
@@ -3567,6 +3854,24 @@
         ],
         "title": "Role"
       },
+      "RoleIn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "rescuer",
+              "admin"
+            ],
+            "title": "Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "RoleIn"
+      },
       "SettingIn": {
         "properties": {
           "value": {
@@ -3841,6 +4146,22 @@
           "expiry_pinned": {
             "type": "boolean",
             "title": "Expiry Pinned"
+          },
+          "deletes_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deletes At"
+          },
+          "cat_count": {
+            "type": "integer",
+            "title": "Cat Count"
           }
         },
         "type": "object",
@@ -3854,7 +4175,9 @@
           "created_at",
           "last_active_at",
           "expires_at",
-          "expiry_pinned"
+          "expiry_pinned",
+          "deletes_at",
+          "cat_count"
         ],
         "title": "UserAdminOut"
       },

@@ -42,7 +42,7 @@ async def test_anonymous_sees_only_public_cats(
 async def test_gallery_hides_internal_fields(
     db: AsyncSession, make_client: Callable[..., AsyncClient]
 ) -> None:
-    rescuer = await make_user(db, "anna@example.com", Role.RESCUER)
+    rescuer = await make_user(db, "anna@example.com", Role.RESCUER, name="Anna Private")
     cat = await make_public_cat(db, rescuer, adoption_details="private")
 
     r = await make_client(origin=None).get(f"/api/gallery/{cat.id}")
@@ -50,8 +50,10 @@ async def test_gallery_hides_internal_fields(
     assert r.status_code == 200
     body = r.json()
     assert body["name"] == "Luna"
+    assert "Anna Private" not in r.text
     for key in (
         "rescuer_id",
+        "rescuer_name",
         "adoption_details",
         "keep_hidden",
         "completeness",

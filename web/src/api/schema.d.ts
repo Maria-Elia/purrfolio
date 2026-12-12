@@ -106,23 +106,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/users/{user_id}/deactivate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Deactivate */
-        post: operations["deactivate_api_users__user_id__deactivate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/users": {
         parameters: {
             query?: never;
@@ -155,6 +138,80 @@ export interface paths {
          */
         put: operations["pin_expiry_api_users__user_id__expiry_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{user_id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deactivate */
+        post: operations["deactivate_api_users__user_id__deactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{user_id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate */
+        post: operations["reactivate_api_users__user_id__reactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{user_id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Role
+         * @description Takes effect at once: the role is read with every request.
+         */
+        put: operations["change_role_api_users__user_id__role_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{user_id}/hand-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand Over
+         * @description Gives all of somebody's cats to somebody else, for example before they leave.
+         */
+        post: operations["hand_over_api_users__user_id__hand_over_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -209,7 +266,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Audit Log */
+        /**
+         * List Audit Log
+         * @description Newest first. `before` is the last entry of the page before.
+         */
         get: operations["list_audit_log_api_audit_log_get"];
         put?: never;
         post?: never;
@@ -643,10 +703,14 @@ export interface components {
             id: string;
             /** Actor Id */
             actor_id: string | null;
+            /** Actor Name */
+            actor_name: string | null;
             /** Entity */
             entity: string;
             /** Entity Id */
             entity_id: string;
+            /** Entity Name */
+            entity_name: string | null;
             /** Action */
             action: string;
             /** Changes */
@@ -732,6 +796,8 @@ export interface components {
             media: components["schemas"]["MediaOut"][];
             /** Rescuer Id */
             rescuer_id: string | null;
+            /** Rescuer Name */
+            rescuer_name: string | null;
             /** Keep Hidden */
             keep_hidden: boolean;
             /** Adopted At */
@@ -922,6 +988,19 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HandOverIn */
+        HandOverIn: {
+            /**
+             * Rescuer Id
+             * Format: uuid
+             */
+            rescuer_id: string;
+        };
+        /** HandOverOut */
+        HandOverOut: {
+            /** Cats */
+            cats: number;
+        };
         /** InviteIn */
         InviteIn: {
             /**
@@ -942,6 +1021,24 @@ export interface components {
              * @enum {string}
              */
             language: "de" | "en";
+        };
+        /** InviteOut */
+        InviteOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Email */
+            email: string;
+            /** Name */
+            name: string | null;
+            role: components["schemas"]["Role"];
+            /** Language */
+            language: string;
+            notify_mode: components["schemas"]["NotifyMode"];
+            /** Mail Sent */
+            mail_sent: boolean;
         };
         /**
          * LabResult
@@ -1105,6 +1202,14 @@ export interface components {
          * @enum {string}
          */
         Role: "operator" | "admin" | "rescuer" | "adopter";
+        /** RoleIn */
+        RoleIn: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "rescuer" | "admin";
+        };
         /** SettingIn */
         SettingIn: {
             /** Value */
@@ -1220,6 +1325,10 @@ export interface components {
             expires_at: string | null;
             /** Expiry Pinned */
             expiry_pinned: boolean;
+            /** Deletes At */
+            deletes_at: string | null;
+            /** Cat Count */
+            cat_count: number;
         };
         /** UserOut */
         UserOut: {
@@ -1447,37 +1556,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserOut"];
+                    "application/json": components["schemas"]["InviteOut"];
                 };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    deactivate_api_users__user_id__deactivate_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -1543,6 +1623,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deactivate_api_users__user_id__deactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reactivate_api_users__user_id__reactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_role_api_users__user_id__role_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hand_over_api_users__user_id__hand_over_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandOverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandOverOut"];
                 };
             };
             /** @description Validation Error */
@@ -1652,6 +1860,8 @@ export interface operations {
             query?: {
                 entity?: string | null;
                 entity_id?: string | null;
+                before?: string | null;
+                limit?: number;
             };
             header?: never;
             path?: never;

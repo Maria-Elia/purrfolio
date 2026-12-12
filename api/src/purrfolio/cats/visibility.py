@@ -2,12 +2,13 @@
 
 import uuid
 
-from sqlalchemy import ColumnElement, and_, exists, or_, select
+from sqlalchemy import ColumnElement, and_, exists, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.models.cat import SETTABLE_STATUSES, Cat
 from purrfolio.models.media import Media, MediaKind, MediaStatus
 from purrfolio.settings_store import get_value
+from purrfolio.timeutil import utcnow
 
 
 def has_ready_photo() -> ColumnElement[bool]:
@@ -35,6 +36,16 @@ def public_clause(publish_mode: str) -> ColumnElement[bool]:
     if publish_mode == "review":
         conditions.append(Cat.published_at.is_not(None))
     return and_(*conditions)
+
+
+async def approve_public_cats(db: AsyncSession) -> None:
+    """When review starts, what is public stays public. Only new cats wait."""
+    await db.execute(
+        update(Cat)
+        .where(public_clause("auto"), Cat.published_at.is_(None))
+        .values(published_at=utcnow())
+        .execution_options(synchronize_session=False)
+    )
 
 
 async def publish_mode(db: AsyncSession) -> str:

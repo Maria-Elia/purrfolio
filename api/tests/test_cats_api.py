@@ -271,3 +271,16 @@ async def test_rescuer_chooses_and_removes_a_drawing(
 
     r = await client.patch(f"/api/cats/{cat.id}", json={"drawing": "dog"})
     assert r.status_code == 422
+
+
+async def test_rescuers_see_who_looks_after_a_cat(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    nikos = await make_user(db, "nikos@example.com", Role.RESCUER, name="Nikos")
+    await make_cat(db, nikos, name="Luna")
+    await make_cat(db, None, name="Maya")
+    await _login(client, outbox, db, "anna@example.com", Role.RESCUER)
+
+    cats = (await client.get("/api/cats")).json()
+
+    assert {cat["name"]: cat["rescuer_name"] for cat in cats} == {"Luna": "Nikos", "Maya": None}

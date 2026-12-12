@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.config import Settings
 from purrfolio.media import hooks
+from purrfolio.models.audit import AuditLog
 from purrfolio.models.cat import Cat
 from purrfolio.models.job import Job
 from purrfolio.models.media import Media, MediaKind, MediaStatus
@@ -316,15 +317,27 @@ async def test_post_finish_queues_processing(db: AsyncSession, tusd: AsyncClient
     assert job.payload == {"media_id": str(media.id)}
 
 
-async def test_post_finish_twice_queues_one_job(db: AsyncSession, tusd: AsyncClient) -> None:
-    cat = await make_cat(db, None)
-    await add_media(db, cat, status=MediaStatus.UPLOADING, upload_id="c" * 32)
+async def test_post_finish_twice_queues_one_job_and_records_one_change(
+    db: AsyncSession, tusd: AsyncClient
+) -> None:
+    rescuer = await make_user(db, "anna@example.com", Role.RESCUER)
+    cat = await make_cat(db, rescuer)
+    media = await add_media(
+        db, cat, status=MediaStatus.UPLOADING, upload_id="c" * 32, uploaded_by=rescuer.id
+    )
     event = hook_event("post-finish", upload_id="c" * 32, size=1000, offset=1000)
 
     await tusd.post(HOOKS, json=event)
     await tusd.post(HOOKS, json=event)
 
     assert len(await _jobs(db)) == 1
+    entry = (await db.execute(select(AuditLog))).scalar_one()
+    assert (entry.action, entry.entity_id, entry.actor_id) == (
+        "add_media",
+        str(cat.id),
+        rescuer.id,
+    )
+    assert entry.changes == {"media": [None, {"id": str(media.id), "kind": "photo"}]}
 
 
 async def test_post_finish_ignores_incomplete_and_unknown_uploads(

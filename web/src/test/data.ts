@@ -111,6 +111,7 @@ export const RESCUER: Me = {
 export const MY_CAT: StaffCat = {
   ...CAT,
   rescuer_id: RESCUER.id,
+  rescuer_name: RESCUER.name,
   keep_hidden: false,
   adopted_at: null,
   deceased_at: null,

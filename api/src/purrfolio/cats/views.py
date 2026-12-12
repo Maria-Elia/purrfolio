@@ -23,6 +23,7 @@ from purrfolio.policy import Action, can
 @dataclass(frozen=True)
 class CatRow:
     cat: Cat
+    rescuer_name: str | None
     is_public: bool
     has_photo: bool
     vaccinations: list[Vaccination]
@@ -49,7 +50,9 @@ async def load_cats(
             Cat,
             public_clause(await publish_mode(db)).label("is_public"),
             has_ready_photo().label("has_photo"),
+            User.name,
         )
+        .outerjoin(User, User.id == Cat.rescuer_id)
         .where(*where)
         .order_by(*order, Cat.id)
         .offset(offset)
@@ -59,7 +62,7 @@ async def load_cats(
 
     by_cat: dict[uuid.UUID, list[Vaccination]] = defaultdict(list)
     media_by_cat: dict[uuid.UUID, list[Media]] = defaultdict(list)
-    cat_ids = [cat.id for cat, _, _ in rows]
+    cat_ids = [cat.id for cat, *_ in rows]
     if cat_ids:
         vaccinations = await db.execute(
             select(Vaccination)
@@ -79,12 +82,13 @@ async def load_cats(
     return [
         CatRow(
             cat=cat,
+            rescuer_name=rescuer_name,
             is_public=bool(public),
             has_photo=bool(photo),
             vaccinations=by_cat[cat.id],
             media=media_by_cat[cat.id],
         )
-        for cat, public, photo in rows
+        for cat, public, photo, rescuer_name in rows
     ]
 
 
@@ -125,6 +129,7 @@ def to_cat_out(row: CatRow, viewer: User) -> CatOut:
         data["adoption_details"] = None
     return CatOut(
         **data,
+        rescuer_name=row.rescuer_name,
         vaccinations=_vaccinations(row),
         media=[to_media_out(m) for m in row.media],
         is_public=row.is_public,

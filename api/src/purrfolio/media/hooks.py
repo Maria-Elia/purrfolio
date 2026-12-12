@@ -23,6 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio import ratelimit
+from purrfolio.audit import record_audit
 from purrfolio.auth.sessions import SESSION_COOKIE, resolve_session
 from purrfolio.config import Settings
 from purrfolio.deps import AppSettings, Db
@@ -30,6 +31,7 @@ from purrfolio.errors import not_found
 from purrfolio.jobs import JobType, enqueue
 from purrfolio.models.cat import Cat
 from purrfolio.models.media import Media, MediaKind, MediaStatus
+from purrfolio.models.user import User
 from purrfolio.policy import Action, can
 from purrfolio.settings_store import get_value
 from purrfolio.timeutil import utcnow
@@ -215,6 +217,14 @@ async def _post_finish(db: AsyncSession, upload: HookUpload) -> None:
         return  # unknown, already handled, or not complete: nothing to do
     media.status = MediaStatus.PROCESSING
     await enqueue(db, JobType.PROCESS_MEDIA, {"media_id": str(media.id)})
+    await record_audit(
+        db,
+        actor=await db.get(User, media.uploaded_by) if media.uploaded_by else None,
+        entity="cat",
+        entity_id=media.cat_id,
+        action="add_media",
+        changes={"media": [None, {"id": str(media.id), "kind": media.kind.value}]},
+    )
     await db.commit()
 
 

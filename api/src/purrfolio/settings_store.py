@@ -178,9 +178,15 @@ async def update_setting(key: str, body: SettingIn, db: Db, actor: CurrentUser) 
     definition = REGISTRY.get(key)
     if definition is None or not can(actor, _edit_action(definition.scope)):
         raise not_found()
+    # Here, because visibility.py needs this module.
+    from purrfolio.cats.visibility import approve_public_cats
+
+    old = await get_value(db, key)
     try:
         value = await set_value(db, key, body.value, actor=actor)
     except ValidationError:
         raise HTTPException(status_code=422, detail="Invalid value for this setting") from None
+    if key == "publish_mode" and (old, value) == ("auto", "review"):
+        await approve_public_cats(db)
     await db.commit()
     return SettingOut(key=key, scope=definition.scope, value=value, editable=True)

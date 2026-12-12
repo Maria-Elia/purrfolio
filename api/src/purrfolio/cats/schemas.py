@@ -146,6 +146,7 @@ class CatOut(GalleryCatOut):
     """The full internal view for rescuers and admins."""
 
     rescuer_id: uuid.UUID | None
+    rescuer_name: str | None
     keep_hidden: bool
     adopted_at: date | None
     deceased_at: date | None

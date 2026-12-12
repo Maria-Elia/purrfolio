@@ -7,9 +7,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from purrfolio.config import Settings
 from purrfolio.mail.sender import Email
 from purrfolio.models.audit import AuditLog
+from purrfolio.models.cat import Cat
 from purrfolio.models.user import Role
 from purrfolio.settings_store import get_value
-from tests.helpers import login_as, make_user
+from tests.helpers import login_as, make_public_cat, make_user
 
 
 async def _login(client: AsyncClient, outbox: list[Email], db: AsyncSession, role: Role) -> None:
@@ -125,3 +126,31 @@ async def test_public_settings_need_no_login(
         "max_video_upload_mb": 200,
         "archive_video_grace_days": 30,
     }
+
+
+async def test_public_cats_stay_public_when_review_starts(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    await _login(client, outbox, db, Role.ADMIN)
+    luna = await make_public_cat(db, None, name="Luna")
+    hidden = await make_public_cat(db, None, name="Hidden", keep_hidden=True)
+
+    async def gallery() -> list[str]:
+        return [cat["name"] for cat in (await client.get("/api/gallery")).json()]
+
+    async def switch(mode: str) -> None:
+        r = await client.put("/api/settings/publish_mode", json={"value": mode})
+        assert r.status_code == 200
+
+    await switch("review")
+    assert await gallery() == ["Luna"]
+
+    maya = await make_public_cat(db, None, name="Maya")
+    await switch("review")  # no change, so nothing is approved
+    assert await gallery() == ["Luna"]
+    assert (await client.post(f"/api/cats/{maya.id}/publish")).status_code == 200
+    assert sorted(await gallery()) == ["Luna", "Maya"]
+
+    approved = await db.execute(select(Cat.id).where(Cat.published_at.is_not(None)))
+    assert set(approved.scalars()) == {luna.id, maya.id}
+    assert hidden.id not in {luna.id, maya.id}
