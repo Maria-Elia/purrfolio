@@ -137,3 +137,25 @@ export function useHistory(filter: HistoryFilter) {
     staleTime: 0, // whoever looks here wants to see what just happened
   });
 }
+
+export function useSettings() {
+  return useQuery({
+    queryKey: ["admin-settings"],
+    queryFn: () => unwrap(client.GET("/api/settings")),
+  });
+}
+
+export function useSaveSetting(key: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (value: string | number | null) =>
+      unwrap(client.PUT("/api/settings/{key}", { params: { path: { key } }, body: { value } })),
+    onSuccess: async () => {
+      // "settings" is what everybody sees. The publish mode also decides which cats are public.
+      for (const other of ["settings", "gallery", "staff-cats", "staff-cat", "cat"]) {
+        void queryClient.invalidateQueries({ queryKey: [other] });
+      }
+      await queryClient.invalidateQueries({ queryKey: ["admin-settings"] });
+    },
+  });
+}

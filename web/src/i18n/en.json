@@ -509,7 +509,21 @@
     "more": "Show more"
   },
   "adminSettings": {
-    "title": "Settings"
+    "title": "Settings",
+    "org": "Organisation",
+    "operator": "Running the app",
+    "url": "Address of the page",
+    "count": "At most",
+    "in": {
+      "days": "Days",
+      "hours": "Hours",
+      "seconds": "Seconds",
+      "mb": "MB"
+    },
+    "toReview": "New cats appear only once you approve them. What is public already stays public.",
+    "toAuto": "All cats waiting for approval become public at once.",
+    "shorter": "This applies from tonight, also to what is there already.",
+    "invalid": "This value doesn't work. Check it again."
   },
   "search": {
     "label": "Search",
@@ -600,5 +614,27 @@
     "archive_video_grace_days": "Videos in the archive",
     "translation_enabled": "Translation",
     "translation_monthly_char_cap": "Translated characters per month"
+  },
+  "unit": {
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds",
+    "mb_one": "{{count}} MB",
+    "mb_other": "{{count}} MB"
+  },
+  "settingHelp": {
+    "publish_mode": "When a cat with all the facts it needs appears in the gallery.",
+    "impressum_url": "The link is at the bottom of every page.",
+    "privacy_url": "The link is at the bottom of every page.",
+    "unanswered_thread_hours": "How long a question may stay open before a reminder is sent.",
+    "max_photos_per_cat": "Photos that are there already stay.",
+    "max_videos_per_cat": "Videos that are there already stay.",
+    "max_video_seconds": "Longer videos are not accepted.",
+    "max_video_upload_mb": "Larger files are not accepted.",
+    "adopter_retention_days": "How long after the last visit the account is deleted.",
+    "archive_video_grace_days": "How long videos stay after a cat moves to the archive. Photos always stay."
   }
 }

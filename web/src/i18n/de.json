@@ -509,7 +509,21 @@
     "more": "Mehr anzeigen"
   },
   "adminSettings": {
-    "title": "Einstellungen"
+    "title": "Einstellungen",
+    "org": "Verein",
+    "operator": "Betrieb",
+    "url": "Adresse der Seite",
+    "count": "Höchstens",
+    "in": {
+      "days": "Tage",
+      "hours": "Stunden",
+      "seconds": "Sekunden",
+      "mb": "MB"
+    },
+    "toReview": "Neue Katzen erscheinen erst, wenn ihr sie freigebt. Was schon öffentlich ist, bleibt es.",
+    "toAuto": "Alle Katzen, die auf Freigabe warten, werden sofort öffentlich.",
+    "shorter": "Das gilt ab heute Nacht, auch für das, was es schon gibt.",
+    "invalid": "Dieser Wert geht nicht. Prüf ihn noch mal."
   },
   "search": {
     "label": "Suchen",
@@ -600,5 +614,27 @@
     "archive_video_grace_days": "Videos im Archiv",
     "translation_enabled": "Übersetzung",
     "translation_monthly_char_cap": "Übersetzte Zeichen im Monat"
+  },
+  "unit": {
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "hours_one": "{{count}} Stunde",
+    "hours_other": "{{count}} Stunden",
+    "seconds_one": "{{count}} Sekunde",
+    "seconds_other": "{{count}} Sekunden",
+    "mb_one": "{{count}} MB",
+    "mb_other": "{{count}} MB"
+  },
+  "settingHelp": {
+    "publish_mode": "Wann eine Katze mit allen nötigen Angaben in der Galerie erscheint.",
+    "impressum_url": "Der Link steht unten auf jeder Seite.",
+    "privacy_url": "Der Link steht unten auf jeder Seite.",
+    "unanswered_thread_hours": "So lange darf eine Frage offen sein, bevor eine Erinnerung kommt.",
+    "max_photos_per_cat": "Fotos, die schon da sind, bleiben.",
+    "max_videos_per_cat": "Videos, die schon da sind, bleiben.",
+    "max_video_seconds": "Längere Videos werden nicht angenommen.",
+    "max_video_upload_mb": "Größere Dateien werden nicht angenommen.",
+    "adopter_retention_days": "So lange nach dem letzten Besuch wird das Konto gelöscht.",
+    "archive_video_grace_days": "So lange bleiben Videos, nachdem eine Katze ins Archiv kam. Fotos bleiben immer."
   }
 }

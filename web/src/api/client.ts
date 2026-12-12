@@ -12,6 +12,7 @@ export type CatWrite = Partial<Schemas["CatWrite"]>;
 export type Me = Schemas["MeOut"];
 /** Somebody with an account, as admins see them. */
 export type Person = Schemas["UserAdminOut"];
+export type Setting = Schemas["SettingOut"];
 export type AuditEntry = Schemas["AuditOut"];
 export type Thread = Schemas["ThreadOut"];
 export type ThreadDetail = Schemas["ThreadDetailOut"];
