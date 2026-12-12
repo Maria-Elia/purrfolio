@@ -27,13 +27,15 @@ from purrfolio.users.service import ensure_operator
 
 
 class InternalRequestsFilter(logging.Filter):
-    """Drops uvicorn's access log lines for /internal/*: Caddy's media checks and tusd's
-    hooks come all the time and say nothing a person needs."""
+    """Drops uvicorn's access log lines for /internal/* and the health check: Caddy's media
+    checks, tusd's hooks and Docker's health checks come all the time and say nothing a
+    person needs."""
 
     def filter(self, record: logging.LogRecord) -> bool:
         args = record.args
         if isinstance(args, tuple) and len(args) >= 3 and isinstance(args[2], str):
-            return not args[2].startswith("/internal/")
+            path = args[2]
+            return not (path.startswith("/internal/") or path == "/api/health")
         return True
 
 

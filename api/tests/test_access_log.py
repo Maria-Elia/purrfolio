@@ -14,6 +14,7 @@ def _record(path: str) -> logging.LogRecord:
 def test_internal_requests_are_not_logged() -> None:
     assert not InternalRequestsFilter().filter(_record("/internal/media-auth"))
     assert not InternalRequestsFilter().filter(_record("/internal/tusd-hooks"))
+    assert not InternalRequestsFilter().filter(_record("/api/health"))
 
 
 def test_other_requests_are_logged() -> None:
