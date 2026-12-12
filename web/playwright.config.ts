@@ -34,8 +34,11 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      // Runs next to a development server, with a cache of its own.
-      command: "npx vite --port 5174 --bypass-lock",
+      // The built app under the production Content-Security-Policy, next to a development
+      // server: its own output folder and cache.
+      command:
+        "npx vite build --outDir node_modules/.e2e-dist --emptyOutDir && npx vite preview --outDir node_modules/.e2e-dist --port 5174 --strictPort",
+      timeout: 180_000,
       url: "http://localhost:5174",
       env: {
         API_URL: "http://127.0.0.1:8001",

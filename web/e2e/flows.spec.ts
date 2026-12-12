@@ -6,6 +6,7 @@ import {
   logIn,
   logInAsOperator,
   setReview,
+  watchPolicy,
 } from "./helpers";
 
 // One story, told in order: the later tests need what the earlier ones made.
@@ -16,12 +17,19 @@ const ANNA = "anna@example.org";
 const UPLOADS = /^http:\/\/localhost:5174\/uploads\//;
 let operator: Page;
 let rescuer: Page;
+/** What the Content-Security-Policy refused, on any page of the story. */
+const refused: string[] = [];
+
+test.beforeEach(({ page }) => watchPolicy(page, refused));
+test.afterEach(() => expect(refused).toEqual([]));
 
 test.beforeAll(async ({ browser }) => {
   operator = await (await browser.newContext()).newPage();
+  watchPolicy(operator, refused);
   await logInAsOperator(operator);
   await inviteRescuer(operator, ANNA, "Anna");
   rescuer = await (await browser.newContext()).newPage();
+  watchPolicy(rescuer, refused);
   await rescuer.goto("/my/cats");
   await logIn(rescuer, ANNA);
   await expect(rescuer.getByRole("heading", { name: "Meine Katzen" })).toBeVisible();
@@ -39,6 +47,9 @@ test("a new cat with a photo appears in the gallery", async ({ page }) => {
   await rescuer.getByRole("button", { name: "Katze anlegen" }).click();
   await expect(rescuer.getByRole("heading", { name: "Luna" })).toBeVisible();
   await expect(rescuer.getByText("Noch nicht öffentlich")).toBeVisible();
+  // The photo turns up by itself, without saving anything else.
+  const tile = rescuer.locator("img[src^='/media/']").first();
+  await expect(tile).toBeAttached({ timeout: 30_000 });
 
   await answerRequired(rescuer);
   await expect(rescuer.getByText("Öffentlich, sofort zu haben")).toBeVisible();

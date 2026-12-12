@@ -1,8 +1,8 @@
-import { createReadStream, existsSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
-import { loadEnv, type Plugin } from "vite";
+import { loadEnv, type Connect, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 /** tusd forwards this header to the API's upload hooks. In production Caddy adds it. */
@@ -12,24 +12,37 @@ const hookSecret =
 
 const MEDIA_FILE = /^[0-9a-f]{32}(-(full|thumb|poster))?\.(webp|mp4)$/;
 
-/** Development only: serves processed media. In production Caddy asks the API first. */
+/** The Content-Security-Policy that Caddy sends, for `vite preview` (the end-to-end tests).
+ * Read only there: an image build has no deploy/ folder. */
+function caddyPolicy(): string {
+  const caddy = readFileSync(
+    resolve(import.meta.dirname, "../deploy/security-headers.caddy"),
+    "utf8",
+  );
+  return /Content-Security-Policy "([^"]+)"/.exec(caddy)![1]!;
+}
+
+/** Development and preview only: serves processed media. In production Caddy asks the API first. */
 function devMedia(dir: string): Plugin {
+  const serve: Connect.NextHandleFunction = (req, res, next) => {
+    const name = (req.url ?? "").split("?")[0]!.slice(1);
+    const file = join(dir, name);
+    if (!MEDIA_FILE.test(name) || !existsSync(file)) return next();
+    res.setHeader("Content-Type", name.endsWith(".mp4") ? "video/mp4" : "image/webp");
+    createReadStream(file).pipe(res);
+  };
   return {
     name: "purrfolio-dev-media",
-    apply: "serve",
     configureServer(server) {
-      server.middlewares.use("/media", (req, res, next) => {
-        const name = (req.url ?? "").split("?")[0]!.slice(1);
-        const file = join(dir, name);
-        if (!MEDIA_FILE.test(name) || !existsSync(file)) return next();
-        res.setHeader("Content-Type", name.endsWith(".mp4") ? "video/mp4" : "image/webp");
-        createReadStream(file).pipe(res);
-      });
+      server.middlewares.use("/media", serve);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use("/media", serve);
     },
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ isPreview }) => ({
   cacheDir: process.env.CACHE_DIR ?? "node_modules/.vite",
   plugins: [
     react(),
@@ -71,6 +84,10 @@ export default defineConfig({
       },
     },
   },
+  // The built app as Caddy serves it, with the same policy (end-to-end tests).
+  preview: {
+    headers: isPreview ? { "Content-Security-Policy": caddyPolicy() } : {},
+  },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
@@ -78,4 +95,4 @@ export default defineConfig({
     setupFiles: ["src/test/setup.ts"],
     css: false,
   },
-});
+}));

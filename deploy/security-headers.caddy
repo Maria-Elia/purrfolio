@@ -1,0 +1,11 @@
+# Purrfolio's security headers. The Caddyfile imports this file; web/vite.config.ts reads the
+# Content-Security-Policy from it for `vite preview`, so the end-to-end tests run under it.
+# blob: in img-src and media-src: chosen photos and videos are previewed straight from the phone.
+header {
+	Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://www.hope-for-paws-kreta.de https://hope-for-paws-kreta.de"
+	Strict-Transport-Security "max-age=31536000"
+	X-Content-Type-Options "nosniff"
+	Referrer-Policy "strict-origin-when-cross-origin"
+	Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
+	-Server
+}

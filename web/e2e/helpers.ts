@@ -65,3 +65,13 @@ export async function answerRequired(page: Page) {
     await page.getByLabel("Wie viele?").fill("5");
   });
 }
+
+/** Collects what the Content-Security-Policy blocks on `page` (the app runs under it in
+ * these tests, see vite.config.ts). Chrome reports it as a console error. */
+export function watchPolicy(page: Page, refused: string[]) {
+  page.on("console", (message) => {
+    if (message.type() === "error" && /Content Security Policy/i.test(message.text())) {
+      refused.push(message.text());
+    }
+  });
+}
