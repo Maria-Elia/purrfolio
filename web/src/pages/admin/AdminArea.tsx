@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router";
 import NotFoundPage from "../NotFoundPage";
 import { AdminPage } from "./AdminPage";
 import { AdoptersPage } from "./AdoptersPage";
+import { CatHistoryPage, HistoryPage } from "./HistoryPage";
 import { InvitePage } from "./InvitePage";
 import { PersonPage } from "./PersonPage";
 import { TeamPage } from "./TeamPage";
@@ -15,6 +16,8 @@ export default function AdminArea() {
       <Route path="team/invite" element={<InvitePage />} />
       <Route path="adopters" element={<AdoptersPage />} />
       <Route path="people/:id" element={<PersonPage />} />
+      <Route path="history" element={<HistoryPage />} />
+      <Route path="cats/:id/history" element={<CatHistoryPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

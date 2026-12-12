@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { client, unwrap, type Me, type Person } from "./client";
 import { isStaff, useRefreshCat } from "./queries";
 
@@ -112,5 +112,28 @@ export function useRestore(catId: string) {
   return useMutation({
     mutationFn: () => unwrap(client.POST("/api/cats/{cat_id}/restore", { params })),
     onSuccess: (cat) => refresh(catId, cat),
+  });
+}
+
+export interface HistoryFilter {
+  entity?: string;
+  entity_id?: string;
+}
+
+const HISTORY_PAGE = 50;
+
+/** Who changed what, newest first. */
+export function useHistory(filter: HistoryFilter) {
+  return useInfiniteQuery({
+    queryKey: ["history", filter],
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        client.GET("/api/audit-log", {
+          params: { query: { limit: HISTORY_PAGE, ...filter, before: pageParam } },
+        }),
+      ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => (last.length === HISTORY_PAGE ? last.at(-1)?.id : undefined),
+    staleTime: 0, // whoever looks here wants to see what just happened
   });
 }

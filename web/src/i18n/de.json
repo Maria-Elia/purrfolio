@@ -452,7 +452,61 @@
     "searchHint": "nach Name oder E-Mail"
   },
   "history": {
-    "title": "Verlauf"
+    "title": "Verlauf",
+    "of": "Verlauf von {{name}}",
+    "none": "Noch keine Änderungen.",
+    "moreFailed": "Mehr wurde nicht geladen. Versuch es noch mal.",
+    "before": "vorher",
+    "empty": "leer",
+    "removed": "entfernt",
+    "automatic": "automatisch",
+    "unknown": "Änderung von {{who}}",
+    "someone": "Jemand ohne Konto",
+    "deletedPerson": "einem gelöschten Konto",
+    "deletedCat": "eine gelöschte Katze",
+    "unnamedCat": "eine Katze ohne Namen",
+    "field": {
+      "fiv_tested_at": "FIV getestet am",
+      "felv_tested_at": "FeLV getestet am",
+      "adopted_at": "Zuhause gefunden am",
+      "deceased_at": "Gestorben am",
+      "adoption_details": "Notizen zur Vermittlung",
+      "drawing": "Zeichnung"
+    },
+    "cat": {
+      "create": "{{who}} hat {{what}} angelegt",
+      "update": "{{who}} hat {{what}} geändert",
+      "delete": "{{who}} hat {{what}} gelöscht",
+      "adopt": "{{who}} hat {{what}} als vermittelt eingetragen",
+      "deceased": "{{who}} hat {{what}} als gestorben eingetragen",
+      "restore": "{{who}} hat {{what}} zurückgeholt",
+      "publish": "{{who}} hat {{what}} freigegeben",
+      "unpublish": "{{who}} hat die Freigabe für {{what}} zurückgenommen",
+      "reassign": "{{who}} hat {{what}} übergeben",
+      "add_vaccination": "{{who}} hat eine Impfung für {{what}} eingetragen",
+      "remove_vaccination": "{{who}} hat eine Impfung von {{what}} entfernt",
+      "add_photo": "{{who}} hat ein Foto von {{what}} hochgeladen",
+      "add_video": "{{who}} hat ein Video von {{what}} hochgeladen",
+      "delete_photo": "{{who}} hat ein Foto von {{what}} gelöscht",
+      "delete_video": "{{who}} hat ein Video von {{what}} gelöscht",
+      "reorder_media": "{{who}} hat die Fotos von {{what}} neu geordnet"
+    },
+    "user": {
+      "invite": "{{who}} hat eine Einladung an {{what}} geschickt",
+      "promote": "{{who}} hat das Konto von {{what}} ins Team geholt",
+      "deactivate": "{{who}} hat den Zugang von {{what}} gesperrt",
+      "reactivate": "{{who}} hat den Zugang von {{what}} wieder geöffnet",
+      "change_role": "{{who}} hat die Rolle von {{what}} geändert",
+      "pin_expiry": "{{who}} hat das Löschdatum von {{what}} geändert",
+      "update_profile": "{{who}} hat das eigene Konto geändert",
+      "self_delete": "{{who}} hat das eigene Konto gelöscht",
+      "operator": "Das Betreiben der App liegt jetzt bei {{what}}",
+      "demote_operator": "Das Betreiben der App liegt nicht mehr bei {{what}}"
+    },
+    "setting": {
+      "update": "{{who}} hat eine Einstellung geändert"
+    },
+    "more": "Mehr anzeigen"
   },
   "adminSettings": {
     "title": "Einstellungen"
@@ -530,5 +584,21 @@
     "restore": "Zurückholen",
     "restoreText": "{{name}} ist dann wieder zu haben und steht wieder in der Galerie.",
     "videosGone": "Fotos sind noch da, Videos nicht mehr."
+  },
+  "setting": {
+    "publish_mode": "Neue Katzen",
+    "auto": "sofort in der Galerie",
+    "review": "erst nach Freigabe",
+    "impressum_url": "Impressum",
+    "privacy_url": "Datenschutzerklärung",
+    "unanswered_thread_hours": "Erinnerung an offene Fragen",
+    "max_photos_per_cat": "Fotos pro Katze",
+    "max_videos_per_cat": "Videos pro Katze",
+    "max_video_seconds": "Länge eines Videos",
+    "max_video_upload_mb": "Größe eines Videos",
+    "adopter_retention_days": "Konten von Interessierten",
+    "archive_video_grace_days": "Videos im Archiv",
+    "translation_enabled": "Übersetzung",
+    "translation_monthly_char_cap": "Übersetzte Zeichen im Monat"
   }
 }

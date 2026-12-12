@@ -46,8 +46,9 @@ class AuditOut(BaseModel):
     actor_name: str | None
     entity: str
     entity_id: str
-    # None if it no longer exists.
     entity_name: str | None
+    # Whether this person or cat is still there. A cat may have no name.
+    entity_exists: bool
     action: str
     changes: dict[str, Any]
     created_at: datetime
@@ -97,6 +98,7 @@ async def _with_names(db: AsyncSession, entries: Sequence[AuditLog]) -> list[Aud
             entity=entry.entity,
             entity_id=entry.entity_id,
             entity_name=names.get(entry.entity_id),
+            entity_exists=entry.entity_id in names,
             action=entry.action,
             changes=changes_of(entry),
             created_at=entry.created_at,

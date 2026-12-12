@@ -17,6 +17,14 @@ export function formatDate(iso: string, precision: "day" | "month" = "day"): str
   return new Intl.DateTimeFormat(locale, options).format(date);
 }
 
+/** "11. Dezember 2026 um 14:05" */
+export function formatMoment(iso: string): string {
+  const locale = currentLanguage() === "de" ? "de-DE" : "en-GB";
+  return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(
+    new Date(iso),
+  );
+}
+
 interface Age {
   unit: "newborn" | "weeks" | "months" | "years";
   count: number;

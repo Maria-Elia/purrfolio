@@ -2087,6 +2087,10 @@
             ],
             "title": "Entity Name"
           },
+          "entity_exists": {
+            "type": "boolean",
+            "title": "Entity Exists"
+          },
           "action": {
             "type": "string",
             "title": "Action"
@@ -2110,6 +2114,7 @@
           "entity",
           "entity_id",
           "entity_name",
+          "entity_exists",
           "action",
           "changes",
           "created_at"

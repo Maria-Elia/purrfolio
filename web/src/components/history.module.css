@@ -1,0 +1,72 @@
+.list {
+  width: 100%;
+  margin: 16px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.list p {
+  margin: 0;
+}
+
+.list time {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.text {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-weight: 600;
+}
+
+a.text {
+  min-height: 44px;
+}
+
+.text svg,
+.long svg {
+  flex: none;
+}
+
+.long summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.long summary::-webkit-details-marker {
+  display: none;
+}
+
+.long summary span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.long summary svg {
+  transform: rotate(90deg);
+}
+
+.long[open] summary svg {
+  transform: rotate(-90deg);
+}
+
+.long p {
+  margin: 8px 0;
+  white-space: pre-line;
+}

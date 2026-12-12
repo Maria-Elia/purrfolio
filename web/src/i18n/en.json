@@ -452,7 +452,61 @@
     "searchHint": "by name or email"
   },
   "history": {
-    "title": "History"
+    "title": "History",
+    "of": "History of {{name}}",
+    "none": "No changes yet.",
+    "moreFailed": "More could not be loaded. Try again.",
+    "before": "before",
+    "empty": "empty",
+    "removed": "removed",
+    "automatic": "automatic",
+    "unknown": "Change by {{who}}",
+    "someone": "Somebody without an account",
+    "deletedPerson": "a deleted account",
+    "deletedCat": "a deleted cat",
+    "unnamedCat": "a cat without a name",
+    "field": {
+      "fiv_tested_at": "FIV tested on",
+      "felv_tested_at": "FeLV tested on",
+      "adopted_at": "Found a home on",
+      "deceased_at": "Died on",
+      "adoption_details": "Notes on the adoption",
+      "drawing": "Drawing"
+    },
+    "cat": {
+      "create": "{{who}} added {{what}}",
+      "update": "{{who}} changed {{what}}",
+      "delete": "{{who}} deleted {{what}}",
+      "adopt": "{{who}} marked {{what}} as adopted",
+      "deceased": "{{who}} marked {{what}} as deceased",
+      "restore": "{{who}} brought {{what}} back",
+      "publish": "{{who}} approved {{what}}",
+      "unpublish": "{{who}} took back the approval for {{what}}",
+      "reassign": "{{who}} handed {{what}} over",
+      "add_vaccination": "{{who}} added a vaccination for {{what}}",
+      "remove_vaccination": "{{who}} removed a vaccination of {{what}}",
+      "add_photo": "{{who}} uploaded a photo of {{what}}",
+      "add_video": "{{who}} uploaded a video of {{what}}",
+      "delete_photo": "{{who}} deleted a photo of {{what}}",
+      "delete_video": "{{who}} deleted a video of {{what}}",
+      "reorder_media": "{{who}} rearranged the photos of {{what}}"
+    },
+    "user": {
+      "invite": "{{who}} sent an invitation to {{what}}",
+      "promote": "{{who}} brought {{what}} into the team",
+      "deactivate": "{{who}} took access away from {{what}}",
+      "reactivate": "{{who}} gave access back to {{what}}",
+      "change_role": "{{who}} changed the role of {{what}}",
+      "pin_expiry": "{{who}} changed the deletion date of {{what}}",
+      "update_profile": "{{who}} changed their own account",
+      "self_delete": "{{who}} deleted their own account",
+      "operator": "Running the app is now up to {{what}}",
+      "demote_operator": "Running the app is no longer up to {{what}}"
+    },
+    "setting": {
+      "update": "{{who}} changed a setting"
+    },
+    "more": "Show more"
   },
   "adminSettings": {
     "title": "Settings"
@@ -530,5 +584,21 @@
     "restore": "Bring back",
     "restoreText": "{{name}} is then available again and back in the gallery.",
     "videosGone": "Photos are still there, videos are not."
+  },
+  "setting": {
+    "publish_mode": "New cats",
+    "auto": "in the gallery at once",
+    "review": "only once approved",
+    "impressum_url": "Legal notice",
+    "privacy_url": "Privacy policy",
+    "unanswered_thread_hours": "Reminder about open questions",
+    "max_photos_per_cat": "Photos per cat",
+    "max_videos_per_cat": "Videos per cat",
+    "max_video_seconds": "Length of a video",
+    "max_video_upload_mb": "Size of a video",
+    "adopter_retention_days": "Accounts of adopters",
+    "archive_video_grace_days": "Videos in the archive",
+    "translation_enabled": "Translation",
+    "translation_monthly_char_cap": "Translated characters per month"
   }
 }

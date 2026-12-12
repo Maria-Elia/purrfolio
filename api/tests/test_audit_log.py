@@ -52,12 +52,14 @@ async def test_history_has_names_not_ids(
 
     assert (removed["actor_name"], removed["entity_name"]) == ("Eleni", "Anna")
     assert (moved["actor_name"], moved["entity_name"]) == ("Eleni", "Luna")
+    assert removed["entity_exists"] is moved["entity_exists"] is True
     assert moved["changes"] == {"rescuer_id": ["Anna", "Nikos"]}
 
     await db.delete(anna)
     await db.commit()
     removed, moved = (await client.get("/api/audit-log")).json()
     assert removed["entity_name"] is None
+    assert (removed["entity_exists"], moved["entity_exists"]) == (False, True)
     assert moved["changes"] == {"rescuer_id": [None, "Nikos"]}
 
 

@@ -711,6 +711,8 @@ export interface components {
             entity_id: string;
             /** Entity Name */
             entity_name: string | null;
+            /** Entity Exists */
+            entity_exists: boolean;
             /** Action */
             action: string;
             /** Changes */
