@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { isKeeper, useMe, useUpdateMe } from "../api/queries";
 import { setLanguage } from "../i18n";
 import styles from "./shell.module.css";
@@ -17,24 +17,43 @@ export function TopBar() {
   }
 
   return (
-    <header className={styles.top}>
+    <header className={me.data ? `${styles.top} ${styles.full}` : styles.top}>
       <Link to="/" className={styles.logo}>
         Purrfolio
       </Link>
       <nav className={styles.links}>
-        {me.data && isKeeper(me.data) && <Link to="/my/cats">{t("nav.cats")}</Link>}
-        {me.data && <Link to="/threads">{t("nav.threads")}</Link>}
-        {me.data && <Link to="/account">{t("nav.account")}</Link>}
-        {me.data === null && <Link to="/login">{t("nav.login")}</Link>}
-        <button
-          type="button"
-          lang={other}
-          aria-label={other === "de" ? "Deutsch" : "English"}
-          onClick={switchLanguage}
-        >
-          {other.toUpperCase()}
-        </button>
+        <NavItem to="/" below="/cats/" label={t("nav.home")} />
+        {me.data && isKeeper(me.data) && <NavItem to="/my/cats" label={t("nav.cats")} />}
+        {me.data && <NavItem to="/threads" label={t("nav.threads")} />}
+        {me.data && <NavItem to="/account" label={t("nav.account")} />}
+        {me.data === null && <NavItem to="/login" label={t("nav.login")} />}
       </nav>
+      <button
+        type="button"
+        className={styles.language}
+        lang={other}
+        aria-label={other === "de" ? "Deutsch" : "English"}
+        onClick={switchLanguage}
+      >
+        {other.toUpperCase()}
+      </button>
     </header>
+  );
+}
+
+/** Wears cat ears while the visitor is on this page, or on one `below` it. */
+function NavItem({ to, below = `${to}/`, label }: { to: string; below?: string; label: string }) {
+  const { pathname } = useLocation();
+  const here = pathname === to;
+  const current = here || pathname.startsWith(below);
+  return (
+    <Link to={to} aria-current={here ? "page" : current || undefined}>
+      {current && (
+        <svg className={styles.ears} viewBox="0 0 34 10" width="34" height="10" aria-hidden="true">
+          <path d="M2 9L6 2L13 7M21 7L28 2L32 9" />
+        </svg>
+      )}
+      {label}
+    </Link>
   );
 }

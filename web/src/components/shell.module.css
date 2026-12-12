@@ -30,13 +30,12 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0 6px;
-  margin-right: -10px;
   font-weight: 600;
   font-size: 0.95rem;
 }
 
 .links a,
-.links button,
+.language,
 .back {
   display: grid;
   place-items: center;
@@ -49,12 +48,39 @@
   transition: transform 140ms var(--ease-out);
 }
 
+.language {
+  margin: 0 -10px 0 6px;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* Same weight for all, so that nothing moves when another one is the current page. */
+.links a {
+  position: relative;
+  color: var(--ink-soft);
+}
+
+.links a[aria-current] {
+  color: var(--ink);
+}
+
+.ears {
+  position: absolute;
+  top: 1px;
+  left: calc(50% - 17px);
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 2.1px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .back {
   margin-left: -10px;
 }
 
 .links a:active,
-.links button:active,
+.language:active,
 .back:active {
   transform: scale(0.97);
 }
@@ -117,21 +143,23 @@
 
 @media (hover: hover) and (pointer: fine) {
   .links a:hover,
-  .links button:hover,
+  .language:hover,
   .footer a:hover {
     color: var(--purple);
   }
 }
 
-@media (max-width: 400px) {
-  .links {
+/* With all links, the bar takes two lines on a phone: the name, then the links. */
+@media (max-width: 520px) {
+  .full .links {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: flex-start;
     gap: 0;
-    margin-right: -6px;
-    font-size: 0.9rem;
+    margin-left: -8px;
   }
 
-  .links a,
-  .links button {
-    padding: 0 6px;
+  .full .links a {
+    padding: 0 8px;
   }
 }

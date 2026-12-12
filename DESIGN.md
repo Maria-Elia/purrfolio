@@ -62,7 +62,7 @@ Chosen photos and videos are shown right away, straight from the phone.
 
 ## Top bar
 
-One bar for all pages, with Purrfolio on the left and the links on the right. It is as wide as the gallery everywhere, so nothing in it moves when the page changes. The back arrow stands below it, in line with the content.
+One bar for all pages, with Purrfolio on the left and the links on the right. It is as wide as the gallery everywhere, so nothing in it moves when the page changes. The current page's link is in full ink and wears two pink cat ears; the others are softer. The back arrow stands below it, in line with the content.
 
 ## Back
 
