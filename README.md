@@ -34,6 +34,12 @@ Tests: `cd api; uv run pytest` and `cd web; npm test`
 
 End-to-end tests: `cd web; npm run e2e`. They need Chrome, the Postgres from above and Docker. They use a database, ports and folders of their own.
 
+## First steps
+
+1. Open the app and log in with the address from `OPERATOR_EMAIL`. That account runs the app.
+2. "Admin", "Settings": add the links to your legal notice and privacy policy. Decide whether new cats appear at once or wait for approval.
+3. "Admin", "Team", "Invite": rescuers look after their own cats, admins after everything. They get an email and log in with their address.
+
 ## Your rescue
 
 Set `ORG_NAME` and `REGIONS` in `.env`. To show your logo, serve it as `/branding/logo.svg` next to the built web app.

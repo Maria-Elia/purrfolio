@@ -1,10 +1,8 @@
 import { readFileSync } from "node:fs";
-import { expect, type APIRequestContext, type Page } from "@playwright/test";
-
-const ORIGIN = "http://localhost:5174";
+import { expect, type Page } from "@playwright/test";
 
 /** All login codes for this address so far. The API writes its emails to a file. */
-function codesFor(email: string): string[] {
+export function codesFor(email: string): string[] {
   const log = readFileSync("../data/e2e/mail.log", "utf-8");
   const subjects = log.split("\n").filter((line) => line.includes(`EMAIL to ${email} |`));
   return subjects.flatMap((line) => /\b\d{6}\b/.exec(line) ?? []);
@@ -28,18 +26,28 @@ export async function logIn(page: Page, email: string) {
   await page.getByRole("button", { name: "Anmelden" }).click();
 }
 
-/** The operator invites a rescuer. There is no page for that yet (plan 7). */
-export async function inviteRescuer(request: APIRequestContext, email: string, name: string) {
-  const post = async (path: string, data: object) => {
-    const response = await request.post(path, { data, headers: { Origin: ORIGIN } });
-    expect(response.ok(), `${path}: ${response.status()}`).toBe(true);
-  };
-  const operator = "operator@example.org";
-  const code = await newCode(operator, () =>
-    post("/api/auth/request-code", { email: operator, language: "de" }),
-  );
-  await post("/api/auth/verify-code", { email: operator, code, language: "de" });
-  await post("/api/users/invite", { email, name, role: "rescuer", language: "de" });
+/** Logs in as the operator, who exists from the start. */
+export async function logInAsOperator(page: Page) {
+  await page.goto("/admin");
+  await logIn(page, "operator@example.org");
+  await expect(page.getByRole("heading", { name: "Admin" })).toBeVisible();
+}
+
+export async function inviteRescuer(operator: Page, email: string, name: string) {
+  await operator.goto("/admin/team");
+  await operator.getByRole("link", { name: "Einladen" }).click();
+  await operator.getByLabel("Name").fill(name);
+  await operator.getByLabel("E-Mail-Adresse").fill(email);
+  await operator.getByRole("button", { name: "Einladung schicken" }).click();
+  await expect(operator.getByText(`${name} ist eingeladen.`)).toBeVisible();
+}
+
+/** Whether new cats wait for an admin. */
+export async function setReview(operator: Page, review: boolean) {
+  const mode = review ? "erst nach Freigabe" : "sofort in der Galerie";
+  await operator.goto("/admin/settings");
+  await answer(operator, /^Neue Katzen/, () => operator.getByLabel(mode).check());
+  await expect(operator.getByRole("button", { name: /^Neue Katzen/ })).toContainText(mode);
 }
 
 /** Answers one question on a cat's page. */

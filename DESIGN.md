@@ -31,6 +31,10 @@ Poppins (400, 600) for everything, bundled. Cat names are ink, not coloured.
 - A rescuer's cat is a list of facts. A tap on one opens a sheet with that one question, and the answer is saved at once. What is missing comes first.
 - Photos, videos, uploads and the tile that adds more are squares in two columns. An upload says in words how far it is.
 
+- Admin pages are plain lists: a name in semibold, softer lines below it, an arrow if it leads on. What an admin can do for a person are quiet buttons below the facts. Anything that takes something away asks first, in a sheet that says what will happen.
+- Search filters while typing. The search and the choice next to it stay in the address, so that going back keeps them.
+- The history is sentences ("Anna changed Luna") with the new value and the old one in brackets. Long texts are cut to two lines and open on a tap.
+
 ## Ornament
 
 - **The line** (`CatLine.tsx`): under the gallery's heading. Only its straight parts stretch.
