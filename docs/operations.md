@@ -29,6 +29,7 @@ services:
     restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
     env_file: .env            # PURRFOLIO_HOOK_SECRET=<the HOOK_SECRET of Purrfolio's .env>
+                              # PURRFOLIO_ANALYTICS_ORIGIN=<see section 8, else leave out>
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - /opt/purrfolio/security-headers.caddy:/etc/caddy/purrfolio-headers.caddy:ro
@@ -115,3 +116,12 @@ Migrations run when the API starts. Rollback: set the previous version and run t
 Before turning it on: read DeepL's terms for the free API (what happens to the texts), and tell the rescuers not to write names or phone numbers into cat texts (the app reminds them while translation is on).
 
 Set `TRANSLATION_PROVIDER=deepl` and `DEEPL_API_KEY` in `.env`, `docker compose -f docker-compose.prod.yml up -d`, then as operator under Admin, Settings: Translation on, and a monthly limit below DeepL's (500,000 characters on the free plan). Texts saved from then on are translated. When the limit is reached, the operator gets an email and translation waits for the next month.
+
+## 8. Statistics (optional)
+
+The app counts nothing by itself. With a statistics service set, every visitor first sees a banner ("Dürfen wir zählen?") with two equal buttons; the script loads only after "Erlauben". "Statistik" in the footer and the privacy page reopen the choice, and declining later stops the counting at once. The privacy page then describes the chosen service.
+
+- **Plausible** (hosted in the EU, paid): sign a DPA with Plausible Insights OÜ and add the site. `ANALYTICS_PROVIDER=plausible`, `ANALYTICS_SCRIPT_URL=https://plausible.io/js/script.js`, `ANALYTICS_SITE_ID=<the domain>`, and in Caddy's environment `PURRFOLIO_ANALYTICS_ORIGIN=https://plausible.io`.
+- **Umami** (open source, on your own server, no third party): run it next to Purrfolio behind the shared Caddy. `ANALYTICS_PROVIDER=umami`, `ANALYTICS_SCRIPT_URL=https://<umami domain>/script.js`, `ANALYTICS_SITE_ID=<website id>`, and `PURRFOLIO_ANALYTICS_ORIGIN=https://<umami domain>`. Served under the app's own domain (`/stats/script.js`), the origin is `'self'` and Caddy needs nothing extra.
+
+Then `docker compose -f docker-compose.prod.yml up -d` and restart Caddy. Check the privacy page and the banner once. Don't add any other tracking, fonts or embeds without asking the rescue: the banner and the privacy page only cover what is described here.

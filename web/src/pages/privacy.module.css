@@ -46,3 +46,20 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+/* A text button inside a sentence: ink, bold, no underline. */
+.inline {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Art. 21(4) GDPR: the right to object is shown clearly and apart from the rest. */
+.object {
+  font-weight: 600;
+}

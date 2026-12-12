@@ -2038,6 +2038,33 @@
         ],
         "title": "AdopterOut"
       },
+      "AnalyticsOut": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "plausible",
+              "umami"
+            ],
+            "title": "Provider"
+          },
+          "script_url": {
+            "type": "string",
+            "title": "Script Url"
+          },
+          "site_id": {
+            "type": "string",
+            "title": "Site Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "script_url",
+          "site_id"
+        ],
+        "title": "AnalyticsOut"
+      },
       "AuditOut": {
         "properties": {
           "id": {
@@ -3896,6 +3923,16 @@
           "translates": {
             "type": "boolean",
             "title": "Translates"
+          },
+          "analytics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalyticsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3918,7 +3955,8 @@
           "processors",
           "adopter_retention_days",
           "session_days",
-          "translates"
+          "translates",
+          "analytics"
         ],
         "title": "PublicSettingsOut"
       },

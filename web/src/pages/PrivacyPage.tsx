@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { usePublicSettings } from "../api/queries";
+import { askAgain, useConsent } from "../lib/consent";
 import { Page } from "../components/Page";
 import { Loading } from "../components/Loading";
 import { Skeleton } from "../components/Skeleton";
@@ -15,6 +16,8 @@ export default function PrivacyPage() {
   const query = usePublicSettings();
   const s = query.data;
   const org = s?.org_name;
+  const { allowed } = useConsent();
+  const choice = allowed === null ? "unasked" : allowed ? "allowed" : "refused";
   return (
     <Page title={t("privacyPage.title")} back>
       <Loading query={query} outline={<Skeleton shape="lines" />} />
@@ -79,7 +82,24 @@ export default function PrivacyPage() {
             </>
           )}
           {s.translates && <p>{t("privacyPage.recipients.deepl")}</p>}
-          <p>{t("privacyPage.recipients.none")}</p>
+          <p>
+            {t("privacyPage.recipients.none")}
+            {!s.analytics && <> {t("privacyPage.recipients.noStatistics")}</>}
+          </p>
+
+          {s.analytics && (
+            <>
+              <h2>{t("privacyPage.statistics.title")}</h2>
+              <p>{t(`privacyPage.statistics.${s.analytics.provider}`)}</p>
+              <p>{t("privacyPage.statistics.basis")}</p>
+              <p>
+                {t(`privacyPage.statistics.${choice}`)}{" "}
+                <button type="button" className={styles.inline} onClick={askAgain}>
+                  {t("privacyPage.statistics.change")}
+                </button>
+              </p>
+            </>
+          )}
 
           <h2>{t("privacyPage.storage.title")}</h2>
           <p>{t("privacyPage.storage.text")}</p>
@@ -88,6 +108,7 @@ export default function PrivacyPage() {
             <li>{t("privacyPage.storage.language")}</li>
             <li>{t("privacyPage.storage.draft")}</li>
             <li>{t("privacyPage.storage.offline")}</li>
+            {s.analytics && <li>{t("privacyPage.storage.consent")}</li>}
           </ul>
           <p>{t("privacyPage.storage.basis")}</p>
 
@@ -108,6 +129,10 @@ export default function PrivacyPage() {
             </p>
           )}
           <p>{t("privacyPage.rights.complaint")}</p>
+          <h3>{t("privacyPage.rights.withdrawTitle")}</h3>
+          <p>{t("privacyPage.rights.withdraw")}</p>
+          <h3>{t("privacyPage.rights.objectTitle")}</h3>
+          <p className={styles.object}>{t("privacyPage.rights.object")}</p>
 
           <h2>{t("privacyPage.must.title")}</h2>
           <p>{t("privacyPage.must.text")}</p>

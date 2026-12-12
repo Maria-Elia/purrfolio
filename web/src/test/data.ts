@@ -20,6 +20,7 @@ export const SETTINGS: PublicSettings = {
   adopter_retention_days: 90,
   session_days: 90,
   translates: false,
+  analytics: null,
 };
 
 export const CAT: Cat = {

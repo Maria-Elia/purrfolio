@@ -1,0 +1,44 @@
+.banner {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 3;
+  padding: 16px var(--edge) calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--ground);
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 0.08);
+  animation: rise 240ms var(--ease-out);
+}
+
+.inner {
+  display: grid;
+  gap: 10px;
+  max-width: calc(760px - 2 * var(--edge));
+  margin: 0 auto;
+}
+
+.title {
+  font-size: 1.1rem;
+}
+
+.inner p {
+  font-size: 0.95rem;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    animation: none;
+  }
+}

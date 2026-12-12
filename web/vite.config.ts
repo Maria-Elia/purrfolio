@@ -19,7 +19,8 @@ function caddyPolicy(): string {
     resolve(import.meta.dirname, "../deploy/security-headers.caddy"),
     "utf8",
   );
-  return /Content-Security-Policy "([^"]+)"/.exec(caddy)![1]!;
+  // Caddy fills in {$VARIABLES} from its environment; here they stay empty.
+  return /Content-Security-Policy "([^"]+)"/.exec(caddy)![1]!.replace(/ ?\{\$[A-Z_]+\}/g, "");
 }
 
 /** Development and preview only: serves processed media. In production Caddy asks the API first. */

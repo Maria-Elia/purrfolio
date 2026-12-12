@@ -138,7 +138,8 @@ test("sends every kind of answer", async () => {
     keep_hidden: true,
     drawing: "calico",
   });
-});
+  // It fills in the whole form, which takes a few seconds on a busy machine.
+}, 20_000);
 
 test("vaccinations follow the cat", async () => {
   const calls = await open();

@@ -114,6 +114,16 @@
   padding: 8px var(--edge) 56px;
 }
 
+.footerButton {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 .footer {
   display: flex;
   flex-wrap: wrap;
@@ -144,7 +154,8 @@
 @media (hover: hover) and (pointer: fine) {
   .links a:hover,
   .language:hover,
-  .footer a:hover {
+  .footer a:hover,
+  .footerButton:hover {
     color: var(--purple);
   }
 }

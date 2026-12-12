@@ -86,3 +86,26 @@ async def test_answers_go_to_the_reply_to_address(
 async def test_without_reply_to_there_is_none(settings: Settings, smtp: list[EmailMessage]) -> None:
     await SmtpEmailSender(settings).send(Email("anna@example.com", "Hallo", "Text"))
     assert smtp[0]["Reply-To"] is None
+
+
+def test_analytics_need_a_script_and_a_site(settings: Settings) -> None:
+    with pytest.raises(ValidationError, match="ANALYTICS_SCRIPT_URL"):
+        settings.model_validate(settings.model_dump() | {"analytics_provider": "plausible"})
+    with pytest.raises(ValidationError, match="ANALYTICS_SCRIPT_URL"):
+        settings.model_validate(
+            settings.model_dump()
+            | {
+                "analytics_provider": "umami",
+                "analytics_script_url": "http://stats.example.org/script.js",
+                "analytics_site_id": "abc",
+            }
+        )
+    ok = settings.model_validate(
+        settings.model_dump()
+        | {
+            "analytics_provider": "umami",
+            "analytics_script_url": "/stats/script.js",
+            "analytics_site_id": "abc",
+        }
+    )
+    assert ok.analytics_provider == "umami"

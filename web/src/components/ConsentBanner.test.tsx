@@ -1,0 +1,88 @@
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, test } from "vitest";
+import { SETTINGS } from "../test/data";
+import { mockApi, renderApp } from "../test/utils";
+
+const PLAUSIBLE = {
+  provider: "plausible",
+  script_url: "https://plausible.io/js/script.js",
+  site_id: "katzen.example.org",
+} as const;
+const withStatistics = (analytics: unknown = PLAUSIBLE) => ({
+  "GET /api/me": 401,
+  "GET /api/settings/public": { ...SETTINGS, analytics },
+});
+const script = () => document.getElementById("purrfolio-analytics") as HTMLScriptElement | null;
+const banner = () => screen.queryByRole("region", { name: "Dürfen wir zählen?" });
+
+test("without a statistics service nobody is asked", async () => {
+  mockApi({ "GET /api/me": 401 });
+  renderApp("/datenschutz");
+  await screen.findByRole("heading", { level: 1, name: "Datenschutz" });
+  expect(banner()).toBeNull();
+  expect(screen.queryByRole("button", { name: "Statistik" })).toBeNull();
+});
+
+test("nothing is counted before the visitor agrees", async () => {
+  mockApi(withStatistics());
+  renderApp("/datenschutz");
+  expect(await screen.findByRole("region", { name: "Dürfen wir zählen?" })).toHaveTextContent(
+    "Plausible Analytics",
+  );
+  expect(script()).toBeNull();
+  // Both answers look the same: declining is as easy as agreeing.
+  const no = screen.getByRole("button", { name: "Ablehnen" });
+  expect(no.className).toBe(screen.getByRole("button", { name: "Erlauben" }).className);
+});
+
+test("declining keeps the statistics off and is remembered", async () => {
+  mockApi(withStatistics());
+  const { unmount } = renderApp("/");
+  await userEvent.click(await screen.findByRole("button", { name: "Ablehnen" }));
+  expect(banner()).toBeNull();
+  expect(script()).toBeNull();
+  expect(JSON.parse(localStorage.getItem("consent")!)).toMatchObject({ analytics: false });
+  unmount();
+  renderApp("/datenschutz");
+  await screen.findByText("Du hast die Statistik abgelehnt.");
+  expect(banner()).toBeNull();
+});
+
+test("agreeing loads the service with this installation's site", async () => {
+  mockApi(withStatistics());
+  renderApp("/");
+  await userEvent.click(await screen.findByRole("button", { name: "Erlauben" }));
+  expect(script()).toHaveAttribute("src", PLAUSIBLE.script_url);
+  expect(script()?.dataset.domain).toBe("katzen.example.org");
+  expect(banner()).toBeNull();
+});
+
+test("umami gets its website id", async () => {
+  mockApi(withStatistics({ provider: "umami", script_url: "/stats/script.js", site_id: "abc" }));
+  renderApp("/");
+  await userEvent.click(await screen.findByRole("button", { name: "Erlauben" }));
+  expect(script()?.dataset.websiteId).toBe("abc");
+});
+
+test("the footer lets visitors change their mind, and withdrawing stops the counting", async () => {
+  mockApi(withStatistics());
+  renderApp("/");
+  await userEvent.click(await screen.findByRole("button", { name: "Erlauben" }));
+  await userEvent.click(screen.getByRole("button", { name: "Statistik" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Ablehnen" }));
+  expect(script()).toBeNull();
+  expect(localStorage.getItem("plausible_ignore")).toBe("true");
+  expect(localStorage.getItem("umami.disabled")).toBe("1");
+});
+
+test("the privacy page explains the statistics and offers the choice again", async () => {
+  mockApi(withStatistics());
+  renderApp("/datenschutz");
+  expect(await screen.findByText(/Plausible Insights OÜ/)).toBeVisible();
+  expect(screen.getByText(/Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG/)).toBeVisible();
+  expect(screen.queryByText(/Wir messen nicht/)).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Ablehnen" }));
+  await userEvent.click(screen.getByRole("button", { name: "Wahl ändern" }));
+  expect(banner()).toBeVisible();
+});

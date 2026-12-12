@@ -61,12 +61,26 @@ class Settings(BaseSettings):
     # Where the source code of this installation is (AGPL section 13). Linked in the footer.
     source_url: str = ""
 
+    # Visitor statistics, loaded only after a visitor agrees in the consent banner.
+    # plausible: the script URL and the site's domain. umami: the script URL and the
+    # website id. The script's origin also has to be in the CSP (see deploy/).
+    analytics_provider: Literal["none", "plausible", "umami"] = "none"
+    analytics_script_url: str = ""
+    analytics_site_id: str = ""
+
     session_days: int = 90
     login_code_minutes: int = 10
     login_code_max_attempts: int = 5
 
     @model_validator(mode="after")
     def _production_needs(self) -> "Settings":
+        if self.analytics_provider != "none":
+            url = self.analytics_script_url
+            if not (url.startswith(("https://", "/")) and self.analytics_site_id.strip()):
+                raise ValueError(
+                    "ANALYTICS_SCRIPT_URL (https://... or /path) and ANALYTICS_SITE_ID are "
+                    "required when ANALYTICS_PROVIDER is set"
+                )
         if self.environment != "prod":
             return self
         if not self.source_url.startswith("https://"):

@@ -72,7 +72,8 @@
       "title": "Who receives the data",
       "text": "These service providers process data on our behalf and on our instructions (Art. 28 GDPR):",
       "deepl": "The cats' descriptions are sent to DeepL SE in Cologne for translation. They contain no data about people.",
-      "none": "We sell no data, show no ads and don't measure who looks at what."
+      "none": "We sell no data and show no ads.",
+      "noStatistics": "We don't measure who looks at what."
     },
     "storage": {
       "title": "Cookies and storage in your browser",
@@ -82,7 +83,8 @@
       "language": "the language you chose",
       "draft": "the draft of your question, until you close the tab",
       "offline": "a copy of the app, so it loads fast",
-      "basis": "This needs no consent (§ 25(2) no. 2 TDDDG). There are no cookies for statistics or ads and no content from other websites. The fonts are on our server."
+      "basis": "This needs no consent (§ 25(2) no. 2 TDDDG). There are no cookies for statistics or ads and no content from other websites. The fonts are on our server.",
+      "consent": "your answer to the question about statistics"
     },
     "rights": {
       "title": "Your rights",
@@ -90,19 +92,34 @@
       "app": "Much of this works right in the app: you can download your data and delete your account there.",
       "account": "Go to your account",
       "contact": "For anything else, write to",
-      "complaint": "You can also complain to a data protection authority (Art. 77 GDPR), for example where you live."
+      "complaint": "You can also complain to a data protection authority (Art. 77 GDPR), for example where you live.",
+      "withdrawTitle": "Withdrawing your consent",
+      "withdraw": "You can withdraw a consent at any time for the future, as easily as you gave it. What happened until then stays lawful (Art. 7(3) GDPR).",
+      "objectTitle": "Right to object (Art. 21 GDPR)",
+      "object": "Where we process data based on legitimate interest (Art. 6(1)(f) GDPR), you can object at any time on grounds relating to your particular situation. We then stop processing your data, unless we can show compelling legitimate grounds that override your interests, or the processing serves to establish, exercise or defend legal claims. We don't use your data for advertising."
     },
     "must": {
       "title": "Do you have to give us data?",
       "text": "No. You can look at the cats without an account. We only need your email address to log in and to ask. There are no automated decisions about you."
     },
     "website": "The website of {{org}} has its own privacy policy.",
-    "websiteLink": "Go to the website's privacy policy"
+    "websiteLink": "Go to the website's privacy policy",
+    "statistics": {
+      "title": "Statistics",
+      "plausible": "With your consent we count with Plausible Analytics how the app is used: pages opened, the page you came from, browser, operating system, device type and country. Plausible sets no cookies and stores no IP addresses. From the IP address and the browser it only forms a value that changes every day and cannot be reversed, to count visits. After that the numbers cannot be linked to anyone. The provider is Plausible Insights OÜ, Västriku tn 2, 50403 Tartu, Estonia. The data is on servers in the EU, and Plausible processes it on our behalf (Art. 28 GDPR).",
+      "umami": "With your consent we count with Umami how the app is used: pages opened, the page you came from, browser, operating system, device type and country. Umami runs on our own server, and the data goes to no one else. Umami sets no cookies and stores no IP addresses. From the IP address and the browser it forms a value that cannot be reversed, to count visits. This value changes every month, after which the numbers cannot be linked to anyone.",
+      "basis": "The legal basis is your consent (Art. 6(1)(a) GDPR and § 25(1) TDDDG). Without it the app doesn't even load the statistics.",
+      "allowed": "You allowed the statistics.",
+      "refused": "You declined the statistics.",
+      "unasked": "You haven't decided yet.",
+      "change": "Change your choice"
+    }
   },
   "footer": {
     "impressum": "Legal notice",
     "privacy": "Privacy",
-    "source": "Source code"
+    "source": "Source code",
+    "statistics": "Statistics"
   },
   "gallery": {
     "welcome": "Who is moving in with you?",
@@ -721,5 +738,12 @@
     "translation_enabled": "Description and nature also appear in the other language. The texts go to DeepL for this.",
     "translation_monthly_char_cap": "Once the limit is reached, nothing more is translated until next month. You get an email then."
   },
-  "translationHint": "Texts go to DeepL for translation. Please no names or phone numbers."
+  "translationHint": "Texts go to DeepL for translation. Please no names or phone numbers.",
+  "consent": {
+    "title": "May we count?",
+    "text": "We would like to count which pages are opened how often. For this we use {{name}}, without cookies, and only with your consent. You can change this any time at the bottom under “Statistics”.",
+    "more": "More about this",
+    "yes": "Allow",
+    "no": "Decline"
+  }
 }

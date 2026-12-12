@@ -5,6 +5,7 @@ import CatPage from "./pages/CatPage";
 import LoginPage from "./pages/LoginPage";
 import AskPage from "./pages/AskPage";
 import { TopBar } from "./components/TopBar";
+import { ConsentBanner } from "./components/ConsentBanner";
 import { LoadedLater } from "./components/LoadedLater";
 import { RequireLogin } from "./components/RequireLogin";
 import ThreadsPage from "./pages/ThreadsPage";
@@ -120,6 +121,7 @@ export default function App() {
         />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      <ConsentBanner />
     </>
   );
 }

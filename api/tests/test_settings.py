@@ -133,6 +133,7 @@ async def test_public_settings_need_no_login(
         "adopter_retention_days": 90,
         "session_days": 90,
         "translates": False,
+        "analytics": None,
     }
 
 
@@ -172,3 +173,22 @@ async def test_the_privacy_notice_mentions_translation_only_when_texts_are_sent(
     await set_setting(db, "translation_enabled", True)
     assert (await public_settings(db, deepl)).translates
     assert not (await public_settings(db, settings)).translates
+
+
+async def test_analytics_are_announced_for_the_consent_banner(
+    db: AsyncSession, settings: Settings
+) -> None:
+    plausible = settings.model_copy(
+        update={
+            "analytics_provider": "plausible",
+            "analytics_script_url": "https://plausible.io/js/script.js",
+            "analytics_site_id": " katzen.example.org ",
+        }
+    )
+    analytics = (await public_settings(db, plausible)).analytics
+    assert analytics is not None
+    assert analytics.model_dump() == {
+        "provider": "plausible",
+        "script_url": "https://plausible.io/js/script.js",
+        "site_id": "katzen.example.org",
+    }

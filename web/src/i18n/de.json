@@ -72,7 +72,8 @@
       "title": "Wer die Daten bekommt",
       "text": "Diese Dienstleister verarbeiten Daten in unserem Auftrag und nach unseren Weisungen (Art. 28 DSGVO):",
       "deepl": "Die Beschreibungen der Katzen gehen zur Übersetzung an DeepL SE in Köln. Sie enthalten keine Daten über Personen.",
-      "none": "Wir verkaufen keine Daten, zeigen keine Werbung und messen nicht, wer was ansieht."
+      "none": "Wir verkaufen keine Daten und zeigen keine Werbung.",
+      "noStatistics": "Wir messen nicht, wer was ansieht."
     },
     "storage": {
       "title": "Cookies und Speicher im Browser",
@@ -82,7 +83,8 @@
       "language": "deine gewählte Sprache",
       "draft": "den Entwurf deiner Frage, bis du den Tab schließt",
       "offline": "eine Kopie der App, damit sie schnell lädt",
-      "basis": "Dafür braucht es keine Einwilligung (§ 25 Abs. 2 Nr. 2 TDDDG). Es gibt keine Cookies für Statistik oder Werbung und keine Inhalte von anderen Websites. Die Schriften liegen auf unserem Server."
+      "basis": "Dafür braucht es keine Einwilligung (§ 25 Abs. 2 Nr. 2 TDDDG). Es gibt keine Cookies für Statistik oder Werbung und keine Inhalte von anderen Websites. Die Schriften liegen auf unserem Server.",
+      "consent": "deine Antwort auf die Frage nach der Statistik"
     },
     "rights": {
       "title": "Deine Rechte",
@@ -90,19 +92,34 @@
       "app": "Vieles geht direkt in der App: Dort kannst du deine Daten herunterladen und dein Konto löschen.",
       "account": "Zum Konto",
       "contact": "Für alles andere schreib an",
-      "complaint": "Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel in deinem Bundesland."
+      "complaint": "Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel in deinem Bundesland.",
+      "withdrawTitle": "Widerruf deiner Einwilligung",
+      "withdraw": "Eine Einwilligung kannst du jederzeit für die Zukunft widerrufen, so einfach, wie du sie gegeben hast. Was bis dahin geschehen ist, bleibt rechtmäßig (Art. 7 Abs. 3 DSGVO).",
+      "objectTitle": "Widerspruchsrecht (Art. 21 DSGVO)",
+      "object": "Verarbeiten wir Daten aus berechtigtem Interesse (Art. 6 Abs. 1 lit. f DSGVO), kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen. Wir verarbeiten deine Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen, die deine Interessen überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen. Für Werbung nutzen wir deine Daten nicht."
     },
     "must": {
       "title": "Musst du Daten angeben?",
       "text": "Nein. Die Katzen kannst du ohne Konto ansehen. Nur zum Anmelden und Fragen brauchen wir deine E-Mail-Adresse. Es gibt keine automatisierten Entscheidungen über dich."
     },
     "website": "Für die Website von {{org}} gilt deren eigene Datenschutzerklärung.",
-    "websiteLink": "Zur Datenschutzerklärung der Website"
+    "websiteLink": "Zur Datenschutzerklärung der Website",
+    "statistics": {
+      "title": "Statistik",
+      "plausible": "Mit deiner Einwilligung zählen wir mit Plausible Analytics, wie die App genutzt wird: aufgerufene Seiten, die Seite, von der du kommst, Browser, Betriebssystem, Gerätetyp und Land. Plausible setzt keine Cookies und speichert keine IP-Adressen. Aus IP-Adresse und Browser bildet es nur einen täglich wechselnden, nicht umkehrbaren Wert, um Besuche zu zählen. Die Zahlen lassen sich danach niemandem zuordnen. Anbieter ist die Plausible Insights OÜ, Västriku tn 2, 50403 Tartu, Estland. Die Daten liegen auf Servern in der EU, Plausible verarbeitet sie in unserem Auftrag (Art. 28 DSGVO).",
+      "umami": "Mit deiner Einwilligung zählen wir mit Umami, wie die App genutzt wird: aufgerufene Seiten, die Seite, von der du kommst, Browser, Betriebssystem, Gerätetyp und Land. Umami läuft auf unserem eigenen Server, die Daten gehen an niemanden sonst. Umami setzt keine Cookies und speichert keine IP-Adressen. Aus IP-Adresse und Browser bildet es einen nicht umkehrbaren Wert, um Besuche zu zählen. Dieser Wert wechselt jeden Monat, danach lassen sich die Zahlen niemandem zuordnen.",
+      "basis": "Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG). Ohne sie lädt die App die Statistik gar nicht erst.",
+      "allowed": "Du hast die Statistik erlaubt.",
+      "refused": "Du hast die Statistik abgelehnt.",
+      "unasked": "Du hast noch nicht entschieden.",
+      "change": "Wahl ändern"
+    }
   },
   "footer": {
     "impressum": "Impressum",
     "privacy": "Datenschutz",
-    "source": "Quellcode"
+    "source": "Quellcode",
+    "statistics": "Statistik"
   },
   "gallery": {
     "welcome": "Wer zieht bei dir ein?",
@@ -721,5 +738,12 @@
     "translation_enabled": "Beschreibung und Wesen erscheinen auch in der anderen Sprache. Die Texte gehen dafür an DeepL.",
     "translation_monthly_char_cap": "Ist die Grenze erreicht, wird bis zum nächsten Monat nichts mehr übersetzt. Du bekommst dann eine E-Mail."
   },
-  "translationHint": "Texte gehen zur Übersetzung an DeepL. Bitte keine Namen oder Telefonnummern."
+  "translationHint": "Texte gehen zur Übersetzung an DeepL. Bitte keine Namen oder Telefonnummern.",
+  "consent": {
+    "title": "Dürfen wir zählen?",
+    "text": "Wir würden gern zählen, welche Seiten wie oft aufgerufen werden. Dafür nutzen wir {{name}}, ohne Cookies, und nur mit deiner Zustimmung. Ändern kannst du das jederzeit unten unter „Statistik“.",
+    "more": "Mehr dazu",
+    "yes": "Erlauben",
+    "no": "Ablehnen"
+  }
 }

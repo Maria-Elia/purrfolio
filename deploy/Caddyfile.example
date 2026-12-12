@@ -7,6 +7,8 @@
 # - ${DATA_ROOT}/web and ${DATA_ROOT}/media mounted read-only at /srv/purrfolio/web
 #   and /srv/purrfolio/media
 # - PURRFOLIO_HOOK_SECRET in its environment, the same value as HOOK_SECRET in .env
+# - PURRFOLIO_ANALYTICS_ORIGIN in its environment if statistics are on (the origin of
+#   ANALYTICS_SCRIPT_URL, e.g. https://plausible.io), else unset
 # - security-headers.caddy next to this file (/etc/caddy/purrfolio-headers.caddy)
 purrfolio.example.org {
 	encode zstd gzip

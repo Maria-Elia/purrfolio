@@ -150,6 +150,12 @@ async def list_settings(db: Db, actor: CurrentUser) -> list[SettingOut]:
     ]
 
 
+class AnalyticsOut(BaseModel):
+    provider: Literal["plausible", "umami"]
+    script_url: str
+    site_id: str
+
+
 class PublicSettingsOut(BaseModel):
     org_name: str
     # The source code of this installation (AGPL). Empty in development.
@@ -174,6 +180,8 @@ class PublicSettingsOut(BaseModel):
     session_days: int
     # Cat texts really go to a translation service.
     translates: bool
+    # Visitor statistics; the app asks for consent first. None: no banner.
+    analytics: AnalyticsOut | None
 
 
 @router.get("/public")
@@ -189,6 +197,13 @@ async def public_settings(db: Db, settings: AppSettings) -> PublicSettingsOut:
         processors=settings.processor_list,
         session_days=settings.session_days,
         translates=settings.translation_provider != "none" and bool(values["translation_enabled"]),
+        analytics=None
+        if settings.analytics_provider == "none"
+        else AnalyticsOut(
+            provider=settings.analytics_provider,
+            script_url=settings.analytics_script_url,
+            site_id=settings.analytics_site_id.strip(),
+        ),
         **{key: values[key] for key in PUBLIC_KEYS},
     )
 

@@ -3,6 +3,7 @@ import "fake-indexeddb/auto";
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import { setLanguage } from "../i18n";
+import { resetConsentForTests } from "../lib/consent";
 
 // jsdom has no layout, so it can't scroll, and it may not open dialogs.
 window.scrollTo = () => {};
@@ -22,4 +23,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   sessionStorage.clear();
   localStorage.clear();
+  resetConsentForTests();
+  document.getElementById("purrfolio-analytics")?.remove();
 });

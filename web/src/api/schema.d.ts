@@ -694,6 +694,18 @@ export interface components {
             /** Email */
             email: string;
         };
+        /** AnalyticsOut */
+        AnalyticsOut: {
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "plausible" | "umami";
+            /** Script Url */
+            script_url: string;
+            /** Site Id */
+            site_id: string;
+        };
         /** AuditOut */
         AuditOut: {
             /**
@@ -1200,6 +1212,7 @@ export interface components {
             session_days: number;
             /** Translates */
             translates: boolean;
+            analytics: components["schemas"]["AnalyticsOut"] | null;
         };
         /** ReassignIn */
         ReassignIn: {
