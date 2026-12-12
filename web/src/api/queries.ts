@@ -200,13 +200,18 @@ export function useStaffCats(list: CatList, enabled = true) {
   });
 }
 
+/** The server still works on a photo or video, or hasn't heard yet that its upload is
+ * complete: tusd answers the phone before it tells the API, so right after an upload the
+ * file can still be "uploading". */
+export function waitsForServer(cat: Pick<StaffCat, "media"> | undefined): boolean {
+  return !!cat?.media.some((m) => m.status === "processing" || m.status === "uploading");
+}
+
 export function useStaffCat(id: string) {
   return useQuery({
     queryKey: ["staff-cat", id],
     queryFn: () => unwrap(client.GET("/api/cats/{cat_id}", { params: { path: { cat_id: id } } })),
-    // The server is still working on a photo or video: look again soon.
-    refetchInterval: ({ state }) =>
-      state.data?.media.some((m) => m.status === "processing") ? 5000 : false,
+    refetchInterval: ({ state }) => (waitsForServer(state.data) ? 5000 : false),
   });
 }
 
