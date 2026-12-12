@@ -159,19 +159,24 @@
     "openCount": "Filter ({{count}})",
     "title": "Filter",
     "apply": "Show cats",
-    "any": "any",
+    "any": "all",
     "sex": "Sex",
     "female": "female",
     "male": "male",
     "region": "Region",
-    "status": "Adoption",
+    "status": "Available",
     "available": "available now",
     "available_from": "available soon",
     "reserved": "reserved",
     "goodWith": "Gets along with",
     "cats": "cats",
     "dogs": "dogs",
-    "kids": "kids"
+    "kids": "kids",
+    "when": {
+      "available": "now",
+      "available_from": "soon",
+      "reserved": "already reserved"
+    }
   },
   "age": {
     "newborn": "under 1 month",
@@ -781,5 +786,11 @@
     "title": "How adoption works",
     "none": "The rescue has not written anything about this here yet. Just ask about a cat.",
     "cats": "See all cats"
+  },
+  "vaccineName": {
+    "Rabies": "Rabies",
+    "RCP": "RCP (cat flu and panleukopenia)",
+    "FeLV": "FeLV (leukaemia)",
+    "Other": "other vaccine"
   }
 }

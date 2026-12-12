@@ -159,19 +159,24 @@
     "openCount": "Filter ({{count}})",
     "title": "Filter",
     "apply": "Katzen zeigen",
-    "any": "egal",
+    "any": "alle",
     "sex": "Geschlecht",
     "female": "weiblich",
     "male": "männlich",
     "region": "Region",
-    "status": "Vermittlung",
+    "status": "Zu haben",
     "available": "sofort zu haben",
     "available_from": "bald zu haben",
     "reserved": "reserviert",
     "goodWith": "Versteht sich mit",
     "cats": "Katzen",
     "dogs": "Hunden",
-    "kids": "Kindern"
+    "kids": "Kindern",
+    "when": {
+      "available": "sofort",
+      "available_from": "bald",
+      "reserved": "schon reserviert"
+    }
   },
   "age": {
     "newborn": "unter 1 Monat",
@@ -781,5 +786,11 @@
     "title": "So läuft eine Adoption",
     "none": "Dazu hat der Verein hier noch nichts geschrieben. Frag einfach bei einer Katze nach.",
     "cats": "Alle Katzen ansehen"
+  },
+  "vaccineName": {
+    "Rabies": "Tollwut",
+    "RCP": "RCP (Katzenschnupfen und Katzenseuche)",
+    "FeLV": "FeLV (Leukose)",
+    "Other": "andere Impfung"
   }
 }

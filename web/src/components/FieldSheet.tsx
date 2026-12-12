@@ -10,7 +10,7 @@ import {
 import { currentLanguage } from "../i18n";
 import { todayIso } from "../lib/birth";
 import { changesOf, optionOf, optionText, type Field } from "../lib/catFields";
-import { formatDate } from "../lib/format";
+import { formatDate, vaccineName } from "../lib/format";
 import { Sheet } from "./Sheet";
 import { useTranslationHint } from "./TranslationHint";
 
@@ -318,7 +318,7 @@ function Vaccinations({ cat, onClose }: { cat: StaffCat; onClose: () => void }) 
   return (
     <div className="stack">
       {cat.vaccinations.map((v) => {
-        const text = `${v.vaccine} (${formatDate(v.given_on)})`;
+        const text = `${vaccineName(t, v.vaccine)} (${formatDate(v.given_on)})`;
         return (
           <div key={v.id} className="stack">
             <p>{text}</p>
@@ -339,7 +339,9 @@ function Vaccinations({ cat, onClose }: { cat: StaffCat; onClose: () => void }) 
           {t("my.vaccine")}
           <select name="vaccine">
             {settings?.vaccines.map((vaccine) => (
-              <option key={vaccine}>{vaccine}</option>
+              <option key={vaccine} value={vaccine}>
+                {vaccineName(t, vaccine)}
+              </option>
             ))}
           </select>
         </label>

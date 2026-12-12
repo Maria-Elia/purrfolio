@@ -38,6 +38,9 @@ export function BackButton({ to }: { to?: string }) {
   );
 }
 
+/** Pages with their own link in the top bar. They have nothing above them to go back to. */
+const ROOTS = ["/threads", "/my/cats", "/admin", "/account", "/login"];
+
 /** An ordinary page: one column of content, footer. */
 export function Page({
   title,
@@ -50,9 +53,18 @@ export function Page({
   children: ReactNode;
 }) {
   usePageTitle(title);
+  const { pathname } = useLocation();
+  // An empty row instead of the arrow, so the heading stays where it is on every page.
+  const root = back === true && ROOTS.includes(pathname);
   return (
     <>
-      {back && <BackButton to={back === true ? undefined : back} />}
+      {root ? (
+        <div className={styles.backRow} aria-hidden="true">
+          <span className={styles.backSpace} />
+        </div>
+      ) : (
+        back && <BackButton to={back === true ? undefined : back} />
+      )}
       <main className={styles.main}>{children}</main>
       <Footer />
     </>

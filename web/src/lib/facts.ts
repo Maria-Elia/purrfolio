@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import type { Cat } from "../api/client";
 import { currentLanguage } from "../i18n";
-import { ageText, formatDate } from "./format";
+import { ageText, formatDate, vaccineName } from "./format";
 
 /** The cat in one or two sentences: "Weiblich, 9 Monate, kastriert. Wohnt in Chania." */
 export function summary(t: TFunction, cat: Cat): string {
@@ -68,7 +68,7 @@ export function factGroups(t: TFunction, cat: Cat): FactGroup[] {
   const scale = (name: "energy" | "affection", value: number | null) =>
     value === null ? null : t(`${name}.${value}`);
   const vaccinations = cat.vaccinations
-    .map((v) => `${v.vaccine} (${formatDate(v.given_on)})`)
+    .map((v) => `${vaccineName(t, v.vaccine)} (${formatDate(v.given_on)})`)
     .join(", ");
 
   return [

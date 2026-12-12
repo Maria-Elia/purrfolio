@@ -142,7 +142,7 @@ test("adoption, vaccinations, people and settings", () => {
   ]);
   const vaccination = { vaccination: [null, "Rabies 2026-10-01"] };
   expect(details({ action: "add_vaccination", changes: vaccination })).toEqual([
-    "Impfung: Rabies (1. Oktober 2026)",
+    "Impfung: Tollwut (1. Oktober 2026)",
   ]);
   expect(details({ action: "reassign", changes: { rescuer_id: [null, "Nikos"] } })).toEqual([
     "Retter:in: Nikos",

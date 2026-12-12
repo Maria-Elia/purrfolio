@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { usePublicSettings } from "../api/queries";
 import { currentLanguage } from "../i18n";
 import { todayIso } from "../lib/birth";
+import { vaccineName } from "../lib/format";
 import { defaultOf, FIELDS, optionText, type Field, type FieldKey } from "../lib/catFields";
 import styles from "./catForm.module.css";
 import { useTranslationHint } from "./TranslationHint";
@@ -267,7 +268,9 @@ function VaccinationInputs({ vaccines }: { vaccines: string[] }) {
             >
               <option value="">{t(index === 0 ? "option.unknown" : "my.noOtherVaccine")}</option>
               {vaccines.map((option) => (
-                <option key={option}>{option}</option>
+                <option key={option} value={option}>
+                  {vaccineName(t, option)}
+                </option>
               ))}
             </select>
           </label>

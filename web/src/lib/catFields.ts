@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import type { CatWrite, StaffCat } from "../api/client";
 import { birthFromAge, type AgeUnit } from "./birth";
-import { ageText, formatDate } from "./format";
+import { ageText, formatDate, vaccineName } from "./format";
 
 export type FieldKey =
   | "name"
@@ -115,7 +115,9 @@ export function answerText(t: TFunction, cat: StaffCat, key: FieldKey): string |
         : `${ageText(t, cat)} (${formatDate(cat.birth_date)})`;
     case "vaccinations":
       return (
-        cat.vaccinations.map((v) => `${v.vaccine} (${formatDate(v.given_on)})`).join(", ") || null
+        cat.vaccinations
+          .map((v) => `${vaccineName(t, v.vaccine)} (${formatDate(v.given_on)})`)
+          .join(", ") || null
       );
     case "fiv":
     case "felv": {

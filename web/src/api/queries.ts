@@ -19,8 +19,15 @@ import {
 
 const PAGE_SIZE = 24;
 
-/** Every visit mixes the gallery anew, so that each cat is the large one at times. */
-const SHUFFLE = Math.floor(Math.random() * 2 ** 31);
+/**
+ * The gallery is mixed anew every day, so that each cat is the large one at times. Within a
+ * day the order stays, so someone who comes back finds "the cat from before" in its place.
+ */
+export function dayOf(now: Date): number {
+  return Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
+}
+
+const SHUFFLE = dayOf(new Date());
 
 export function usePublicSettings() {
   return useQuery({

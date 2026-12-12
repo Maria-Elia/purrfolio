@@ -57,6 +57,13 @@ export function adoptionText(
   return own ?? settings.adoption_text_de ?? settings.adoption_text_en;
 }
 
+/** The usual vaccine names (VACCINES) in the reader's language. Others stay as written. */
+export function vaccineName(t: TFunction, name: string): string {
+  // Looked up by hand: a name from VACCINES may contain dots, which i18next reads as nesting.
+  const names = t("vaccineName", { returnObjects: true }) as Record<string, string>;
+  return names[name] ?? name;
+}
+
 export function firstPhoto(cat: Cat) {
   return cat.media.find((m) => m.kind === "photo" && m.thumb_url);
 }

@@ -75,7 +75,7 @@ function FilterForm({ filters, onApply }: Props) {
           <option value="">{t("filter.any")}</option>
           {STATUSES.map((status) => (
             <option key={status} value={status}>
-              {t(`filter.${status}`)}
+              {t(`filter.when.${status}`)}
             </option>
           ))}
         </select>

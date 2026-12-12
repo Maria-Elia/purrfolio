@@ -117,7 +117,7 @@ test("vaccinations are added and removed", async () => {
   await userEvent.selectOptions(screen.getByLabelText("Impfung"), "RCP");
   await userEvent.type(screen.getByLabelText("Datum"), "2026-10-05");
   await userEvent.click(screen.getByRole("button", { name: "Hinzufügen" }));
-  await userEvent.click(screen.getByRole("button", { name: /Rabies .* entfernen/ }));
+  await userEvent.click(screen.getByRole("button", { name: /Tollwut .* entfernen/ }));
   await waitFor(() => expect(calls.some((c) => c.method === "DELETE")).toBe(true));
   expect(calls.find((c) => c.method === "POST")!.body).toEqual({
     vaccine: "RCP",

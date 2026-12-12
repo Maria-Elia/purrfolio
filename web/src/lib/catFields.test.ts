@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import i18n from "i18next";
 import { expect, test } from "vitest";
 import { MY_CAT } from "../test/data";
-import { ageText, formatDate } from "./format";
+import { ageText, formatDate, vaccineName } from "./format";
 import { FACTS } from "./catLines";
 import { answerText, changesOf, FIELDS, optionText, type FieldKey } from "./catFields";
 
@@ -103,4 +103,10 @@ test.each([
   ["status", "sofort zu haben"],
 ] as const)("answer to %s", (key, expected) => {
   expect(answerText(i18n.t, MY_CAT, key)).toBe(expected);
+});
+
+test("the usual vaccine names are translated, the rescue's own stay as written", () => {
+  expect(vaccineName(i18n.t, "Rabies")).toBe("Tollwut");
+  expect(vaccineName(i18n.t, "Other")).toBe("andere Impfung");
+  expect(vaccineName(i18n.t, "Purevax 2.0")).toBe("Purevax 2.0");
 });

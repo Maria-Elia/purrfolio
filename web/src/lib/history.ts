@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import type { AuditEntry } from "../api/client";
 import { FIELDS, optionText, type FieldKey } from "./catFields";
-import { formatDate } from "./format";
+import { formatDate, vaccineName } from "./format";
 
 export interface Detail {
   label: string;
@@ -190,7 +190,7 @@ function birthText({ changes }: AuditEntry, value: string, side: 0 | 1): string 
 function vaccinationText(t: TFunction, value: unknown): string {
   if (typeof value !== "string") return t("history.removed");
   const [, vaccine, day] = /^(.*) (\d{4}-\d{2}-\d{2})$/.exec(value) ?? [];
-  return vaccine && day ? `${vaccine} (${formatDate(day)})` : value;
+  return vaccine && day ? `${vaccineName(t, vaccine)} (${formatDate(day)})` : value;
 }
 
 function settingText(t: TFunction, key: string, value: unknown): string {

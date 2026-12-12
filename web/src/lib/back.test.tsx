@@ -39,13 +39,14 @@ test.each([
   ["/admin/cats/1/history", "/my/cats/1"],
 ])("above %s is %s", (path, parent) => expect(parentOf(path)).toBe(parent));
 
-test("back from the cats leads home, even after the account page", async () => {
-  start("/account");
-  await go("Katzen");
-  await sees("Meine Katzen");
-  await back();
-  await sees(HOME);
-});
+test.each(["/account", "/my/cats", "/threads"])(
+  "%s has its own link in the bar and no back arrow",
+  async (path) => {
+    start(path);
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("button", { name: "Zurück" })).toBeNull();
+  },
+);
 
 test("back from an archived cat leads to the archive, then up", async () => {
   start("/my/cats", GONE);
@@ -57,8 +58,7 @@ test("back from an archived cat leads to the archive, then up", async () => {
   await sees("Archiv");
   await back();
   await sees("Meine Katzen");
-  await back();
-  await sees(HOME);
+  expect(screen.queryByRole("button", { name: "Zurück" })).toBeNull();
 });
 
 test("an archived cat opened directly also leads to the archive", async () => {

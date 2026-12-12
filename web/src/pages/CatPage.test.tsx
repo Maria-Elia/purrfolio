@@ -29,7 +29,7 @@ test("says what is known and what isn't", async () => {
   expect(await row("Katzen")).toHaveTextContent("ja");
   expect(await row("Kinder")).toHaveTextContent("nein");
   expect(await row("FIV")).toHaveTextContent("negativ, getestet am 2. November 2026");
-  expect(await row("Geimpft")).toHaveTextContent("Rabies (1. Oktober 2026)");
+  expect(await row("Geimpft")).toHaveTextContent("Tollwut (1. Oktober 2026)");
   expect(await row("Energie")).toHaveTextContent("aktiv");
   expect(await row("Mikrochip")).toHaveTextContent("ja");
   // Unknown facts get no row of their own, only one line.

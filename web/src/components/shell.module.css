@@ -24,6 +24,12 @@
   padding: 0 var(--edge);
 }
 
+/* As tall as the back button. */
+.backSpace {
+  display: block;
+  height: 44px;
+}
+
 .links {
   display: flex;
   margin-left: auto;
