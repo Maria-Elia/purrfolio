@@ -2,8 +2,13 @@ import { createReadStream, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
-import type { Plugin } from "vite";
+import { loadEnv, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+
+/** tusd forwards this header to the API's upload hooks. In production Caddy adds it. */
+const hookSecret =
+  process.env.HOOK_SECRET ??
+  loadEnv("development", resolve(import.meta.dirname, ".."), "").HOOK_SECRET;
 
 const MEDIA_FILE = /^[0-9a-f]{32}(-(full|thumb|poster))?\.(webp|mp4)$/;
 
@@ -58,7 +63,12 @@ export default defineConfig({
       // The end-to-end tests bring their own (playwright.config.ts).
       "/api": process.env.API_URL ?? "http://127.0.0.1:8000",
       // xfwd: tusd builds the address of an upload from X-Forwarded-Host.
-      "/uploads": { target: process.env.TUSD_URL ?? "http://127.0.0.1:1080", xfwd: true },
+      // The secret overwrites any the browser sent.
+      "/uploads": {
+        target: process.env.TUSD_URL ?? "http://127.0.0.1:1080",
+        xfwd: true,
+        headers: hookSecret ? { "X-Hook-Secret": hookSecret } : {},
+      },
     },
   },
   test: {

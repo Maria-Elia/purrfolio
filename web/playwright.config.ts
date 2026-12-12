@@ -1,9 +1,13 @@
+import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
 // uv's own Python if it's there: killing "uv run" on Windows leaves Python behind.
 const windowsPython = "../api/.venv/Scripts/python.exe";
 const python = existsSync(windowsPython) ? ".venv\\Scripts\\python.exe" : "uv run --no-sync python";
+
+// One secret for the API (via e2e_server.py) and Vite, which adds it to tusd's requests.
+process.env.HOOK_SECRET ??= randomBytes(36).toString("base64url");
 
 /** End-to-end tests against the real API, worker and tusd, in a Chrome that is already installed. */
 export default defineConfig({
@@ -38,6 +42,7 @@ export default defineConfig({
         TUSD_URL: "http://127.0.0.1:1081",
         MEDIA_DIR: "../data/e2e/media",
         CACHE_DIR: "node_modules/.vite-e2e",
+        HOOK_SECRET: process.env.HOOK_SECRET,
       },
     },
   ],

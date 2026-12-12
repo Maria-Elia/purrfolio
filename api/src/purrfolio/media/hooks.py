@@ -1,6 +1,6 @@
 """tusd's HTTP hooks (https://tus.github.io/tusd/advanced-topics/hooks/).
 
-tusd calls POST /internal/tusd-hooks?secret=... on these events:
+tusd calls POST /internal/tusd-hooks on these events:
 - pre-create: may this browser start this upload? Creates the media row (status uploading)
   and hands tusd a secret upload id to use as the file name.
 - post-finish: the upload is complete. Marks the media processing and enqueues the job.
@@ -8,16 +8,19 @@ tusd calls POST /internal/tusd-hooks?secret=... on these events:
 
 The endpoint answers 200 with a JSON hook response. A rejection carries the status and
 message tusd passes on to the browser. Caddy never routes /internal/*; the secret is a
-second line of defence."""
+second line of defence. Caddy (Vite in development) adds it as X-Hook-Secret to every
+request it passes to tusd, overwriting the client's, and tusd forwards that header
+(-hooks-http-forward-headers). Not in the URL: that would put it into tusd's startup log
+and the access log."""
 
 import hmac
 import json
 import secrets
 import uuid
 from datetime import timedelta
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Header
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -114,7 +117,10 @@ def _uuid(raw: str | None) -> uuid.UUID | None:
 
 @router.post("/tusd-hooks")
 async def tusd_hook(
-    body: HookIn, db: Db, settings: AppSettings, secret: str = ""
+    body: HookIn,
+    db: Db,
+    settings: AppSettings,
+    secret: Annotated[str, Header(alias="X-Hook-Secret", include_in_schema=False)] = "",
 ) -> dict[str, Any]:
     if not hmac.compare_digest(secret.encode(), settings.hook_secret.encode()):
         raise not_found()

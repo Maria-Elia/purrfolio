@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -25,6 +26,17 @@ from purrfolio.users import routes as user_routes
 from purrfolio.users.service import ensure_operator
 
 
+class InternalRequestsFilter(logging.Filter):
+    """Drops uvicorn's access log lines for /internal/*: Caddy's media checks and tusd's
+    hooks come all the time and say nothing a person needs."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if isinstance(args, tuple) and len(args) >= 3 and isinstance(args[2], str):
+            return not args[2].startswith("/internal/")
+        return True
+
+
 def create_app(settings: Settings | None = None, engine: AsyncEngine | None = None) -> FastAPI:
     settings = settings or get_settings()
     engine = engine or make_engine(settings.database_url)
@@ -36,6 +48,10 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
             await ensure_operator(session, settings.operator_email)
         yield
         await engine.dispose()
+
+    access_log = logging.getLogger("uvicorn.access")
+    if not any(isinstance(f, InternalRequestsFilter) for f in access_log.filters):
+        access_log.addFilter(InternalRequestsFilter())
 
     app = FastAPI(title="Purrfolio API", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings

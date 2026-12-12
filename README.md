@@ -12,7 +12,7 @@ Requirements: [uv](https://docs.astral.sh/uv/), Docker, ffmpeg (`winget install 
 
 ```powershell
 Copy-Item .env.example .env   # then fill in SECRET_KEY, OPERATOR_EMAIL and HOOK_SECRET
-docker compose --env-file .env -f deploy/docker-compose.dev.yml up -d   # Postgres :5433, tusd :1080
+docker compose -f deploy/docker-compose.dev.yml up -d   # Postgres :5433, tusd :1080
 cd api
 uv sync
 uv run alembic upgrade head

@@ -9,7 +9,9 @@ services:
       - -behind-proxy
       - -disable-download
       - -max-size=2147483648
-      - -hooks-http=http://host.docker.internal:8001/internal/tusd-hooks?secret=${HOOK_SECRET:?started by e2e_server.py}
+      - -hooks-http=http://host.docker.internal:8001/internal/tusd-hooks
+      # Vite adds the secret to every request to tusd, tusd passes it on to the API.
+      - -hooks-http-forward-headers=X-Hook-Secret
       - -hooks-enabled-events=pre-create,post-finish,post-terminate
     ports:
       - "127.0.0.1:1081:8080"

@@ -12,6 +12,8 @@ purrfolio.example.org {
 	handle /uploads/* {
 		reverse_proxy tusd:8080 {
 			flush_interval -1
+			# tusd forwards it to the API's hook. Overwrites whatever the browser sent.
+			header_up X-Hook-Secret {$HOOK_SECRET}
 		}
 	}
 

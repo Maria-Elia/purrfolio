@@ -24,14 +24,17 @@ from tests.helpers import (
     set_setting,
 )
 
-HOOKS = f"/internal/tusd-hooks?secret={HOOK_SECRET}"
+HOOKS = "/internal/tusd-hooks"
 MB = 1024 * 1024
 
 
 @pytest.fixture
 def tusd(make_client: Callable[..., AsyncClient]) -> AsyncClient:
-    """tusd calls the hooks server-to-server: no Origin header."""
-    return make_client(origin=None)
+    """tusd calls the hooks server-to-server: no Origin header. Caddy adds the secret to the
+    client's request, tusd forwards it."""
+    client = make_client(origin=None)
+    client.headers["X-Hook-Secret"] = HOOK_SECRET
+    return client
 
 
 async def _rescuer_with_cat(db: AsyncSession, settings: Settings) -> tuple[User, Cat, str]:
@@ -65,7 +68,22 @@ def _rejection(r: Response) -> tuple[int, str]:
 
 
 async def test_wrong_secret_is_not_found(tusd: AsyncClient) -> None:
-    r = await tusd.post("/internal/tusd-hooks?secret=wrong", json=hook_event("pre-create"))
+    r = await tusd.post(HOOKS, json=hook_event("pre-create"), headers={"X-Hook-Secret": "wrong"})
+    assert r.status_code == 404
+
+
+async def test_missing_secret_is_not_found(make_client: Callable[..., AsyncClient]) -> None:
+    r = await make_client(origin=None).post(HOOKS, json=hook_event("pre-create"))
+    assert r.status_code == 404
+
+
+async def test_secret_in_the_query_string_is_not_enough(
+    make_client: Callable[..., AsyncClient],
+) -> None:
+    """A query string ends up in access logs, so the API doesn't take it."""
+    r = await make_client(origin=None).post(
+        f"{HOOKS}?secret={HOOK_SECRET}", json=hook_event("pre-create")
+    )
     assert r.status_code == 404
 
 

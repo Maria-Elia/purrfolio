@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     regions: str = "Chania,Rethymno,Heraklion,Lasithi"
     vaccines: str = "Rabies,RCP,FeLV,Other"
 
-    # tusd calls POST /internal/tusd-hooks?secret=<hook_secret>. At least 32 characters.
+    # tusd forwards it as X-Hook-Secret to POST /internal/tusd-hooks. At least 32 characters.
     hook_secret: str = Field(min_length=32)
     # tusd's upload folder (originals) and the folder of processed files Caddy serves.
     # Relative paths are relative to the working directory (api/ in development).

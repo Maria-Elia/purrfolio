@@ -42,7 +42,8 @@ def main() -> None:
         ENVIRONMENT="test",
         DATABASE_URL=DATABASE.replace("postgresql://", "postgresql+asyncpg://", 1),
         SECRET_KEY=secrets.token_urlsafe(48),
-        HOOK_SECRET=secrets.token_urlsafe(48),
+        # playwright.config.ts hands the same one to Vite, which adds it for tusd.
+        HOOK_SECRET=os.environ.get("HOOK_SECRET") or secrets.token_urlsafe(48),
         OPERATOR_EMAIL="operator@example.org",
         APP_URL="http://localhost:5174",
         ORG_NAME="Test Rescue",
