@@ -3840,6 +3840,10 @@
           "archive_video_grace_days": {
             "type": "integer",
             "title": "Archive Video Grace Days"
+          },
+          "translation_enabled": {
+            "type": "boolean",
+            "title": "Translation Enabled"
           }
         },
         "type": "object",
@@ -3854,7 +3858,8 @@
           "max_videos_per_cat",
           "max_video_seconds",
           "max_video_upload_mb",
-          "archive_video_grace_days"
+          "archive_video_grace_days",
+          "translation_enabled"
         ],
         "title": "PublicSettingsOut"
       },

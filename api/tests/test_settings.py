@@ -125,6 +125,7 @@ async def test_public_settings_need_no_login(
         "max_video_seconds": 30,
         "max_video_upload_mb": 200,
         "archive_video_grace_days": 30,
+        "translation_enabled": False,
     }
 
 

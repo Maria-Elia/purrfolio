@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import type { CatWrite } from "../api/client";
-import { MY_CAT, RESCUER } from "../test/data";
+import { MY_CAT, RESCUER, SETTINGS } from "../test/data";
 import { mockApi, renderApp, type Call } from "../test/utils";
 
 const API = `/api/cats/${MY_CAT.id}`;
@@ -141,4 +141,23 @@ test("an admin may edit any cat", async () => {
   start({ ...MY_CAT, rescuer_id: "someone-else" }, { ...RESCUER, role: "admin" });
   renderApp(PATH);
   expect(await screen.findByRole("button", { name: /^Name/ })).toBeVisible();
+});
+
+test("while translation is on, the text fields say where the texts go", async () => {
+  mockApi({
+    "GET /api/settings/public": { ...SETTINGS, translation_enabled: true },
+    "GET /api/me": RESCUER,
+    [`GET ${API}`]: MY_CAT,
+  });
+  renderApp(PATH);
+  await userEvent.click(await screen.findByRole("button", { name: /^Geschichte/ }));
+  const sheet = within(screen.getByRole("dialog"));
+  expect(sheet.getByRole("textbox")).toHaveAccessibleDescription(/an DeepL/);
+});
+
+test("without translation there is no such line", async () => {
+  start();
+  renderApp(PATH);
+  await userEvent.click(await screen.findByRole("button", { name: /^Geschichte/ }));
+  expect(within(screen.getByRole("dialog")).queryByText(/DeepL/)).toBeNull();
 });

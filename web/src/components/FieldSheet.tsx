@@ -12,6 +12,7 @@ import { todayIso } from "../lib/birth";
 import { changesOf, optionOf, optionText, type Field } from "../lib/catFields";
 import { formatDate } from "../lib/format";
 import { Sheet } from "./Sheet";
+import { useTranslationHint } from "./TranslationHint";
 
 interface Props {
   cat: StaffCat;
@@ -66,6 +67,7 @@ function Question({ cat, field, label, onClose }: Props & { field: Field; label:
 function Inputs({ cat, field, label }: { cat: StaffCat; field: Field; label: string }) {
   const { t } = useTranslation();
   const { data: settings } = usePublicSettings();
+  const { describedBy, hint } = useTranslationHint();
   const { key } = field;
   const value = cat[key];
   const current = typeof value === "string" ? value : "";
@@ -89,10 +91,12 @@ function Inputs({ cat, field, label }: { cat: StaffCat; field: Field; label: str
             <textarea
               name="value"
               aria-label={label}
+              aria-describedby={field.hasLanguage ? describedBy : undefined}
               maxLength={field.maxLength}
               defaultValue={current}
             />
           </div>
+          {field.hasLanguage && hint}
           {field.hasLanguage && <TextLanguage cat={cat} field={field} />}
         </>
       );

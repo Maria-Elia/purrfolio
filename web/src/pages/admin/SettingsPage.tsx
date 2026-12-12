@@ -84,7 +84,12 @@ function SettingForm({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const answer = field.kind === "number" ? Number(value) : value.trim() || null;
+    const answer =
+      field.kind === "number"
+        ? Number(value)
+        : field.kind === "switch"
+          ? value === "true"
+          : value.trim() || null;
     save.mutate(answer, { onSuccess: onClose });
   }
 
@@ -103,6 +108,22 @@ function SettingForm({
                 onChange={() => setValue(mode)}
               />
               {t(`setting.${mode}`)}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {field.kind === "switch" && (
+        <fieldset>
+          <legend className="visually-hidden">{label}</legend>
+          {(["true", "false"] as const).map((choice) => (
+            <label key={choice} className="choice">
+              <input
+                type="radio"
+                name="value"
+                checked={value === choice}
+                onChange={() => setValue(choice)}
+              />
+              {t(choice === "true" ? "setting.on" : "setting.off")}
             </label>
           ))}
         </fieldset>
@@ -138,6 +159,9 @@ function SettingForm({
           value !== current &&
           t(value === "review" ? "adminSettings.toReview" : "adminSettings.toAuto")}
         {shorter && t("adminSettings.shorter")}
+        {field.kind === "switch" &&
+          value !== String(current) &&
+          t(value === "true" ? "adminSettings.toTranslate" : "adminSettings.noTranslation")}
       </p>
       {save.isError && (
         <p className="error" role="alert">

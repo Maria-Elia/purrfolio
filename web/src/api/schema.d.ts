@@ -1184,6 +1184,8 @@ export interface components {
             max_video_upload_mb: number;
             /** Archive Video Grace Days */
             archive_video_grace_days: number;
+            /** Translation Enabled */
+            translation_enabled: boolean;
         };
         /** ReassignIn */
         ReassignIn: {

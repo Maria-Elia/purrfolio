@@ -66,6 +66,7 @@ PUBLIC_KEYS = (
     "max_video_seconds",
     "max_video_upload_mb",
     "archive_video_grace_days",
+    "translation_enabled",
 )
 
 
@@ -160,6 +161,8 @@ class PublicSettingsOut(BaseModel):
     max_video_seconds: int
     max_video_upload_mb: int
     archive_video_grace_days: int
+    # The cat form warns that texts go to the translation provider.
+    translation_enabled: bool
 
 
 @router.get("/public")

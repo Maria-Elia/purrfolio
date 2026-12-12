@@ -3,11 +3,14 @@ import { Link } from "react-router";
 import type { Cat } from "../api/client";
 import { traits } from "../lib/facts";
 import { ageText, drawingOf, firstPhoto } from "../lib/format";
+import { shownText } from "../lib/texts";
 import styles from "../pages/gallery.module.css";
 
 /** `lead`: the first cat, large and with its story. */
 export function CatCard({ cat, lead = false }: { cat: Cat; lead?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // The cat's page says that it's translated and offers the original.
+  const story = lead ? shownText(cat, "description", i18n.language) : null;
   const photo = firstPhoto(cat);
   const drawing = drawingOf(cat);
   const line = [
@@ -32,9 +35,7 @@ export function CatCard({ cat, lead = false }: { cat: Cat; lead?: boolean }) {
       />
       <div>
         <strong>{cat.name}</strong>
-        {lead && cat.description && (
-          <p lang={cat.description_lang ?? undefined}>{cat.description}</p>
-        )}
+        {story && <p lang={story.lang}>{story.text}</p>}
         <span>{line}</span>
         {about && <span className={styles.about}>{about}</span>}
       </div>

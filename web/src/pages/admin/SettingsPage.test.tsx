@@ -50,7 +50,7 @@ const closed = () => waitFor(() => expect(screen.queryByRole("dialog")).toBeNull
 test("every setting of the API can be changed here, with the same limits", () => {
   const registry = [
     ...store.matchAll(/"(\w+)": _setting\(\w+, [\w"]+, (?:_int\((\w+), (\w+)\))?/g),
-  ].filter(([, key]) => !key!.startsWith("translation"));
+  ];
   const number = (text?: string) => (text ? Number(text.replaceAll("_", "")) : undefined);
   const expected = registry.map(([, key, min, max]) => [key, number(min), number(max)]);
   const here = [...FIELDS.operator, ...FIELDS.org].map(({ key, min, max }) => [key, min, max]);
@@ -66,7 +66,21 @@ test("an admin changes the organisation's settings only", async () => {
   ).toHaveLength(4);
   expect(screen.queryByRole("button", { name: /Fotos pro Katze/ })).toBeNull();
   expect(screen.getByText("90 Tage")).toBeVisible();
-  expect(screen.queryByText(/Übersetz/)).toBeNull();
+  expect(screen.getByText("Übersetzung")).toBeVisible();
+  expect(screen.queryByRole("button", { name: /Übersetz/ })).toBeNull();
+});
+
+test("the operator turns translation on and learns what that means", async () => {
+  const calls = await start(OPERATOR);
+  expect(screen.getByText("400.000 Zeichen")).toBeVisible();
+  const sheet = await open(/^Übersetzung/);
+  expect(sheet.getByText(/an DeepL/)).toBeVisible();
+  expect(sheet.queryByText(/Bestehende bleiben/)).toBeNull();
+  await userEvent.click(sheet.getByLabelText("an"));
+  expect(sheet.getByText(/Bestehende bleiben/)).toBeVisible();
+  await userEvent.click(sheet.getByRole("button", { name: "Speichern" }));
+  await closed();
+  expect(puts(calls)).toEqual([["/api/settings/translation_enabled", { value: true }]]);
 });
 
 test("the operator changes all", async () => {

@@ -86,7 +86,10 @@
     "reserved": "Already reserved.",
     "availableFrom": "Can move from {{date}}.",
     "availableSoon": "Can move soon.",
-    "ask": "Ask about {{name}}"
+    "ask": "Ask about {{name}}",
+    "translated": "Translated automatically.",
+    "showOriginal": "Show original",
+    "showTranslation": "Show translation"
   },
   "facts": {
     "matches": "Gets along with",
@@ -518,12 +521,15 @@
       "days": "Days",
       "hours": "Hours",
       "seconds": "Seconds",
-      "mb": "MB"
+      "mb": "MB",
+      "chars": "Characters"
     },
     "toReview": "New cats appear only once you approve them. What is public already stays public.",
     "toAuto": "All cats waiting for approval become public at once.",
     "shorter": "This applies from tonight, also to what is there already.",
-    "invalid": "This value doesn't work. Check it again."
+    "invalid": "This value doesn't work. Check it again.",
+    "toTranslate": "New and changed texts get translated. Existing ones stay as they are until somebody changes them.",
+    "noTranslation": "Texts are no longer translated. What is translated already stays."
   },
   "search": {
     "label": "Search",
@@ -613,7 +619,9 @@
     "adopter_retention_days": "Accounts of adopters",
     "archive_video_grace_days": "Videos in the archive",
     "translation_enabled": "Translation",
-    "translation_monthly_char_cap": "Translated characters per month"
+    "translation_monthly_char_cap": "Translated characters per month",
+    "on": "on",
+    "off": "off"
   },
   "unit": {
     "days_one": "{{count}} day",
@@ -623,7 +631,9 @@
     "seconds_one": "{{count}} second",
     "seconds_other": "{{count}} seconds",
     "mb_one": "{{count}} MB",
-    "mb_other": "{{count}} MB"
+    "mb_other": "{{count}} MB",
+    "chars_one": "{{count, number}} character",
+    "chars_other": "{{count, number}} characters"
   },
   "settingHelp": {
     "publish_mode": "When a cat with all the facts it needs appears in the gallery.",
@@ -635,6 +645,9 @@
     "max_video_seconds": "Longer videos are not accepted.",
     "max_video_upload_mb": "Larger files are not accepted.",
     "adopter_retention_days": "How long after the last visit the account is deleted.",
-    "archive_video_grace_days": "How long videos stay after a cat moves to the archive. Photos always stay."
-  }
+    "archive_video_grace_days": "How long videos stay after a cat moves to the archive. Photos always stay.",
+    "translation_enabled": "Description and nature also appear in the other language. The texts go to DeepL for this.",
+    "translation_monthly_char_cap": "Once the limit is reached, nothing more is translated until next month. You get an email then."
+  },
+  "translationHint": "Texts go to DeepL for translation. Please no names or phone numbers."
 }

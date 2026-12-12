@@ -122,6 +122,12 @@
   }
 }
 
+/* A text field with the line about translation right below it. */
+.text {
+  display: grid;
+  gap: 6px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fold summary svg {
     transition: none;

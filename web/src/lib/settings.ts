@@ -11,17 +11,18 @@ export interface SettingField {
     | "max_video_seconds"
     | "max_video_upload_mb"
     | "adopter_retention_days"
-    | "archive_video_grace_days";
-  kind: "number" | "url" | "publish";
-  unit?: "days" | "hours" | "seconds" | "mb";
+    | "archive_video_grace_days"
+    | "translation_enabled"
+    | "translation_monthly_char_cap";
+  kind: "number" | "url" | "publish" | "switch";
+  unit?: "days" | "hours" | "seconds" | "mb" | "chars";
   min?: number;
   max?: number;
   /** Fewer days delete things that exist already. */
   deletes?: boolean;
 }
 
-/** What can be changed in the app. Limits as in the API (settings_store.py).
- * The translation settings follow together with the translation. */
+/** What can be changed in the app. Limits as in the API (settings_store.py). */
 export const SETTINGS: Record<"org" | "operator", readonly SettingField[]> = {
   org: [
     { key: "publish_mode", kind: "publish" },
@@ -50,6 +51,14 @@ export const SETTINGS: Record<"org" | "operator", readonly SettingField[]> = {
       max: 365,
       deletes: true,
     },
+    { key: "translation_enabled", kind: "switch" },
+    {
+      key: "translation_monthly_char_cap",
+      kind: "number",
+      unit: "chars",
+      min: 0,
+      max: 10_000_000,
+    },
   ],
 };
 
@@ -57,6 +66,7 @@ export const SETTINGS: Record<"org" | "operator", readonly SettingField[]> = {
 export function settingValue(t: TFunction, field: SettingField, value: unknown): string {
   if (value === null || value === undefined) return t("history.empty");
   if (field.kind === "publish") return t(value === "review" ? "setting.review" : "setting.auto");
+  if (field.kind === "switch") return t(value === true ? "setting.on" : "setting.off");
   if (field.unit) return t(`unit.${field.unit}`, { count: Number(value) });
   return String(value);
 }

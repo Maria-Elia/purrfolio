@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { CAT, ME } from "../test/data";
 import { mockApi, renderApp } from "../test/utils";
@@ -95,4 +96,33 @@ test("shows the chosen drawing only until there is a photo", async () => {
   renderApp(PATH);
   expect(await screen.findByRole("img", { name: "Foto von Luna" })).toBeVisible();
   expect(screen.queryByRole("img", { name })).toBeNull();
+});
+
+test("a text in the other language is shown translated, the original a tap away", async () => {
+  mockApi({
+    [API]: {
+      ...CAT,
+      description: "Luna was found at the harbour.",
+      description_lang: "en",
+      description_translation: "Luna wurde am Hafen gefunden.",
+    },
+  });
+  renderApp(PATH);
+  expect(await screen.findByText("Luna wurde am Hafen gefunden.")).toHaveAttribute("lang", "de");
+  expect(screen.getByText(/Automatisch übersetzt\./)).toBeVisible();
+
+  await userEvent.click(screen.getByRole("button", { name: "Original zeigen" }));
+  expect(screen.getByText("Luna was found at the harbour.")).toHaveAttribute("lang", "en");
+  expect(screen.queryByText(/Automatisch übersetzt\./)).toBeNull();
+
+  await userEvent.click(screen.getByRole("button", { name: "Übersetzung zeigen" }));
+  expect(screen.getByText("Luna wurde am Hafen gefunden.")).toBeVisible();
+});
+
+test("a text without translation is shown as written", async () => {
+  mockApi({ [API]: { ...CAT, description: "Found at the harbour.", description_lang: "en" } });
+  renderApp(PATH);
+  expect(await screen.findByText("Found at the harbour.")).toHaveAttribute("lang", "en");
+  expect(screen.queryByText(/übersetzt/)).toBeNull();
+  expect(screen.queryByRole("button", { name: /Original/ })).toBeNull();
 });

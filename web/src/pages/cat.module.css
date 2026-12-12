@@ -61,6 +61,36 @@
   color: var(--ink-soft);
 }
 
+.translated {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+/* A quiet text button: ink and semibold, like a link in the text. */
+.translated button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out);
+}
+
+.translated button:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .translated button {
+    transition: none;
+  }
+}
+
 .text {
   max-width: 65ch;
   margin-top: 16px;

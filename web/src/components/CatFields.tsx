@@ -5,6 +5,7 @@ import { currentLanguage } from "../i18n";
 import { todayIso } from "../lib/birth";
 import { defaultOf, FIELDS, optionText, type Field, type FieldKey } from "../lib/catFields";
 import styles from "./catForm.module.css";
+import { useTranslationHint } from "./TranslationHint";
 
 /** The questions that are folded away at first. */
 export const GROUPS = {
@@ -57,6 +58,7 @@ export function FieldGrid({ keys }: { keys: FieldKey[] }) {
 function FieldInput({ field }: { field: Field }) {
   const { t } = useTranslation();
   const { data: settings } = usePublicSettings();
+  const { describedBy, hint } = useTranslationHint();
   const { key, kind, maxLength } = field;
   const label = <Question text={t(`field.${key}`)} field={key} />;
   const name = `${key}.value`;
@@ -71,10 +73,18 @@ function FieldInput({ field }: { field: Field }) {
       );
     case "longtext":
       return (
-        <label className={`field ${styles.wide}`}>
-          {label}
-          <textarea name={name} rows={3} maxLength={maxLength} />
-        </label>
+        <div className={`${styles.wide} ${styles.text}`}>
+          <label className="field">
+            {label}
+            <textarea
+              name={name}
+              rows={3}
+              maxLength={maxLength}
+              aria-describedby={field.hasLanguage ? describedBy : undefined}
+            />
+          </label>
+          {field.hasLanguage && hint}
+        </div>
       );
     case "date":
       return (

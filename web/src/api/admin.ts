@@ -148,7 +148,7 @@ export function useSettings() {
 export function useSaveSetting(key: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (value: string | number | null) =>
+    mutationFn: (value: string | number | boolean | null) =>
       unwrap(client.PUT("/api/settings/{key}", { params: { path: { key } }, body: { value } })),
     onSuccess: async () => {
       // "settings" is what everybody sees. The publish mode also decides which cats are public.

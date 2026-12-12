@@ -86,7 +86,10 @@
     "reserved": "Schon reserviert.",
     "availableFrom": "Kann ab {{date}} umziehen.",
     "availableSoon": "Kann bald umziehen.",
-    "ask": "Frag nach {{name}}"
+    "ask": "Frag nach {{name}}",
+    "translated": "Automatisch übersetzt.",
+    "showOriginal": "Original zeigen",
+    "showTranslation": "Übersetzung zeigen"
   },
   "facts": {
     "matches": "Passt zu",
@@ -518,12 +521,15 @@
       "days": "Tage",
       "hours": "Stunden",
       "seconds": "Sekunden",
-      "mb": "MB"
+      "mb": "MB",
+      "chars": "Zeichen"
     },
     "toReview": "Neue Katzen erscheinen erst, wenn ihr sie freigebt. Was schon öffentlich ist, bleibt es.",
     "toAuto": "Alle Katzen, die auf Freigabe warten, werden sofort öffentlich.",
     "shorter": "Das gilt ab heute Nacht, auch für das, was es schon gibt.",
-    "invalid": "Dieser Wert geht nicht. Prüf ihn noch mal."
+    "invalid": "Dieser Wert geht nicht. Prüf ihn noch mal.",
+    "toTranslate": "Neue und geänderte Texte werden übersetzt. Bestehende bleiben, wie sie sind, bis sie jemand ändert.",
+    "noTranslation": "Texte werden nicht mehr übersetzt. Was schon übersetzt ist, bleibt."
   },
   "search": {
     "label": "Suchen",
@@ -613,7 +619,9 @@
     "adopter_retention_days": "Konten von Interessierten",
     "archive_video_grace_days": "Videos im Archiv",
     "translation_enabled": "Übersetzung",
-    "translation_monthly_char_cap": "Übersetzte Zeichen im Monat"
+    "translation_monthly_char_cap": "Übersetzte Zeichen im Monat",
+    "on": "an",
+    "off": "aus"
   },
   "unit": {
     "days_one": "{{count}} Tag",
@@ -623,7 +631,9 @@
     "seconds_one": "{{count}} Sekunde",
     "seconds_other": "{{count}} Sekunden",
     "mb_one": "{{count}} MB",
-    "mb_other": "{{count}} MB"
+    "mb_other": "{{count}} MB",
+    "chars_one": "{{count, number}} Zeichen",
+    "chars_other": "{{count, number}} Zeichen"
   },
   "settingHelp": {
     "publish_mode": "Wann eine Katze mit allen nötigen Angaben in der Galerie erscheint.",
@@ -635,6 +645,9 @@
     "max_video_seconds": "Längere Videos werden nicht angenommen.",
     "max_video_upload_mb": "Größere Dateien werden nicht angenommen.",
     "adopter_retention_days": "So lange nach dem letzten Besuch wird das Konto gelöscht.",
-    "archive_video_grace_days": "So lange bleiben Videos, nachdem eine Katze ins Archiv kam. Fotos bleiben immer."
-  }
+    "archive_video_grace_days": "So lange bleiben Videos, nachdem eine Katze ins Archiv kam. Fotos bleiben immer.",
+    "translation_enabled": "Beschreibung und Wesen erscheinen auch in der anderen Sprache. Die Texte gehen dafür an DeepL.",
+    "translation_monthly_char_cap": "Ist die Grenze erreicht, wird bis zum nächsten Monat nichts mehr übersetzt. Du bekommst dann eine E-Mail."
+  },
+  "translationHint": "Texte gehen zur Übersetzung an DeepL. Bitte keine Namen oder Telefonnummern."
 }

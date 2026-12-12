@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import type { Cat } from "../api/client";
@@ -10,6 +11,7 @@ import { Skeleton } from "../components/Skeleton";
 import { WaveEdge } from "../components/WaveEdge";
 import { factGroups, summary } from "../lib/facts";
 import { drawingOf } from "../lib/format";
+import { hasTranslation, shownText } from "../lib/texts";
 import styles from "./cat.module.css";
 
 export default function CatPage() {
@@ -24,7 +26,9 @@ export default function CatPage() {
 }
 
 function CatProfile({ cat }: { cat: Cat }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+  const [original, setOriginal] = useState(false);
   const me = useMe();
   const mayAsk = !me.data || me.data.role === "adopter";
   const media = cat.media.filter((item) => item.full_url);
@@ -68,14 +72,22 @@ function CatProfile({ cat }: { cat: Cat }) {
       <main className={styles.main}>
         <h1>{cat.name}</h1>
         <p className={styles.summary}>{summary(t, cat)}</p>
-        {cat.description && (
-          <p className={styles.text} lang={cat.description_lang ?? undefined}>
-            {cat.description}
-          </p>
-        )}
-        {cat.personality && (
-          <p className={styles.text} lang={cat.personality_lang ?? undefined}>
-            {cat.personality}
+        {(["description", "personality"] as const).map((field) => {
+          const shown = shownText(cat, field, language, original);
+          return (
+            shown && (
+              <p key={field} className={styles.text} lang={shown.lang}>
+                {shown.text}
+              </p>
+            )
+          );
+        })}
+        {hasTranslation(cat, language) && (
+          <p className={styles.translated}>
+            {original ? null : `${t("cat.translated")} `}
+            <button type="button" onClick={() => setOriginal(!original)}>
+              {t(original ? "cat.showTranslation" : "cat.showOriginal")}
+            </button>
           </p>
         )}
         {factGroups(t, cat).map((group) => (
