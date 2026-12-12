@@ -5,29 +5,25 @@
   hyphens: auto;
 }
 
-.text > * + * {
-  margin-top: 12px;
+.text > * + *,
+.text section > * + * {
+  margin-top: 10px;
 }
 
 .text h1 {
   margin-bottom: 20px;
 }
 
+.text > section {
+  margin-top: 36px;
+}
+
 .text h2 {
-  margin-top: 40px;
+  font-size: 1.15rem;
 }
 
-.text h3 {
-  margin-top: 24px;
-  font-size: 1.05rem;
-}
-
-.text h2 + h3 {
-  margin-top: 16px;
-}
-
-.text h3 + p {
-  margin-top: 4px;
+.text > section + p {
+  margin-top: 36px;
 }
 
 .text ul {

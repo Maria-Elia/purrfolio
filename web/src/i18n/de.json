@@ -30,90 +30,108 @@
     "admin": "Admin"
   },
   "privacyPage": {
-    "title": "Datenschutz",
-    "intro": "{{org}} betreibt diese App. Hier steht, welche Daten sie speichert, wozu und wie lange.",
-    "who": {
-      "title": "Wer verantwortlich ist",
-      "text": "Verantwortlich für die Daten in dieser App ist:",
-      "contact": "Fragen zum Datenschutz an"
+    "title": "Datenschutz\u00aderklärung",
+    "intro": "Diese Datenschutzerklärung informiert Sie gemäß Art. 13 DSGVO über Art, Umfang und Zweck der Verarbeitung personenbezogener Daten bei der Nutzung der Web-Anwendung „Purrfolio“ (nachfolgend „App“), die {{org}} zur Vermittlung von Katzen betreibt.",
+    "asOf": "Stand: Dezember 2026",
+    "controller": {
+      "title": "Verantwortlicher",
+      "text": "Verantwortlicher im Sinne von Art. 4 Nr. 7 DSGVO ist:",
+      "email": "E-Mail:"
     },
-    "collect": {
-      "title": "Was wir speichern und warum"
+    "hosting": {
+      "title": "Bereitstellung der App und Server-Logfiles",
+      "data": "Bei jedem Aufruf der App verarbeitet unser Server automatisch die IP-Adresse des anfragenden Geräts, Datum und Uhrzeit des Zugriffs, die aufgerufene Adresse sowie den HTTP-Statuscode.",
+      "basis": "Die Verarbeitung ist erforderlich, um die App auszuliefern, ihre Stabilität und Sicherheit zu gewährleisten und Missbrauch, etwa wiederholte fehlgeschlagene Anmeldeversuche, abzuwehren. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse liegt in einem sicheren und störungsfreien Betrieb. Die Logfiles werden nach 14 Tagen gelöscht."
     },
-    "visit": {
-      "title": "Wenn du die App besuchst",
-      "text": "Der Server notiert deine IP-Adresse, die Zeit, die aufgerufene Seite und deinen Browser. Das brauchen wir, um die App sicher zu betreiben und Missbrauch abzuwehren, etwa zu viele Anmeldeversuche. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO)."
+    "account": {
+      "title": "Anmeldung und Benutzerkonto",
+      "data": "Die App verwendet keine Passwörter. Zur Anmeldung geben Sie Ihre E-Mail-Adresse an. Wir senden Ihnen einen Einmalcode, der zehn Minuten gültig ist und ausschließlich in gehashter Form gespeichert wird. Nach erfolgreicher Anmeldung wird eine Sitzung angelegt und ein Sitzungs-Cookie gesetzt. Gespeichert werden Ihre E-Mail-Adresse, optional Ihr Name, Ihre Spracheinstellung sowie die Zeitpunkte der Anmeldung und der letzten Aktivität.",
+      "basis": "Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da die Verarbeitung zur Bereitstellung der von Ihnen angeforderten Funktionen erforderlich ist."
     },
-    "login": {
-      "title": "Wenn du dich anmeldest",
-      "text": "Du bekommst einen Code an deine E-Mail-Adresse. Wir speichern die Adresse und den Code, den Code nur verschlüsselt und für 10 Minuten. Nach der Anmeldung hält ein Cookie dich angemeldet. Rechtsgrundlage ist die Nutzung der App, um die du bittest (Art. 6 Abs. 1 lit. b DSGVO)."
-    },
-    "ask": {
-      "title": "Wenn du nach einer Katze fragst",
-      "text": "Wir speichern deinen Namen, deine E-Mail-Adresse, deine Nachrichten und deine Sprache. Die Retter:innen der Katze und das Team von {{org}} lesen deine Fragen und antworten dir. Über neue Antworten bekommst du eine E-Mail. Rechtsgrundlage ist die Anbahnung einer Adoption auf deine Anfrage (Art. 6 Abs. 1 lit. b DSGVO)."
+    "inquiries": {
+      "title": "Anfragen zu einzelnen Katzen",
+      "data": "Über die App können Sie Fragen zu einer Katze stellen. Dabei verarbeiten wir Ihren Namen, Ihre E-Mail-Adresse, den Inhalt und Zeitpunkt Ihrer Nachrichten sowie Ihre Spracheinstellung. Ihre Nachrichten sind für die für die Katze zuständigen Tierschützer:innen und für die Administrator:innen von {{org}} sichtbar. Über neue Antworten werden Sie per E-Mail benachrichtigt.",
+      "basis": "Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Durchführung vorvertraglicher Maßnahmen im Hinblick auf eine Adoption, die auf Ihre Anfrage erfolgen)."
     },
     "team": {
-      "title": "Wenn du für {{org}} Katzen betreust",
-      "text": "Wir speichern deinen Namen, deine E-Mail-Adresse, deine Katzen und wer was an welcher Katze geändert hat. So weiß das Team, wer für eine Katze zuständig ist. Rechtsgrundlage ist unser berechtigtes Interesse an einer geordneten Vermittlung (Art. 6 Abs. 1 lit. f DSGVO)."
+      "title": "Konten von Tierschützer:innen und Administrator:innen",
+      "data": "Für Personen, die für {{org}} Katzenprofile pflegen, verarbeiten wir Name, E-Mail-Adresse, Rolle und die zugeordneten Katzen. Zusätzlich führen wir ein Änderungsprotokoll, aus dem hervorgeht, wer wann welche Angaben zu einer Katze oder zu Zugängen geändert hat.",
+      "basis": "Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse besteht in einer nachvollziehbaren und geordneten Organisation der Vermittlungsarbeit."
+    },
+    "mail": {
+      "title": "E-Mail-Versand",
+      "data": "Anmeldecodes, Einladungen, Benachrichtigungen über neue Nachrichten und Erinnerungen vor der automatischen Löschung eines Kontos versenden wir über einen E-Mail-Dienstleister (siehe „Empfänger und Auftragsverarbeiter“). Verarbeitet werden E-Mail-Adresse, Name und der Inhalt der jeweiligen Nachricht.",
+      "basis": "Die Rechtsgrundlage richtet sich nach dem jeweiligen Vorgang (Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO). Werbe-E-Mails versenden wir nicht."
     },
     "media": {
       "title": "Fotos und Videos",
-      "text": "Fotos und Videos zeigen die Katzen. Ortsangaben in den Dateien entfernt die App beim Hochladen."
+      "data": "Hochgeladene Fotos und Videos zeigen die zu vermittelnden Tiere. In den Dateien eingebettete Metadaten, insbesondere Standortangaben (GPS), werden bei der Verarbeitung entfernt. Die ursprünglich hochgeladenen Dateien werden nach der Verarbeitung gelöscht."
     },
-    "keep": {
-      "title": "Wie lange wir Daten behalten",
-      "adopters_one": "Konten von Interessierten löschen sich {{count}} Tag nach der letzten Aktivität von selbst. 7 Tage vorher kommt eine Erinnerung per E-Mail.",
-      "adopters_other": "Konten von Interessierten löschen sich {{count}} Tage nach der letzten Aktivität von selbst. 7 Tage vorher kommt eine Erinnerung per E-Mail.",
-      "team": "Endet der Zugang von Retter:innen, entfernen wir Name und E-Mail-Adresse. Die Katzen bleiben in der App.",
-      "logs": "Einträge des Servers löschen sich nach 14 Tagen.",
-      "backups": "Verschlüsselte Sicherungskopien werden nach etwa 3 Monaten überschrieben."
+    "translation": {
+      "title": "Automatische Übersetzung",
+      "data": "Beschreibungen der Katzen werden zur automatischen Übersetzung an die DeepL SE, Maarweg 165, 50825 Köln, übermittelt. Übermittelt werden ausschließlich die Texte zu den Tieren. Personenbezogene Daten sind darin nicht vorgesehen.",
+      "basis": "Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse liegt darin, Interessierten die Beschreibungen in ihrer Sprache anzubieten."
     },
-    "recipients": {
-      "title": "Wer die Daten bekommt",
-      "text": "Diese Dienstleister verarbeiten Daten in unserem Auftrag und nach unseren Weisungen (Art. 28 DSGVO):",
-      "deepl": "Die Beschreibungen der Katzen gehen zur Übersetzung an DeepL SE in Köln. Sie enthalten keine Daten über Personen.",
-      "none": "Wir verkaufen keine Daten und zeigen keine Werbung.",
-      "noStatistics": "Wir messen nicht, wer was ansieht."
+    "statistics": {
+      "title": "Reichweitenmessung",
+      "plausible": "Sofern Sie eingewilligt haben, setzen wir den Webanalysedienst Plausible Analytics der Plausible Insights OÜ, Västriku tn 2, 50403 Tartu, Estland, ein. Erfasst werden die aufgerufenen Seiten, die verweisende Seite (Referrer), Browser, Betriebssystem, Gerätetyp und Land. Plausible setzt keine Cookies und speichert keine IP-Adressen. Aus IP-Adresse und Browserkennung wird lediglich eine täglich wechselnde, nicht rückrechenbare Kennung gebildet. Die Daten werden auf Servern in der EU verarbeitet. Mit dem Anbieter besteht ein Vertrag über Auftragsverarbeitung gemäß Art. 28 DSGVO.",
+      "umami": "Sofern Sie eingewilligt haben, setzen wir die Open-Source-Software Umami ein, die auf unserem eigenen Server betrieben wird. Erfasst werden die aufgerufenen Seiten, die verweisende Seite (Referrer), Browser, Betriebssystem, Gerätetyp und Land. Umami setzt keine Cookies und speichert keine IP-Adressen. Aus IP-Adresse und Browserkennung wird eine monatlich wechselnde, nicht rückrechenbare Kennung gebildet. Eine Übermittlung an Dritte findet nicht statt.",
+      "basis": "Rechtsgrundlage ist Ihre Einwilligung gemäß Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG. Ohne Einwilligung wird das Analyseskript nicht geladen. Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, über den Link „Statistik“ am Ende jeder Seite oder an dieser Stelle.",
+      "allowed": "Aktueller Status: Einwilligung erteilt.",
+      "refused": "Aktueller Status: Einwilligung abgelehnt.",
+      "unasked": "Aktueller Status: noch keine Entscheidung.",
+      "change": "Einstellung ändern"
     },
     "storage": {
-      "title": "Cookies und Speicher im Browser",
-      "text": "Die App legt in deinem Browser nur ab, was sie zum Funktionieren braucht:",
-      "cookie_one": "ein Cookie, das dich angemeldet hält, bis du dich abmeldest, höchstens {{count}} Tag",
-      "cookie_other": "ein Cookie, das dich angemeldet hält, bis du dich abmeldest, höchstens {{count}} Tage",
-      "language": "deine gewählte Sprache",
-      "draft": "den Entwurf deiner Frage, bis du den Tab schließt",
-      "offline": "eine Kopie der App, damit sie schnell lädt",
-      "basis": "Dafür braucht es keine Einwilligung (§ 25 Abs. 2 Nr. 2 TDDDG). Es gibt keine Cookies für Statistik oder Werbung und keine Inhalte von anderen Websites. Die Schriften liegen auf unserem Server.",
-      "consent": "deine Antwort auf die Frage nach der Statistik"
+      "title": "Cookies und Speicherung im Endgerät",
+      "text": "Die App speichert folgende Informationen in Ihrem Endgerät:",
+      "cookie_one": "ein Sitzungs-Cookie zur Aufrechterhaltung der Anmeldung (Laufzeit bis zur Abmeldung, höchstens {{count}} Tag),",
+      "cookie_other": "ein Sitzungs-Cookie zur Aufrechterhaltung der Anmeldung (Laufzeit bis zur Abmeldung, höchstens {{count}} Tage),",
+      "language": "die gewählte Sprache (Local Storage),",
+      "draft": "den Entwurf einer begonnenen Nachricht bis zum Schließen des Tabs (Session Storage),",
+      "offline": "eine zwischengespeicherte Kopie der Anwendungsdateien (Service Worker), damit die App schnell lädt,",
+      "consent": "Ihre Entscheidung zur Reichweitenmessung (Local Storage).",
+      "basis": "Diese Speicherungen sind unbedingt erforderlich, um die von Ihnen ausdrücklich gewünschten Funktionen bereitzustellen. Eine Einwilligung ist hierfür nach § 25 Abs. 2 Nr. 2 TDDDG nicht erforderlich. Die anschließende Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO. Cookies zu Werbe- oder Trackingzwecken und Inhalte von Drittanbietern werden nicht eingesetzt. Schriftarten werden vom eigenen Server geladen."
+    },
+    "recipients": {
+      "title": "Empfänger und Auftragsverarbeiter",
+      "text": "Wir setzen folgende Dienstleister ein, die personenbezogene Daten in unserem Auftrag und nach unseren Weisungen verarbeiten. Mit ihnen bestehen Verträge über Auftragsverarbeitung gemäß Art. 28 DSGVO:",
+      "thirdCountry": "Soweit ein Dienstleister seinen Sitz außerhalb der EU bzw. des EWR hat, ist dies oben angegeben. Die Übermittlung erfolgt dann auf Grundlage eines Angemessenheitsbeschlusses der Europäischen Kommission (etwa des EU-US Data Privacy Framework) oder geeigneter Garantien nach Art. 46 DSGVO, insbesondere Standardvertragsklauseln.",
+      "none": "Eine Weitergabe an sonstige Dritte, ein Verkauf von Daten oder eine Nutzung zu Werbezwecken findet nicht statt."
+    },
+    "retention": {
+      "title": "Speicherdauer",
+      "text": "Wir speichern personenbezogene Daten nur so lange, wie es für den jeweiligen Zweck erforderlich ist:",
+      "adopters_one": "Konten von Interessierten werden {{count}} Tag nach der letzten Aktivität automatisch gelöscht. Sieben Tage zuvor erhalten Sie eine Erinnerung per E-Mail.",
+      "adopters_other": "Konten von Interessierten werden {{count}} Tage nach der letzten Aktivität automatisch gelöscht. Sieben Tage zuvor erhalten Sie eine Erinnerung per E-Mail.",
+      "team": "Endet der Zugang von Tierschützer:innen, werden Name und E-Mail-Adresse anonymisiert. Die Tierprofile bleiben erhalten.",
+      "logs": "Server-Logfiles werden nach 14 Tagen gelöscht.",
+      "backups": "Verschlüsselte Datensicherungen werden nach spätestens etwa drei Monaten überschrieben.",
+      "self": "Sie können Ihr Konto jederzeit selbst löschen."
     },
     "rights": {
-      "title": "Deine Rechte",
-      "text": "Du kannst Auskunft über deine Daten verlangen und sie berichtigen, löschen oder einschränken lassen (Art. 15 bis 18 DSGVO). Du kannst deine Daten mitnehmen (Art. 20 DSGVO) und einer Verarbeitung aus berechtigtem Interesse widersprechen (Art. 21 DSGVO).",
-      "app": "Vieles geht direkt in der App: Dort kannst du deine Daten herunterladen und dein Konto löschen.",
+      "title": "Ihre Rechte",
+      "text": "Sie haben nach Maßgabe der gesetzlichen Bestimmungen das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO), Einschränkung der Verarbeitung (Art. 18 DSGVO) und Datenübertragbarkeit (Art. 20 DSGVO).",
+      "withdraw": "Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3 DSGVO). Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt davon unberührt.",
+      "app": "In Ihrem Konto können Sie Ihre Daten als Datei herunterladen und Ihr Konto löschen.",
       "account": "Zum Konto",
-      "contact": "Für alles andere schreib an",
-      "complaint": "Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel in deinem Bundesland.",
-      "withdrawTitle": "Widerruf deiner Einwilligung",
-      "withdraw": "Eine Einwilligung kannst du jederzeit für die Zukunft widerrufen, so einfach, wie du sie gegeben hast. Was bis dahin geschehen ist, bleibt rechtmäßig (Art. 7 Abs. 3 DSGVO).",
-      "objectTitle": "Widerspruchsrecht (Art. 21 DSGVO)",
-      "object": "Verarbeiten wir Daten aus berechtigtem Interesse (Art. 6 Abs. 1 lit. f DSGVO), kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen. Wir verarbeiten deine Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen, die deine Interessen überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen. Für Werbung nutzen wir deine Daten nicht."
+      "contact": "Zur Ausübung Ihrer Rechte genügt eine Nachricht an:",
+      "complaint": "Unbeschadet anderweitiger Rechtsbehelfe steht Ihnen ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu, insbesondere in dem Mitgliedstaat Ihres gewöhnlichen Aufenthalts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes (Art. 77 DSGVO)."
     },
-    "must": {
-      "title": "Musst du Daten angeben?",
-      "text": "Nein. Die Katzen kannst du ohne Konto ansehen. Nur zum Anmelden und Fragen brauchen wir deine E-Mail-Adresse. Es gibt keine automatisierten Entscheidungen über dich."
+    "object": {
+      "title": "Widerspruchsrecht nach Art. 21 DSGVO",
+      "text": "Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeiten, haben Sie das Recht, aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit Widerspruch gegen diese Verarbeitung einzulegen. Wir verarbeiten die Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe für die Verarbeitung nachweisen, die Ihre Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen."
     },
-    "website": "Für die Website von {{org}} gilt deren eigene Datenschutzerklärung.",
-    "websiteLink": "Zur Datenschutzerklärung der Website",
-    "statistics": {
-      "title": "Statistik",
-      "plausible": "Mit deiner Einwilligung zählen wir mit Plausible Analytics, wie die App genutzt wird: aufgerufene Seiten, die Seite, von der du kommst, Browser, Betriebssystem, Gerätetyp und Land. Plausible setzt keine Cookies und speichert keine IP-Adressen. Aus IP-Adresse und Browser bildet es nur einen täglich wechselnden, nicht umkehrbaren Wert, um Besuche zu zählen. Die Zahlen lassen sich danach niemandem zuordnen. Anbieter ist die Plausible Insights OÜ, Västriku tn 2, 50403 Tartu, Estland. Die Daten liegen auf Servern in der EU, Plausible verarbeitet sie in unserem Auftrag (Art. 28 DSGVO).",
-      "umami": "Mit deiner Einwilligung zählen wir mit Umami, wie die App genutzt wird: aufgerufene Seiten, die Seite, von der du kommst, Browser, Betriebssystem, Gerätetyp und Land. Umami läuft auf unserem eigenen Server, die Daten gehen an niemanden sonst. Umami setzt keine Cookies und speichert keine IP-Adressen. Aus IP-Adresse und Browser bildet es einen nicht umkehrbaren Wert, um Besuche zu zählen. Dieser Wert wechselt jeden Monat, danach lassen sich die Zahlen niemandem zuordnen.",
-      "basis": "Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG). Ohne sie lädt die App die Statistik gar nicht erst.",
-      "allowed": "Du hast die Statistik erlaubt.",
-      "refused": "Du hast die Statistik abgelehnt.",
-      "unasked": "Du hast noch nicht entschieden.",
-      "change": "Wahl ändern"
-    }
+    "obligation": {
+      "title": "Pflicht zur Bereitstellung und automatisierte Entscheidungen",
+      "text": "Die Bereitstellung personenbezogener Daten ist weder gesetzlich noch vertraglich vorgeschrieben. Die Katzenprofile können ohne Angabe von Daten aufgerufen werden. Ohne Angabe einer E-Mail-Adresse sind jedoch keine Anmeldung und keine Anfrage möglich. Eine automatisierte Entscheidungsfindung einschließlich Profiling (Art. 22 DSGVO) findet nicht statt."
+    },
+    "tls": {
+      "title": "SSL- bzw. TLS-Verschlüsselung",
+      "text": "Die App wird ausschließlich über eine verschlüsselte Verbindung (HTTPS) ausgeliefert."
+    },
+    "website": "Für die Website von {{org}} gilt eine eigene Datenschutzerklärung.",
+    "websiteLink": "Zur Datenschutzerklärung der Website"
   },
   "footer": {
     "impressum": "Impressum",

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { usePublicSettings } from "../api/queries";
@@ -7,146 +8,202 @@ import { Loading } from "../components/Loading";
 import { Skeleton } from "../components/Skeleton";
 import styles from "./privacy.module.css";
 
+interface Section {
+  key: string;
+  body: ReactNode;
+}
+
 /**
- * The app's privacy notice (GDPR Art. 13). The facts come from the installation:
- * who is responsible, which services receive data, how long things are kept.
+ * The app's privacy policy (GDPR Art. 13). The facts come from the installation:
+ * who is responsible, which services receive data, how long things are kept,
+ * and whether translation and statistics are on.
  */
 export default function PrivacyPage() {
   const { t } = useTranslation();
   const query = usePublicSettings();
+  const { allowed } = useConsent();
   const s = query.data;
   const org = s?.org_name;
-  const { allowed } = useConsent();
-  const choice = allowed === null ? "unasked" : allowed ? "allowed" : "refused";
-  return (
-    <Page title={t("privacyPage.title")} back>
-      <Loading query={query} outline={<Skeleton shape="lines" />} />
-      {s && (
-        <article className={styles.text}>
-          <h1>{t("privacyPage.title")}</h1>
-          <p>{t("privacyPage.intro", { org })}</p>
+  const p = (key: string, values: Record<string, unknown> = {}) => t(`privacyPage.${key}`, values);
+  const mail = s?.privacy_email && (
+    <a className={styles.mail} href={`mailto:${s.privacy_email}`}>
+      {s.privacy_email}
+    </a>
+  );
 
-          <h2>{t("privacyPage.who.title")}</h2>
-          <p>{t("privacyPage.who.text")}</p>
-          <address>
-            {org}
-            {s.org_address?.split(",").map((line) => (
-              <span key={line}>{line.trim()}</span>
-            ))}
-          </address>
-          {s.privacy_email && (
-            <p>
-              {t("privacyPage.who.contact")}{" "}
-              <a className={styles.mail} href={`mailto:${s.privacy_email}`}>
-                {s.privacy_email}
-              </a>
-            </p>
-          )}
-          {s.impressum_url && (
-            <p>
-              <a className="link" href={s.impressum_url}>
-                {t("footer.impressum")}
-              </a>
-            </p>
-          )}
-
-          <h2>{t("privacyPage.collect.title")}</h2>
-          <h3>{t("privacyPage.visit.title")}</h3>
-          <p>{t("privacyPage.visit.text")}</p>
-          <h3>{t("privacyPage.login.title")}</h3>
-          <p>{t("privacyPage.login.text")}</p>
-          <h3>{t("privacyPage.ask.title")}</h3>
-          <p>{t("privacyPage.ask.text", { org })}</p>
-          <h3>{t("privacyPage.team.title", { org })}</h3>
-          <p>{t("privacyPage.team.text")}</p>
-          <h3>{t("privacyPage.media.title")}</h3>
-          <p>{t("privacyPage.media.text")}</p>
-
-          <h2>{t("privacyPage.keep.title")}</h2>
-          <ul>
-            <li>{t("privacyPage.keep.adopters", { count: s.adopter_retention_days })}</li>
-            <li>{t("privacyPage.keep.team")}</li>
-            <li>{t("privacyPage.keep.logs")}</li>
-            <li>{t("privacyPage.keep.backups")}</li>
-          </ul>
-
-          <h2>{t("privacyPage.recipients.title")}</h2>
-          {s.processors.length > 0 && (
+  const sections: (Section | false)[] = s
+    ? [
+        {
+          key: "controller",
+          body: (
             <>
-              <p>{t("privacyPage.recipients.text")}</p>
-              <ul>
-                {s.processors.map((line) => (
-                  <li key={line}>{line}</li>
+              <p>{p("controller.text")}</p>
+              <address>
+                {org}
+                {s.org_address?.split(",").map((line) => (
+                  <span key={line}>{line.trim()}</span>
                 ))}
-              </ul>
+                {mail && (
+                  <span>
+                    {p("controller.email")} {mail}
+                  </span>
+                )}
+              </address>
+              {s.impressum_url && (
+                <p>
+                  <a className="link" href={s.impressum_url}>
+                    {t("footer.impressum")}
+                  </a>
+                </p>
+              )}
             </>
-          )}
-          {s.translates && <p>{t("privacyPage.recipients.deepl")}</p>}
-          <p>
-            {t("privacyPage.recipients.none")}
-            {!s.analytics && <> {t("privacyPage.recipients.noStatistics")}</>}
-          </p>
-
-          {s.analytics && (
+          ),
+        },
+        { key: "hosting", body: <DataAndBasis p={p} name="hosting" /> },
+        { key: "account", body: <DataAndBasis p={p} name="account" /> },
+        { key: "inquiries", body: <DataAndBasis p={p} name="inquiries" org={org} /> },
+        { key: "team", body: <DataAndBasis p={p} name="team" org={org} /> },
+        { key: "mail", body: <DataAndBasis p={p} name="mail" /> },
+        { key: "media", body: <p>{p("media.data")}</p> },
+        s.translates && { key: "translation", body: <DataAndBasis p={p} name="translation" /> },
+        !!s.analytics && {
+          key: "statistics",
+          body: (
             <>
-              <h2>{t("privacyPage.statistics.title")}</h2>
-              <p>{t(`privacyPage.statistics.${s.analytics.provider}`)}</p>
-              <p>{t("privacyPage.statistics.basis")}</p>
+              <p>{p(`statistics.${s.analytics.provider}`)}</p>
+              <p>{p("statistics.basis")}</p>
               <p>
-                {t(`privacyPage.statistics.${choice}`)}{" "}
+                {p(`statistics.${allowed === null ? "unasked" : allowed ? "allowed" : "refused"}`)}{" "}
                 <button type="button" className={styles.inline} onClick={askAgain}>
-                  {t("privacyPage.statistics.change")}
+                  {p("statistics.change")}
                 </button>
               </p>
             </>
-          )}
+          ),
+        },
+        {
+          key: "storage",
+          body: (
+            <>
+              <p>{p("storage.text")}</p>
+              <ul>
+                <li>{p("storage.cookie", { count: s.session_days })}</li>
+                <li>{p("storage.language")}</li>
+                <li>{p("storage.draft")}</li>
+                <li>{p("storage.offline")}</li>
+                {s.analytics && <li>{p("storage.consent")}</li>}
+              </ul>
+              <p>{p("storage.basis")}</p>
+            </>
+          ),
+        },
+        {
+          key: "recipients",
+          body: (
+            <>
+              {s.processors.length > 0 && (
+                <>
+                  <p>{p("recipients.text")}</p>
+                  <ul>
+                    {s.processors.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                  <p>{p("recipients.thirdCountry")}</p>
+                </>
+              )}
+              <p>{p("recipients.none")}</p>
+            </>
+          ),
+        },
+        {
+          key: "retention",
+          body: (
+            <>
+              <p>{p("retention.text")}</p>
+              <ul>
+                <li>{p("retention.adopters", { count: s.adopter_retention_days })}</li>
+                <li>{p("retention.team")}</li>
+                <li>{p("retention.logs")}</li>
+                <li>{p("retention.backups")}</li>
+                <li>{p("retention.self")}</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          key: "rights",
+          body: (
+            <>
+              <p>{p("rights.text")}</p>
+              <p>{p("rights.withdraw")}</p>
+              <p>
+                {p("rights.app")}{" "}
+                <Link className="link" to="/account">
+                  {p("rights.account")}
+                </Link>
+              </p>
+              {mail && (
+                <p>
+                  {p("rights.contact")} {mail}
+                </p>
+              )}
+              <p>{p("rights.complaint")}</p>
+            </>
+          ),
+        },
+        // Art. 21(4) GDPR: shown clearly and apart from other information.
+        { key: "object", body: <p className={styles.object}>{p("object.text")}</p> },
+        { key: "obligation", body: <p>{p("obligation.text")}</p> },
+        { key: "tls", body: <p>{p("tls.text")}</p> },
+      ]
+    : [];
 
-          <h2>{t("privacyPage.storage.title")}</h2>
-          <p>{t("privacyPage.storage.text")}</p>
-          <ul>
-            <li>{t("privacyPage.storage.cookie", { count: s.session_days })}</li>
-            <li>{t("privacyPage.storage.language")}</li>
-            <li>{t("privacyPage.storage.draft")}</li>
-            <li>{t("privacyPage.storage.offline")}</li>
-            {s.analytics && <li>{t("privacyPage.storage.consent")}</li>}
-          </ul>
-          <p>{t("privacyPage.storage.basis")}</p>
-
-          <h2>{t("privacyPage.rights.title")}</h2>
-          <p>{t("privacyPage.rights.text")}</p>
-          <p>
-            {t("privacyPage.rights.app")}{" "}
-            <Link className="link" to="/account">
-              {t("privacyPage.rights.account")}
-            </Link>
-          </p>
-          {s.privacy_email && (
-            <p>
-              {t("privacyPage.rights.contact")}{" "}
-              <a className={styles.mail} href={`mailto:${s.privacy_email}`}>
-                {s.privacy_email}
-              </a>
-            </p>
-          )}
-          <p>{t("privacyPage.rights.complaint")}</p>
-          <h3>{t("privacyPage.rights.withdrawTitle")}</h3>
-          <p>{t("privacyPage.rights.withdraw")}</p>
-          <h3>{t("privacyPage.rights.objectTitle")}</h3>
-          <p className={styles.object}>{t("privacyPage.rights.object")}</p>
-
-          <h2>{t("privacyPage.must.title")}</h2>
-          <p>{t("privacyPage.must.text")}</p>
-
+  return (
+    <Page title={p("title").replace(/­/g, "")} back>
+      <Loading query={query} outline={<Skeleton shape="lines" />} />
+      {s && (
+        <article className={styles.text}>
+          <h1>{p("title")}</h1>
+          <p>{p("intro", { org })}</p>
+          {sections
+            .filter((section): section is Section => !!section)
+            .map(({ key, body }, index) => (
+              <section key={key} aria-labelledby={`privacy-${key}`}>
+                <h2 id={`privacy-${key}`}>
+                  {index + 1}. {p(`${key}.title`, { org })}
+                </h2>
+                {body}
+              </section>
+            ))}
           {s.privacy_url && (
-            <p className="soft">
-              {t("privacyPage.website", { org })}{" "}
+            <p>
+              {p("website", { org })}{" "}
               <a className="link" href={s.privacy_url}>
-                {t("privacyPage.websiteLink")}
+                {p("websiteLink")}
               </a>
             </p>
           )}
+          <p className="soft">{p("asOf")}</p>
         </article>
       )}
     </Page>
+  );
+}
+
+function DataAndBasis({
+  p,
+  name,
+  org,
+}: {
+  p: (key: string, values?: Record<string, unknown>) => string;
+  name: string;
+  org?: string;
+}) {
+  return (
+    <>
+      <p>{p(`${name}.data`, { org })}</p>
+      <p>{p(`${name}.basis`)}</p>
+    </>
   );
 }

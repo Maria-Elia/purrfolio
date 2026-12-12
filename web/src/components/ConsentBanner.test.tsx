@@ -19,7 +19,7 @@ const banner = () => screen.queryByRole("region", { name: "Dürfen wir zählen?"
 test("without a statistics service nobody is asked", async () => {
   mockApi({ "GET /api/me": 401 });
   renderApp("/datenschutz");
-  await screen.findByRole("heading", { level: 1, name: "Datenschutz" });
+  await screen.findByRole("heading", { level: 1 });
   expect(banner()).toBeNull();
   expect(screen.queryByRole("button", { name: "Statistik" })).toBeNull();
 });
@@ -45,7 +45,7 @@ test("declining keeps the statistics off and is remembered", async () => {
   expect(JSON.parse(localStorage.getItem("consent")!)).toMatchObject({ analytics: false });
   unmount();
   renderApp("/datenschutz");
-  await screen.findByText("Du hast die Statistik abgelehnt.");
+  await screen.findByText("Aktueller Status: Einwilligung abgelehnt.");
   expect(banner()).toBeNull();
 });
 
@@ -81,8 +81,8 @@ test("the privacy page explains the statistics and offers the choice again", asy
   renderApp("/datenschutz");
   expect(await screen.findByText(/Plausible Insights OÜ/)).toBeVisible();
   expect(screen.getByText(/Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG/)).toBeVisible();
-  expect(screen.queryByText(/Wir messen nicht/)).toBeNull();
+  expect(screen.getByRole("heading", { level: 2, name: /Reichweitenmessung/ })).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Ablehnen" }));
-  await userEvent.click(screen.getByRole("button", { name: "Wahl ändern" }));
+  await userEvent.click(screen.getByRole("button", { name: "Einstellung ändern" }));
   expect(banner()).toBeVisible();
 });

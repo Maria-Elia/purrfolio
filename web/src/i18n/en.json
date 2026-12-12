@@ -30,90 +30,108 @@
     "admin": "Admin"
   },
   "privacyPage": {
-    "title": "Privacy",
-    "intro": "{{org}} runs this app. This page says which data it keeps, why and for how long.",
-    "who": {
-      "title": "Who is responsible",
-      "text": "Responsible for the data in this app is:",
-      "contact": "Questions about privacy to"
+    "title": "Privacy policy",
+    "intro": "This privacy policy informs you in accordance with Art. 13 GDPR about the nature, scope and purpose of the processing of personal data when you use the web application “Purrfolio” (the “App”), which {{org}} operates to rehome cats.",
+    "asOf": "Last updated: December 2026",
+    "controller": {
+      "title": "Controller",
+      "text": "The controller within the meaning of Art. 4(7) GDPR is:",
+      "email": "Email:"
     },
-    "collect": {
-      "title": "What we keep and why"
+    "hosting": {
+      "title": "Provision of the App and server log files",
+      "data": "Each time the App is accessed, our server automatically processes the IP address of the requesting device, the date and time of access, the requested address and the HTTP status code.",
+      "basis": "This processing is necessary to deliver the App, to ensure its stability and security and to prevent abuse such as repeated failed login attempts. The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest lies in secure and uninterrupted operation. Log files are deleted after 14 days."
     },
-    "visit": {
-      "title": "When you visit the app",
-      "text": "The server notes your IP address, the time, the page you opened and your browser. We need this to run the app safely and to stop abuse, such as too many login attempts. The legal basis is our legitimate interest in running it safely (Art. 6(1)(f) GDPR)."
+    "account": {
+      "title": "Login and user account",
+      "data": "The App does not use passwords. To log in, you enter your email address. We send you a one-time code that is valid for ten minutes and stored only in hashed form. After a successful login, a session is created and a session cookie is set. We store your email address, optionally your name, your language setting, and the times of login and last activity.",
+      "basis": "The legal basis is Art. 6(1)(b) GDPR, as the processing is necessary to provide the functions you request."
     },
-    "login": {
-      "title": "When you log in",
-      "text": "You get a code at your email address. We keep the address and the code, the code only encrypted and for 10 minutes. After you log in, a cookie keeps you logged in. The legal basis is the use of the app you ask for (Art. 6(1)(b) GDPR)."
-    },
-    "ask": {
-      "title": "When you ask about a cat",
-      "text": "We keep your name, your email address, your messages and your language. The cat's rescuers and the team of {{org}} read your questions and answer you. You get an email about new answers. The legal basis is preparing an adoption at your request (Art. 6(1)(b) GDPR)."
+    "inquiries": {
+      "title": "Enquiries about individual cats",
+      "data": "You can ask questions about a cat in the App. We process your name, your email address, the content and time of your messages and your language setting. Your messages are visible to the rescuers responsible for the cat and to the administrators of {{org}}. You are notified of new replies by email.",
+      "basis": "The legal basis is Art. 6(1)(b) GDPR (steps taken at your request prior to a possible adoption)."
     },
     "team": {
-      "title": "When you look after cats for {{org}}",
-      "text": "We keep your name, your email address, your cats, and who changed what about which cat. This way the team knows who looks after a cat. The legal basis is our legitimate interest in organised adoptions (Art. 6(1)(f) GDPR)."
+      "title": "Accounts of rescuers and administrators",
+      "data": "For people who maintain cat profiles for {{org}}, we process name, email address, role and the cats assigned to them. In addition, we keep a change log showing who changed which details about a cat or about access, and when.",
+      "basis": "The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest lies in a traceable and orderly organisation of the rehoming work."
+    },
+    "mail": {
+      "title": "Sending emails",
+      "data": "Login codes, invitations, notifications about new messages and reminders before an account is deleted automatically are sent via an email service provider (see “Recipients and processors”). We process the email address, name and the content of the message.",
+      "basis": "The legal basis depends on the respective process (Art. 6(1)(b) or (f) GDPR). We do not send advertising emails."
     },
     "media": {
       "title": "Photos and videos",
-      "text": "Photos and videos show the cats. The app removes location data from the files when they are uploaded."
+      "data": "Uploaded photos and videos show the animals to be rehomed. Metadata embedded in the files, in particular location data (GPS), is removed during processing. The originally uploaded files are deleted after processing."
     },
-    "keep": {
-      "title": "How long we keep data",
-      "adopters_one": "Accounts of people interested in a cat delete themselves {{count}} day after their last activity. A reminder email comes 7 days before.",
-      "adopters_other": "Accounts of people interested in a cat delete themselves {{count}} days after their last activity. A reminder email comes 7 days before.",
-      "team": "When a rescuer's access ends, we remove their name and email address. Their cats stay in the app.",
-      "logs": "The server's records are deleted after 14 days.",
-      "backups": "Encrypted backups are overwritten after about 3 months."
+    "translation": {
+      "title": "Automatic translation",
+      "data": "Descriptions of the cats are sent for automatic translation to DeepL SE, Maarweg 165, 50825 Cologne, Germany. Only the texts about the animals are sent. They are not meant to contain personal data.",
+      "basis": "The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest lies in offering the descriptions in the reader's language."
     },
-    "recipients": {
-      "title": "Who receives the data",
-      "text": "These service providers process data on our behalf and on our instructions (Art. 28 GDPR):",
-      "deepl": "The cats' descriptions are sent to DeepL SE in Cologne for translation. They contain no data about people.",
-      "none": "We sell no data and show no ads.",
-      "noStatistics": "We don't measure who looks at what."
+    "statistics": {
+      "title": "Audience measurement",
+      "plausible": "If you have given your consent, we use the web analytics service Plausible Analytics provided by Plausible Insights OÜ, Västriku tn 2, 50403 Tartu, Estonia. It records the pages viewed, the referring page, browser, operating system, device type and country. Plausible sets no cookies and stores no IP addresses. From the IP address and the browser identifier, it only forms an identifier that changes daily and cannot be reversed. The data is processed on servers in the EU. A data processing agreement pursuant to Art. 28 GDPR has been concluded with the provider.",
+      "umami": "If you have given your consent, we use the open-source software Umami, which runs on our own server. It records the pages viewed, the referring page, browser, operating system, device type and country. Umami sets no cookies and stores no IP addresses. From the IP address and the browser identifier, it forms an identifier that changes monthly and cannot be reversed. No data is passed on to third parties.",
+      "basis": "The legal basis is your consent pursuant to Art. 6(1)(a) GDPR and § 25(1) TDDDG. Without consent, the analytics script is not loaded. You can withdraw your consent at any time with effect for the future, via the “Statistics” link at the bottom of every page or here.",
+      "allowed": "Current status: consent given.",
+      "refused": "Current status: consent declined.",
+      "unasked": "Current status: no decision yet.",
+      "change": "Change setting"
     },
     "storage": {
-      "title": "Cookies and storage in your browser",
-      "text": "The app only stores what it needs to work in your browser:",
-      "cookie_one": "a cookie that keeps you logged in until you log out, for {{count}} day at most",
-      "cookie_other": "a cookie that keeps you logged in until you log out, for {{count}} days at most",
-      "language": "the language you chose",
-      "draft": "the draft of your question, until you close the tab",
-      "offline": "a copy of the app, so it loads fast",
-      "basis": "This needs no consent (§ 25(2) no. 2 TDDDG). There are no cookies for statistics or ads and no content from other websites. The fonts are on our server.",
-      "consent": "your answer to the question about statistics"
+      "title": "Cookies and storage on your device",
+      "text": "The App stores the following information on your device:",
+      "cookie_one": "a session cookie that keeps you logged in (until you log out, for {{count}} day at most),",
+      "cookie_other": "a session cookie that keeps you logged in (until you log out, for {{count}} days at most),",
+      "language": "the language you chose (local storage),",
+      "draft": "the draft of a message you started, until the tab is closed (session storage),",
+      "offline": "a cached copy of the application files (service worker), so the App loads quickly,",
+      "consent": "your decision on audience measurement (local storage).",
+      "basis": "These are strictly necessary to provide the functions you have explicitly requested. Under § 25(2) no. 2 TDDDG, no consent is required for them. The subsequent processing is based on Art. 6(1)(b) or (f) GDPR. No cookies for advertising or tracking and no third-party content are used. Fonts are loaded from our own server."
+    },
+    "recipients": {
+      "title": "Recipients and processors",
+      "text": "We use the following service providers, which process personal data on our behalf and on our instructions. Data processing agreements pursuant to Art. 28 GDPR have been concluded with them:",
+      "thirdCountry": "Where a provider is based outside the EU or EEA, this is stated above. The transfer is then based on an adequacy decision of the European Commission (such as the EU-US Data Privacy Framework) or on appropriate safeguards pursuant to Art. 46 GDPR, in particular standard contractual clauses.",
+      "none": "Data is not passed on to other third parties, sold or used for advertising."
+    },
+    "retention": {
+      "title": "Storage period",
+      "text": "We store personal data only for as long as is necessary for the respective purpose:",
+      "adopters_one": "Accounts of people interested in a cat are deleted automatically {{count}} day after their last activity. You receive a reminder by email seven days before.",
+      "adopters_other": "Accounts of people interested in a cat are deleted automatically {{count}} days after their last activity. You receive a reminder by email seven days before.",
+      "team": "When a rescuer's access ends, their name and email address are anonymised. The animal profiles are kept.",
+      "logs": "Server log files are deleted after 14 days.",
+      "backups": "Encrypted backups are overwritten after about three months at the latest.",
+      "self": "You can delete your account yourself at any time."
     },
     "rights": {
       "title": "Your rights",
-      "text": "You can ask what data we have about you and have it corrected, deleted or restricted (Art. 15 to 18 GDPR). You can take your data with you (Art. 20 GDPR) and object to processing based on legitimate interest (Art. 21 GDPR).",
-      "app": "Much of this works right in the app: you can download your data and delete your account there.",
+      "text": "Subject to the statutory provisions, you have the right of access (Art. 15 GDPR), rectification (Art. 16 GDPR), erasure (Art. 17 GDPR), restriction of processing (Art. 18 GDPR) and data portability (Art. 20 GDPR).",
+      "withdraw": "You can withdraw any consent you have given at any time with effect for the future (Art. 7(3) GDPR). This does not affect the lawfulness of processing carried out before the withdrawal.",
+      "app": "In your account you can download your data as a file and delete your account.",
       "account": "Go to your account",
-      "contact": "For anything else, write to",
-      "complaint": "You can also complain to a data protection authority (Art. 77 GDPR), for example where you live.",
-      "withdrawTitle": "Withdrawing your consent",
-      "withdraw": "You can withdraw a consent at any time for the future, as easily as you gave it. What happened until then stays lawful (Art. 7(3) GDPR).",
-      "objectTitle": "Right to object (Art. 21 GDPR)",
-      "object": "Where we process data based on legitimate interest (Art. 6(1)(f) GDPR), you can object at any time on grounds relating to your particular situation. We then stop processing your data, unless we can show compelling legitimate grounds that override your interests, or the processing serves to establish, exercise or defend legal claims. We don't use your data for advertising."
+      "contact": "To exercise your rights, a message to the following address is sufficient:",
+      "complaint": "Without prejudice to any other remedy, you have the right to lodge a complaint with a data protection supervisory authority, in particular in the Member State of your habitual residence, place of work or place of the alleged infringement (Art. 77 GDPR)."
     },
-    "must": {
-      "title": "Do you have to give us data?",
-      "text": "No. You can look at the cats without an account. We only need your email address to log in and to ask. There are no automated decisions about you."
+    "object": {
+      "title": "Right to object under Art. 21 GDPR",
+      "text": "Where we process data on the basis of Art. 6(1)(f) GDPR, you have the right to object to this processing at any time on grounds relating to your particular situation. We will then no longer process the data unless we can demonstrate compelling legitimate grounds for the processing which override your interests, rights and freedoms, or the processing serves the establishment, exercise or defence of legal claims."
+    },
+    "obligation": {
+      "title": "Obligation to provide data and automated decisions",
+      "text": "You are not required by law or contract to provide personal data. The cat profiles can be viewed without providing any data. Without an email address, however, you cannot log in or send an enquiry. There is no automated decision-making, including profiling (Art. 22 GDPR)."
+    },
+    "tls": {
+      "title": "SSL/TLS encryption",
+      "text": "The App is delivered exclusively over an encrypted connection (HTTPS)."
     },
     "website": "The website of {{org}} has its own privacy policy.",
-    "websiteLink": "Go to the website's privacy policy",
-    "statistics": {
-      "title": "Statistics",
-      "plausible": "With your consent we count with Plausible Analytics how the app is used: pages opened, the page you came from, browser, operating system, device type and country. Plausible sets no cookies and stores no IP addresses. From the IP address and the browser it only forms a value that changes every day and cannot be reversed, to count visits. After that the numbers cannot be linked to anyone. The provider is Plausible Insights OÜ, Västriku tn 2, 50403 Tartu, Estonia. The data is on servers in the EU, and Plausible processes it on our behalf (Art. 28 GDPR).",
-      "umami": "With your consent we count with Umami how the app is used: pages opened, the page you came from, browser, operating system, device type and country. Umami runs on our own server, and the data goes to no one else. Umami sets no cookies and stores no IP addresses. From the IP address and the browser it forms a value that cannot be reversed, to count visits. This value changes every month, after which the numbers cannot be linked to anyone.",
-      "basis": "The legal basis is your consent (Art. 6(1)(a) GDPR and § 25(1) TDDDG). Without it the app doesn't even load the statistics.",
-      "allowed": "You allowed the statistics.",
-      "refused": "You declined the statistics.",
-      "unasked": "You haven't decided yet.",
-      "change": "Change your choice"
-    }
+    "websiteLink": "Go to the website's privacy policy"
   },
   "footer": {
     "impressum": "Legal notice",

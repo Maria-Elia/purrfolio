@@ -3,12 +3,20 @@ import { expect, test } from "vitest";
 import { SETTINGS } from "../test/data";
 import { mockApi, renderApp } from "../test/utils";
 
-test("names who is responsible and how to reach them", async () => {
+const heading = (name: RegExp) => screen.findByRole("heading", { level: 2, name });
+
+test("names the controller and how to reach them", async () => {
   mockApi({ "GET /api/me": 401 });
   renderApp("/datenschutz");
-  expect(await screen.findByRole("heading", { level: 1, name: "Datenschutz" })).toBeVisible();
-  const address = screen.getByText("Test Rescue", { selector: "address" });
-  expect(address).toHaveTextContent("Test RescueHauptstr. 112345 Musterstadt");
+  // A soft hyphen lets the long word break on small phones.
+  expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
+    "Datenschutz\u00aderklärung",
+  );
+  expect(document.title).toBe("Datenschutzerklärung | Purrfolio");
+  expect(await heading(/^1\. Verantwortlicher$/)).toBeVisible();
+  expect(screen.getByText("Test Rescue", { selector: "address" })).toHaveTextContent(
+    "Test RescueHauptstr. 112345 MusterstadtE-Mail: datenschutz@rescue.example",
+  );
   for (const link of screen.getAllByRole("link", { name: "datenschutz@rescue.example" })) {
     expect(link).toHaveAttribute("href", "mailto:datenschutz@rescue.example");
   }
@@ -16,6 +24,31 @@ test("names who is responsible and how to reach them", async () => {
     "href",
     "https://rescue.example/impressum",
   );
+});
+
+test("gives purpose and legal basis for each processing, numbered in order", async () => {
+  mockApi({ "GET /api/me": 401 });
+  renderApp("/datenschutz");
+  await heading(/Verantwortlicher/);
+  const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+  expect(titles).toEqual([
+    "1. Verantwortlicher",
+    "2. Bereitstellung der App und Server-Logfiles",
+    "3. Anmeldung und Benutzerkonto",
+    "4. Anfragen zu einzelnen Katzen",
+    "5. Konten von Tierschützer:innen und Administrator:innen",
+    "6. E-Mail-Versand",
+    "7. Fotos und Videos",
+    "8. Cookies und Speicherung im Endgerät",
+    "9. Empfänger und Auftragsverarbeiter",
+    "10. Speicherdauer",
+    "11. Ihre Rechte",
+    "12. Widerspruchsrecht nach Art. 21 DSGVO",
+    "13. Pflicht zur Bereitstellung und automatisierte Entscheidungen",
+    "14. SSL- bzw. TLS-Verschlüsselung",
+  ]);
+  expect(screen.getByText(/Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, da/)).toBeVisible();
+  expect(screen.getByText(/§ 25 Abs. 2 Nr. 2 TDDDG/)).toBeVisible();
 });
 
 test("lists the processors and the facts of this installation", async () => {
@@ -30,22 +63,23 @@ test("lists the processors and the facts of this installation", async () => {
       .getAllByRole("listitem")
       .map((item) => item.textContent),
   ).toEqual(SETTINGS.processors);
-  expect(screen.getByText(/löschen sich 60 Tage nach/)).toBeVisible();
+  expect(screen.getByText(/60 Tage nach der letzten Aktivität/)).toBeVisible();
   expect(screen.getByText(/höchstens 30 Tage/)).toBeVisible();
-  expect(screen.getByText(/§ 25 Abs. 2 Nr. 2 TDDDG/)).toBeVisible();
   expect(screen.queryByText(/DeepL/)).toBeNull();
 });
 
-test("mentions the translation service only while texts go there", async () => {
+test("adds translation only while texts go to DeepL", async () => {
   mockApi({ "GET /api/me": 401, "GET /api/settings/public": { ...SETTINGS, translates: true } });
   renderApp("/datenschutz");
-  expect(await screen.findByText(/an DeepL SE in Köln/)).toBeVisible();
+  expect(await heading(/^8\. Automatische Übersetzung$/)).toBeVisible();
+  expect(screen.getByText(/DeepL SE, Maarweg 165, 50825 Köln/)).toBeVisible();
 });
 
-test("links the website's own privacy policy", async () => {
+test("links the website's own privacy policy and says when it was written", async () => {
   mockApi({ "GET /api/me": 401 });
   renderApp("/datenschutz");
   expect(
     await screen.findByRole("link", { name: "Zur Datenschutzerklärung der Website" }),
   ).toHaveAttribute("href", "https://rescue.example/datenschutz");
+  expect(screen.getByText(/^Stand: /)).toBeVisible();
 });
