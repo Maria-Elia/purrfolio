@@ -42,3 +42,9 @@
 .messages p {
   white-space: pre-line;
 }
+
+/* Under the first question: what happens now. Quiet, like the dates. */
+.arrived {
+  max-width: 34rem;
+  color: var(--ink-soft);
+}

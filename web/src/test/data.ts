@@ -19,6 +19,8 @@ export const SETTINGS: PublicSettings = {
   processors: ["Host GmbH, Hosting, Deutschland", "Mail SAS, E-Mail-Versand, Frankreich"],
   adopter_retention_days: 90,
   session_days: 90,
+  adoption_text_de: null,
+  adoption_text_en: null,
   translates: false,
   analytics: null,
 };

@@ -46,7 +46,7 @@ test("says where each cat stands", async () => {
   expect(await row(/^Luna/)).toHaveTextContent("Öffentlich, sofort zu haben13 von 21 Angaben");
   expect(await row(/^Filou/)).toHaveTextContent("Öffentlich, reserviert");
   const unnamed = await row(/^Ohne Namen/);
-  expect(unnamed).toHaveTextContent("Noch nicht öffentlichEs fehlt: Name und Geburtsdatum");
+  expect(unnamed).toHaveTextContent("Noch nicht öffentlichEs fehlt: Name und Alter");
   expect(within(unnamed).getByRole("presentation")).toHaveAttribute("src", "/drawings/tabby.svg");
   expect(await row(/^Aris/)).toHaveTextContent("Es fehlt: Foto");
   expect(await row(/^Zoe/)).toHaveTextContent("Versteckt");

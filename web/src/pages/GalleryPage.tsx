@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useGallery, usePublicSettings } from "../api/queries";
 import { CatCard } from "../components/CatCard";
 import { CatLine } from "../components/CatLine";
@@ -9,16 +9,19 @@ import { Footer } from "../components/Footer";
 import { usePageTitle } from "../components/Page";
 import { Loading } from "../components/Loading";
 import { parseFilters, toParams, type Filters } from "../lib/filters";
+import { adoptionText } from "../lib/format";
 import styles from "./gallery.module.css";
 
 export default function GalleryPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const [filtering, setFiltering] = useState(false);
   const filters = parseFilters(params);
   const count = Object.keys(filters).length;
   const gallery = useGallery(filters);
-  const org = usePublicSettings().data?.org_name;
+  const settings = usePublicSettings().data;
+  const org = settings?.org_name;
+  const adoption = settings && adoptionText(settings, i18n.language);
   const all = gallery.data?.pages.flat() ?? [];
   // The API mixes the cats. Only the first load is searched, so that the opening cat stays
   // when more are loaded.
@@ -43,7 +46,18 @@ export default function GalleryPage() {
       <div className={styles.header}>
         <h1>{t("gallery.welcome")}</h1>
         {/* The space keeps the line's height until the name is there. */}
-        <p className="soft">{org ? t("gallery.from", { org }) : "\u00a0"}</p>
+        <p className="soft">
+          {org ? t("gallery.from", { org }) : "\u00a0"}
+          {/* Comes with the name, so the line does not grow later. */}
+          {adoption && (
+            <>
+              {" "}
+              <Link className={`link ${styles.how}`} to="/adoption">
+                {t("adoption.title")}
+              </Link>
+            </>
+          )}
+        </p>
       </div>
       <CatLine />
       <main className={styles.main}>

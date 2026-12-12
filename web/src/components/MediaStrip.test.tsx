@@ -85,7 +85,7 @@ test("photos, videos and what is still being prepared", async () => {
     "Das hat nicht geklappt",
   );
   expect(screen.getByRole("button", { name: "Video 4" })).toBeVisible();
-  expect(screen.queryByRole("button", { name: /Katze aussuchen/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Ähnliche Katze als Bild/ })).toBeNull();
 });
 
 test("another photo becomes the cover, with all ids in the new order", async () => {
@@ -149,7 +149,7 @@ test("a failed upload can be tried again", async () => {
 
 test("without a photo the rescuer picks a drawn cat", async () => {
   const calls = start({ media: [], drawing: null });
-  await userEvent.click(await screen.findByRole("button", { name: "Katze aussuchen" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Ähnliche Katze als Bild" }));
   const sheet = screen.getByRole("dialog", { name: "Noch kein Foto?" });
   await userEvent.click(within(sheet).getByLabelText("tricolor"));
   await userEvent.click(within(sheet).getByRole("button", { name: "Übernehmen" }));

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import i18n from "i18next";
 import { expect, test } from "vitest";
 import { MY_CAT } from "../test/data";
+import { ageText, formatDate } from "./format";
 import { FACTS } from "./catLines";
 import { answerText, changesOf, FIELDS, optionText, type FieldKey } from "./catFields";
 
@@ -84,8 +85,16 @@ test("an age becomes a date", () => {
   });
 });
 
+test("the birth date is answered with the age, and the day when it is known", () => {
+  const age = ageText(i18n.t, MY_CAT);
+  expect(answerText(i18n.t, MY_CAT, "birth_date")).toBe(age);
+  const exact = { ...MY_CAT, birth_date_precision: "day" as const };
+  expect(answerText(i18n.t, exact, "birth_date")).toBe(
+    `${ageText(i18n.t, exact)} (${formatDate(exact.birth_date!)})`,
+  );
+});
+
 test.each([
-  ["birth_date", "März 2026"],
   ["fiv", "negativ, getestet am 2. November 2026"],
   ["felv", null],
   ["energy", "aktiv"],

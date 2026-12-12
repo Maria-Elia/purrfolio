@@ -203,3 +203,8 @@
     transform: scale(1.02);
   }
 }
+
+/* Moves to the next line as a whole, never split after "So". */
+.how {
+  white-space: nowrap;
+}

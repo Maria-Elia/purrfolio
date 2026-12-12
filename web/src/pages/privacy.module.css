@@ -10,6 +10,10 @@
   margin-top: 10px;
 }
 
+.long {
+  white-space: pre-line;
+}
+
 .text h1 {
   margin-bottom: 20px;
 }

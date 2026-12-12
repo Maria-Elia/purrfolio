@@ -94,6 +94,20 @@ async def test_url_setting_round_trips_and_can_be_cleared(
     ] is None
 
 
+async def test_adoption_text_is_trimmed_public_and_can_be_cleared(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    await _login(client, outbox, db, Role.ADMIN)
+    text = "Schutzgebühr 250 Euro.\n\nDie Katze reist mit dem Flugpaten."
+    saved = await client.put("/api/settings/adoption_text_de", json={"value": f"  {text}\n"})
+    assert saved.json()["value"] == text
+    assert (await client.get("/api/settings/public")).json()["adoption_text_de"] == text
+    too_long = await client.put("/api/settings/adoption_text_en", json={"value": "x" * 4001})
+    assert too_long.status_code == 422
+    cleared = await client.put("/api/settings/adoption_text_de", json={"value": None})
+    assert cleared.json()["value"] is None
+
+
 async def test_unknown_key_is_404(
     client: AsyncClient, outbox: list[Email], db: AsyncSession
 ) -> None:
@@ -132,6 +146,8 @@ async def test_public_settings_need_no_login(
         "processors": [],
         "adopter_retention_days": 90,
         "session_days": 90,
+        "adoption_text_de": None,
+        "adoption_text_en": None,
         "translates": False,
         "analytics": None,
     }

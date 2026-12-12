@@ -116,3 +116,23 @@ test("someone else's thread looks like a missing page", async () => {
   renderApp(PATH);
   expect(await screen.findByRole("heading", { name: "Hier ist nichts" })).toBeVisible();
 });
+
+test("after asking, the adopter learns what happens next", async () => {
+  mockApi({
+    "GET /api/me": ME,
+    [API]: { ...THREAD, waiting_since: "2026-12-10T10:00:00Z" },
+  });
+  renderApp(PATH);
+  expect(
+    await screen.findByText(
+      `Deine Frage ist angekommen. Wer sich um Luna kümmert, antwortet hier. Sobald eine Antwort da ist, schicken wir dir eine E-Mail an ${ME.email}.`,
+    ),
+  ).toBeVisible();
+});
+
+test("once answered, the note is gone", async () => {
+  mockApi({ "GET /api/me": ME, [API]: { ...THREAD, waiting_since: null } });
+  renderApp(PATH);
+  await screen.findByRole("heading", { name: "Luna" });
+  expect(screen.queryByText(/Deine Frage ist angekommen/)).toBeNull();
+});

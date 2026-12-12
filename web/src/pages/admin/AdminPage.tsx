@@ -20,6 +20,7 @@ export function AdminPage() {
   return (
     <Page title={t("nav.admin")} back>
       <h1>{t("nav.admin")}</h1>
+      <NoImpressum />
       <Waiting />
       <nav className={styles.places} aria-label={t("admin.places")}>
         {PLACES.map(([to, title]) => (
@@ -44,6 +45,21 @@ export function AdminPage() {
         ))}
       </p>
     </Page>
+  );
+}
+
+/** Without an Impressum the app must not be public. Stays until the link is set. */
+function NoImpressum() {
+  const { t } = useTranslation();
+  const { data: settings } = usePublicSettings();
+  if (!settings || settings.impressum_url) return null;
+  return (
+    <p className={styles.warning}>
+      {t("admin.noImpressum")}{" "}
+      <Link className="link" to="/admin/settings">
+        {t("admin.setImpressum")}
+      </Link>
+    </p>
   );
 }
 

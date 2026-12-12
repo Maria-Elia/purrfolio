@@ -137,6 +137,8 @@ function labelOf(t: TFunction, { entity, action }: AuditEntry, key: string): str
   if (key in DATES) return t(DATES[key as keyof typeof DATES]);
   // "adopted" and the like are in the sentence already.
   if (action !== "update" || !fieldOf(key)) return null;
+  // The history shows the stored date, so "Alter" would not fit here.
+  if (key === "birth_date") return t("history.field.birth_date");
   return t(`field.${key as FieldKey}`);
 }
 

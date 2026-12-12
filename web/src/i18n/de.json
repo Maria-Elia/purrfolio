@@ -27,7 +27,9 @@
     "account": "Konto",
     "cats": "Katzen",
     "home": "Start",
-    "admin": "Admin"
+    "admin": "Admin",
+    "threadsWaiting_one": "Fragen, {{count}} wartet auf Antwort",
+    "threadsWaiting_other": "Fragen, {{count}} warten auf Antwort"
   },
   "privacyPage": {
     "title": "Datenschutz\u00aderklärung",
@@ -195,7 +197,8 @@
     "ask": "Frag nach {{name}}",
     "translated": "Automatisch übersetzt.",
     "showOriginal": "Original zeigen",
-    "showTranslation": "Übersetzung zeigen"
+    "showTranslation": "Übersetzung zeigen",
+    "stillOpen": "Noch nicht bekannt: {{list}}. Frag gern nach."
   },
   "facts": {
     "matches": "Passt zu",
@@ -278,7 +281,8 @@
     "deleted": "Gelöschtes Konto",
     "reply": "Deine Nachricht",
     "send": "Abschicken",
-    "failed": "Deine Nachricht wurde nicht verschickt. Versuch es gleich noch mal."
+    "failed": "Deine Nachricht wurde nicht verschickt. Versuch es gleich noch mal.",
+    "arrived": "Deine Frage ist angekommen. Wer sich um {{name}} kümmert, antwortet hier. Sobald eine Antwort da ist, schicken wir dir eine E-Mail an {{email}}."
   },
   "account": {
     "title": "Konto",
@@ -328,7 +332,7 @@
     "blocker": {
       "name": "Name",
       "sex": "Geschlecht",
-      "birth_date": "Geburtsdatum",
+      "birth_date": "Alter",
       "photo": "Foto"
     },
     "view": "Öffentlich ansehen",
@@ -375,7 +379,7 @@
   "field": {
     "name": "Name",
     "sex": "Geschlecht",
-    "birth_date": "Geboren",
+    "birth_date": "Alter",
     "description": "Geschichte",
     "color": "Farbe",
     "region": "Region",
@@ -448,15 +452,16 @@
     "months": "Monate",
     "years": "Jahre",
     "estimated": "Der Tag ist nur geschätzt",
-    "howOld": "Alter, ungefähr"
+    "howOld": "Alter, ungefähr",
+    "born": "Geboren am"
   },
   "drawing": {
     "title": "Noch kein Foto?",
     "text": "Such eine Katze aus, die {{name}} ähnlich sieht. Sobald ein Foto da ist, verschwindet sie.",
     "instead": "Noch kein Foto? Such eine ähnliche Katze aus",
     "take": "Übernehmen",
-    "pick": "Katze aussuchen",
-    "change": "Andere Katze aussuchen",
+    "pick": "Ähnliche Katze als Bild",
+    "change": "Anderes Bild aussuchen",
     "none": "keine",
     "black": "schwarz",
     "black_white": "schwarz-weiß",
@@ -548,7 +553,9 @@
     "export": "Alle Katzen herunterladen",
     "exportText": "Alle Angaben in einer Tabelle, ohne Fotos.",
     "xlsx": "Excel-Datei",
-    "csv": "CSV-Datei"
+    "csv": "CSV-Datei",
+    "noImpressum": "Das Impressum fehlt noch. Ohne diesen Link darf die App nicht öffentlich erreichbar sein.",
+    "setImpressum": "Impressum eintragen"
   },
   "team": {
     "title": "Team",
@@ -581,7 +588,8 @@
       "adopted_at": "Zuhause gefunden am",
       "deceased_at": "Gestorben am",
       "adoption_details": "Notizen zur Vermittlung",
-      "drawing": "Zeichnung"
+      "drawing": "Zeichnung",
+      "birth_date": "Geboren"
     },
     "cat": {
       "create": "{{who}} hat {{what}} angelegt",
@@ -636,7 +644,8 @@
     "shorter": "Das gilt ab heute Nacht, auch für das, was es schon gibt.",
     "invalid": "Dieser Wert geht nicht. Prüf ihn noch mal.",
     "toTranslate": "Neue und geänderte Texte werden übersetzt. Bestehende bleiben, wie sie sind, bis sie jemand ändert.",
-    "noTranslation": "Texte werden nicht mehr übersetzt. Was schon übersetzt ist, bleibt."
+    "noTranslation": "Texte werden nicht mehr übersetzt. Was schon übersetzt ist, bleibt.",
+    "text": "Text"
   },
   "search": {
     "label": "Suchen",
@@ -728,7 +737,9 @@
     "translation_enabled": "Übersetzung",
     "translation_monthly_char_cap": "Übersetzte Zeichen im Monat",
     "on": "an",
-    "off": "aus"
+    "off": "aus",
+    "adoption_text_de": "So läuft eine Adoption (Deutsch)",
+    "adoption_text_en": "So läuft eine Adoption (Englisch)"
   },
   "unit": {
     "days_one": "{{count}} Tag",
@@ -754,7 +765,9 @@
     "adopter_retention_days": "So lange nach dem letzten Besuch wird das Konto gelöscht.",
     "archive_video_grace_days": "So lange bleiben Videos, nachdem eine Katze ins Archiv kam. Fotos bleiben immer.",
     "translation_enabled": "Beschreibung und Wesen erscheinen auch in der anderen Sprache. Die Texte gehen dafür an DeepL.",
-    "translation_monthly_char_cap": "Ist die Grenze erreicht, wird bis zum nächsten Monat nichts mehr übersetzt. Du bekommst dann eine E-Mail."
+    "translation_monthly_char_cap": "Ist die Grenze erreicht, wird bis zum nächsten Monat nichts mehr übersetzt. Du bekommst dann eine E-Mail.",
+    "adoption_text_de": "Steht auf jeder Katzenseite und ist von der Galerie aus verlinkt. Zum Beispiel: Schutzgebühr, Vertrag, Vorkontrolle, Reise nach Deutschland und wie lange alles dauert. Eine leere Zeile trennt Absätze.",
+    "adoption_text_en": "Für alle, die die App auf Englisch lesen. Ist er leer, sehen sie den deutschen Text."
   },
   "translationHint": "Texte gehen zur Übersetzung an DeepL. Bitte keine Namen oder Telefonnummern.",
   "consent": {
@@ -763,5 +776,10 @@
     "more": "Mehr dazu",
     "yes": "Erlauben",
     "no": "Ablehnen"
+  },
+  "adoption": {
+    "title": "So läuft eine Adoption",
+    "none": "Dazu hat der Verein hier noch nichts geschrieben. Frag einfach bei einer Katze nach.",
+    "cats": "Alle Katzen ansehen"
   }
 }

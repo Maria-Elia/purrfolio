@@ -139,6 +139,17 @@ function SettingForm({
           />
         </label>
       )}
+      {field.kind === "text" && (
+        <label className="field">
+          {t("adminSettings.text")}
+          <textarea
+            rows={12}
+            maxLength={4000}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+          />
+        </label>
+      )}
       {field.kind === "number" && (
         <label className="field">
           {field.unit ? t(`adminSettings.in.${field.unit}`) : t("adminSettings.count")}

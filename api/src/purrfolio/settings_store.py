@@ -6,7 +6,15 @@ from enum import StrEnum
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, TypeAdapter, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    StringConstraints,
+    TypeAdapter,
+    ValidationError,
+)
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -38,6 +46,9 @@ def _int(lo: int, hi: int) -> Any:
     return Annotated[int, Field(ge=lo, le=hi)]
 
 
+# A longer text by the org. Empty means: not shown.
+_Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+
 OP, ORG = SettingScope.OPERATOR, SettingScope.ORG
 
 REGISTRY: dict[str, SettingDef] = {
@@ -53,6 +64,9 @@ REGISTRY: dict[str, SettingDef] = {
     "impressum_url": _setting(ORG, None, HttpUrl | None),
     "privacy_url": _setting(ORG, None, HttpUrl | None),
     "unanswered_thread_hours": _setting(ORG, 48, _int(1, 720)),
+    # How an adoption works: fee, contract, travel. Shown on every cat page.
+    "adoption_text_de": _setting(ORG, None, _Text | None),
+    "adoption_text_en": _setting(ORG, None, _Text | None),
 }
 
 # Shown to anyone: legal links, publish mode, and the upload limits the phone
@@ -68,6 +82,8 @@ PUBLIC_KEYS = (
     "archive_video_grace_days",
     "translation_enabled",
     "adopter_retention_days",
+    "adoption_text_de",
+    "adoption_text_en",
 )
 
 
@@ -178,6 +194,9 @@ class PublicSettingsOut(BaseModel):
     processors: list[str]
     adopter_retention_days: int
     session_days: int
+    # How an adoption works, written by the org. The page falls back to the other language.
+    adoption_text_de: str | None
+    adoption_text_en: str | None
     # Cat texts really go to a translation service.
     translates: bool
     # Visitor statistics; the app asks for consent first. None: no banner.

@@ -79,7 +79,7 @@ test.each([
 test("an age is enough", async () => {
   const calls = start({ ...MY_CAT, birth_date: null, missing: ["birth_date"] });
   renderApp(PATH);
-  await userEvent.click(await screen.findByRole("button", { name: /^Geboren/ }));
+  await userEvent.click(await screen.findByRole("button", { name: /^Alter/ }));
   await userEvent.type(screen.getByLabelText("Wie viele?"), "3");
   await userEvent.selectOptions(screen.getByLabelText("Einheit"), "Wochen");
   await userEvent.click(screen.getByRole("button", { name: "Speichern" }));

@@ -1210,6 +1210,10 @@ export interface components {
             adopter_retention_days: number;
             /** Session Days */
             session_days: number;
+            /** Adoption Text De */
+            adoption_text_de: string | null;
+            /** Adoption Text En */
+            adoption_text_en: string | null;
             /** Translates */
             translates: boolean;
             analytics: components["schemas"]["AnalyticsOut"] | null;

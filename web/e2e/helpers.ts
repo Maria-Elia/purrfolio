@@ -61,7 +61,7 @@ export async function answer(page: Page, row: string | RegExp, fill: () => Promi
 /** The two facts that, with a name and a picture, make a cat public. */
 export async function answerRequired(page: Page) {
   await answer(page, "Geschlecht", () => page.getByLabel("weiblich").check());
-  await answer(page, "Geboren", async () => {
+  await answer(page, /^Alter/, async () => {
     await page.getByLabel("Wie viele?").fill("5");
   });
 }

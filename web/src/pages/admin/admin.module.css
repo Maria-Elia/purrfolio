@@ -2,6 +2,21 @@
   margin-top: 8px;
 }
 
+/* Plain text in the error colour: urgent, without a box around it. */
+.warning {
+  max-width: 60ch;
+  margin-top: 8px;
+  color: var(--danger);
+}
+
+/* On its own line, so the gap for the finger does not open up the text. */
+.warning a {
+  display: block;
+  width: fit-content;
+  padding: 10px 0;
+  color: inherit;
+}
+
 .waiting a {
   display: inline-block;
   padding: 10px 0;

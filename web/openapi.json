@@ -3920,6 +3920,28 @@
             "type": "integer",
             "title": "Session Days"
           },
+          "adoption_text_de": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adoption Text De"
+          },
+          "adoption_text_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adoption Text En"
+          },
           "translates": {
             "type": "boolean",
             "title": "Translates"
@@ -3955,6 +3977,8 @@
           "processors",
           "adopter_retention_days",
           "session_days",
+          "adoption_text_de",
+          "adoption_text_en",
           "translates",
           "analytics"
         ],

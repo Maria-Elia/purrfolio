@@ -48,6 +48,15 @@ export function ageText(t: TFunction, cat: Cat): string | null {
   return t(`age.${unit}`, { count });
 }
 
+/** The org's text on how an adoption works, in the visitor's language if there is one. */
+export function adoptionText(
+  settings: { adoption_text_de: string | null; adoption_text_en: string | null },
+  language: string,
+): string | null {
+  const own = language === "en" ? settings.adoption_text_en : settings.adoption_text_de;
+  return own ?? settings.adoption_text_de ?? settings.adoption_text_en;
+}
+
 export function firstPhoto(cat: Cat) {
   return cat.media.find((m) => m.kind === "photo" && m.thumb_url);
 }

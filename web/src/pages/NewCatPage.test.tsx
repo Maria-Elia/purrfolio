@@ -110,7 +110,7 @@ test("sends every kind of answer", async () => {
   const pick = (label: string, option: string) => userEvent.selectOptions(field(label), option);
   await userEvent.click(screen.getByLabelText("weiblich"));
   await userEvent.click(screen.getByRole("button", { name: "Geburtsdatum eingeben" }));
-  await userEvent.type(field("Geboren"), "2026-03-14");
+  await userEvent.type(field("Geboren am"), "2026-03-14");
   await userEvent.type(field("Geschichte"), "Sehr lieb.");
   await pick("Mag Hunde", "ja");
   await pick("Energie", "aktiv");

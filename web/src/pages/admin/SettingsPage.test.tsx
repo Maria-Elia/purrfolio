@@ -9,6 +9,8 @@ import { mockApi, renderApp, type Call } from "../../test/utils";
 
 const VALUES = {
   publish_mode: "auto",
+  adoption_text_de: null,
+  adoption_text_en: null,
   impressum_url: "https://rescue.example/impressum",
   privacy_url: null,
   unanswered_thread_hours: 48,
@@ -134,4 +136,16 @@ test("a refused value can be corrected", async () => {
   await userEvent.click(sheet.getByRole("button", { name: "Speichern" }));
   expect(await sheet.findByRole("alert")).toHaveTextContent("Dieser Wert geht nicht");
   expect(sheet.getByLabelText("Adresse der Seite")).toHaveValue(VALUES.impressum_url);
+});
+
+test("an admin writes how an adoption works", async () => {
+  const calls = await start(ADMIN);
+  const sheet = await open(/^So läuft eine Adoption \(Deutsch\)/);
+  expect(sheet.getByText(/Schutzgebühr, Vertrag/)).toBeVisible();
+  await userEvent.type(sheet.getByLabelText("Text"), "  Schutzgebühr 250 Euro.  ");
+  await userEvent.click(sheet.getByRole("button", { name: "Speichern" }));
+  await closed();
+  expect(puts(calls)).toEqual([
+    ["/api/settings/adoption_text_de", { value: "Schutzgebühr 250 Euro." }],
+  ]);
 });

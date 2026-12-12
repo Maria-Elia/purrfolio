@@ -119,7 +119,9 @@
   font-weight: 600;
 }
 
-.facts .unknown {
+/* What nobody knows yet, in one quiet line under the facts. */
+.open {
+  max-width: 65ch;
+  margin-top: 20px;
   color: var(--ink-soft);
-  font-weight: 400;
 }

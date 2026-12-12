@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
-import { CAT } from "../test/data";
+import { CAT, SETTINGS } from "../test/data";
 import { mockApi, renderApp } from "../test/utils";
 
 test("shows the cats with a link to each", async () => {
@@ -117,4 +117,24 @@ test("the gallery shows outlines while it loads", async () => {
   expect(screen.getByRole("status")).toHaveTextContent("Katzen werden geladen");
   await screen.findByRole("link", { name: /Luna/ });
   expect(screen.queryByRole("status")).toBeNull();
+});
+
+test("links how an adoption works, once the rescue wrote it down", async () => {
+  mockApi({
+    "GET /api/gallery": [CAT],
+    "GET /api/settings/public": { ...SETTINGS, adoption_text_de: "Schutzgebühr 250 Euro." },
+  });
+  renderApp("/");
+  await userEvent.click(await screen.findByRole("link", { name: "So läuft eine Adoption" }));
+  expect(
+    await screen.findByRole("heading", { level: 1, name: "So läuft eine Adoption" }),
+  ).toBeVisible();
+  expect(screen.getByText("Schutzgebühr 250 Euro.")).toBeVisible();
+});
+
+test("without that text the gallery shows no link", async () => {
+  mockApi({ "GET /api/gallery": [CAT] });
+  renderApp("/");
+  await screen.findByRole("link", { name: /Luna/ });
+  expect(screen.queryByRole("link", { name: "So läuft eine Adoption" })).toBeNull();
 });

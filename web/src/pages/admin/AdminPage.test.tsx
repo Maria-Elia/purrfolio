@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { ADMIN, ME, MY_CAT, OPERATOR, RESCUER, SETTINGS } from "../../test/data";
+import { ADMIN, ME, MY_CAT, OPERATOR, RESCUER, SETTINGS, THREAD } from "../../test/data";
 import "./AdminArea"; // loaded on demand in the app, which can take too long for a test
 import { mockApi, renderApp } from "../../test/utils";
 
@@ -70,4 +70,43 @@ test("a page below that doesn't exist", async () => {
   mockApi({ "GET /api/me": ADMIN });
   renderApp("/admin/nothing");
   expect(await screen.findByRole("heading", { name: "Hier ist nichts" })).toBeVisible();
+});
+
+test("rescuers and admins see how many questions wait for them", async () => {
+  const waiting = { ...THREAD, waiting_since: "2026-12-10T10:00:00Z" };
+  mockApi({
+    "GET /api/me": RESCUER,
+    "GET /api/gallery": [],
+    "GET /api/threads": [waiting, { ...waiting, id: "2" }, THREAD],
+  });
+  renderApp("/");
+  const link = await screen.findByRole("link", { name: "Fragen, 2 warten auf Antwort" });
+  expect(link).toHaveTextContent(/^Fragen 2$/);
+});
+
+test("adopters get no count for their own questions", async () => {
+  const calls = mockApi({ "GET /api/me": ME, "GET /api/gallery": [] });
+  renderApp("/");
+  expect(await screen.findByRole("link", { name: "Fragen" })).toHaveTextContent(/^Fragen$/);
+  expect(calls.some(({ path }) => path === "/api/threads")).toBe(false);
+});
+
+test("the admin page warns while the Impressum is missing", async () => {
+  mockApi({
+    "GET /api/me": ADMIN,
+    "GET /api/settings/public": { ...SETTINGS, impressum_url: null },
+  });
+  renderApp("/admin");
+  expect(await screen.findByText(/Das Impressum fehlt noch\./)).toBeVisible();
+  expect(screen.getByRole("link", { name: "Impressum eintragen" })).toHaveAttribute(
+    "href",
+    "/admin/settings",
+  );
+});
+
+test("no warning once the Impressum is there", async () => {
+  mockApi({ "GET /api/me": ADMIN });
+  renderApp("/admin");
+  await screen.findByRole("heading", { level: 1, name: "Admin" });
+  expect(screen.queryByText(/Impressum fehlt/)).toBeNull();
 });

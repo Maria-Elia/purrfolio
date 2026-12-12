@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { statusOf, type ThreadDetail } from "../api/client";
-import { useReply, useThread } from "../api/queries";
+import { useMe, useReply, useThread } from "../api/queries";
 import { Page } from "../components/Page";
 import { Loading } from "../components/Loading";
 import { Skeleton } from "../components/Skeleton";
@@ -24,6 +24,9 @@ export default function ThreadPage() {
 
 function Conversation({ thread }: { thread: ThreadDetail }) {
   const { t } = useTranslation();
+  const me = useMe();
+  // The adopter asked and nobody answered yet: say what happens now.
+  const asked = me.data?.role === "adopter" && !!thread.waiting_since;
   return (
     <div className="stack">
       <h1 className={styles.name}>{thread.cat_name ?? t("threads.noName")}</h1>
@@ -49,6 +52,11 @@ function Conversation({ thread }: { thread: ThreadDetail }) {
           </li>
         ))}
       </ol>
+      {asked && (
+        <p className={styles.arrived}>
+          {t("threads.arrived", { name: thread.cat_name, email: me.data?.email })}
+        </p>
+      )}
       <ReplyForm threadId={thread.id} />
     </div>
   );

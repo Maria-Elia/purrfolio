@@ -60,6 +60,11 @@
   color: var(--ink-soft);
 }
 
+.count {
+  color: var(--purple);
+  font-variant-numeric: tabular-nums;
+}
+
 .links a[aria-current] {
   color: var(--ink);
 }
@@ -160,9 +165,10 @@
   }
 }
 
-/* With all links, the bar takes two lines on a phone: the name, then the links. */
+/* On a phone the bar always takes two lines, the name and then the links, logged in or
+   not. So nothing moves down when someone logs in. */
 @media (max-width: 520px) {
-  .full .links {
+  .links {
     order: 1;
     flex-basis: 100%;
     justify-content: flex-start;
@@ -170,22 +176,7 @@
     margin-left: -8px;
   }
 
-  .full .links a {
+  .links a {
     padding: 0 8px;
-  }
-}
-
-/* Logged out, name and links share one line. On the narrowest phones they need tighter spacing. */
-@media (max-width: 359px) {
-  .top:not(.full) .links {
-    gap: 0;
-  }
-
-  .top:not(.full) .links a {
-    padding: 0 6px;
-  }
-
-  .top:not(.full) .language {
-    margin-left: 0;
   }
 }

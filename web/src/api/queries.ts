@@ -71,10 +71,11 @@ export function useCat(id: string) {
   });
 }
 
-export function useThreads() {
+export function useThreads(enabled = true) {
   return useQuery({
     queryKey: ["threads"],
     queryFn: () => unwrap(client.GET("/api/threads")),
+    enabled,
   });
 }
 

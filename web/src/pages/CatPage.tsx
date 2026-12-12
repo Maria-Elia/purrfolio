@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import type { Cat } from "../api/client";
-import { useCat, useMe } from "../api/queries";
+import { useCat, useMe, usePublicSettings } from "../api/queries";
 import { BottomBar } from "../components/BottomBar";
 import { Footer } from "../components/Footer";
 import { BackButton, Page, usePageTitle } from "../components/Page";
@@ -10,7 +10,8 @@ import { Loading } from "../components/Loading";
 import { Skeleton } from "../components/Skeleton";
 import { WaveEdge } from "../components/WaveEdge";
 import { factGroups, summary } from "../lib/facts";
-import { drawingOf } from "../lib/format";
+import { adoptionText, drawingOf } from "../lib/format";
+import { currentLanguage } from "../i18n";
 import { hasTranslation, shownText } from "../lib/texts";
 import styles from "./cat.module.css";
 
@@ -30,6 +31,17 @@ function CatProfile({ cat }: { cat: Cat }) {
   const language = i18n.language;
   const [original, setOriginal] = useState(false);
   const me = useMe();
+  const settings = usePublicSettings();
+  const adoption = settings.data && adoptionText(settings.data, language);
+  const groups = factGroups(t, cat);
+  // Only what is known gets a row. The rest is one line, so a young profile
+  // does not look like a list of gaps.
+  const open = groups.flatMap((group) =>
+    group.facts
+      .filter((fact) => fact.value === null)
+      // "Entwurmt am" and "Reisebereit ab" ask for a date; in the list the word alone reads better.
+      .map((fact) => fact.label.replace(/ (am|ab|on|from)$/, "")),
+  );
   const mayAsk = !me.data || me.data.role === "adopter";
   const media = cat.media.filter((item) => item.full_url);
   const drawing = drawingOf(cat);
@@ -90,21 +102,37 @@ function CatProfile({ cat }: { cat: Cat }) {
             </button>
           </p>
         )}
-        {factGroups(t, cat).map((group) => (
-          <section key={group.title}>
-            <h2>{group.title}</h2>
-            <dl className={styles.facts}>
-              {group.facts.map((fact) => (
-                <div key={fact.label}>
-                  <dt>{fact.label}</dt>
-                  <dd className={fact.value === null ? styles.unknown : undefined}>
-                    {fact.value ?? t("unknown")}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+        {groups.map((group) => {
+          const known = group.facts.filter((fact) => fact.value !== null);
+          return (
+            known.length > 0 && (
+              <section key={group.title}>
+                <h2>{group.title}</h2>
+                <dl className={styles.facts}>
+                  {known.map((fact) => (
+                    <div key={fact.label}>
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )
+          );
+        })}
+        {open.length > 0 && (
+          <p className={styles.open}>
+            {t("cat.stillOpen", {
+              list: new Intl.ListFormat(currentLanguage()).format(open),
+            })}
+          </p>
+        )}
+        {adoption && (
+          <section aria-labelledby="adoption">
+            <h2 id="adoption">{t("adoption.title")}</h2>
+            <p className={styles.text}>{adoption}</p>
           </section>
-        ))}
+        )}
       </main>
       <Footer />
       {mayAsk && <BottomBar to={`/cats/${cat.id}/ask`} label={t("cat.ask", { name: cat.name })} />}

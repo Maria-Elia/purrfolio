@@ -27,7 +27,9 @@
     "account": "Account",
     "cats": "Cats",
     "home": "Home",
-    "admin": "Admin"
+    "admin": "Admin",
+    "threadsWaiting_one": "Questions, {{count}} waiting for an answer",
+    "threadsWaiting_other": "Questions, {{count}} waiting for an answer"
   },
   "privacyPage": {
     "title": "Privacy policy",
@@ -195,7 +197,8 @@
     "ask": "Ask about {{name}}",
     "translated": "Translated automatically.",
     "showOriginal": "Show original",
-    "showTranslation": "Show translation"
+    "showTranslation": "Show translation",
+    "stillOpen": "Not known yet: {{list}}. Feel free to ask."
   },
   "facts": {
     "matches": "Gets along with",
@@ -278,7 +281,8 @@
     "deleted": "Deleted account",
     "reply": "Your message",
     "send": "Send",
-    "failed": "Your message wasn't sent. Try again in a moment."
+    "failed": "Your message wasn't sent. Try again in a moment.",
+    "arrived": "Your question has arrived. Whoever looks after {{name}} will answer here. As soon as there is an answer, we will send you an email at {{email}}."
   },
   "account": {
     "title": "Account",
@@ -328,7 +332,7 @@
     "blocker": {
       "name": "name",
       "sex": "sex",
-      "birth_date": "birth date",
+      "birth_date": "age",
       "photo": "photo"
     },
     "view": "View public page",
@@ -375,7 +379,7 @@
   "field": {
     "name": "Name",
     "sex": "Sex",
-    "birth_date": "Born",
+    "birth_date": "Age",
     "description": "Story",
     "color": "Colour",
     "region": "Region",
@@ -448,15 +452,16 @@
     "months": "months",
     "years": "years",
     "estimated": "The day is only a guess",
-    "howOld": "Age, roughly"
+    "howOld": "Age, roughly",
+    "born": "Born on"
   },
   "drawing": {
     "title": "No photo yet?",
     "text": "Choose a cat that looks like {{name}}. It goes away once there is a photo.",
     "instead": "No photo yet? Choose a similar cat",
     "take": "Use this one",
-    "pick": "Choose a cat",
-    "change": "Choose another cat",
+    "pick": "Similar cat as picture",
+    "change": "Choose another picture",
     "none": "none",
     "black": "black",
     "black_white": "black and white",
@@ -548,7 +553,9 @@
     "export": "Download all cats",
     "exportText": "All facts in one table, without photos.",
     "xlsx": "Excel file",
-    "csv": "CSV file"
+    "csv": "CSV file",
+    "noImpressum": "The legal notice (Impressum) is still missing. Without this link the app must not be public.",
+    "setImpressum": "Add the legal notice"
   },
   "team": {
     "title": "Team",
@@ -581,7 +588,8 @@
       "adopted_at": "Found a home on",
       "deceased_at": "Died on",
       "adoption_details": "Notes on the adoption",
-      "drawing": "Drawing"
+      "drawing": "Drawing",
+      "birth_date": "Born"
     },
     "cat": {
       "create": "{{who}} added {{what}}",
@@ -636,7 +644,8 @@
     "shorter": "This applies from tonight, also to what is there already.",
     "invalid": "This value doesn't work. Check it again.",
     "toTranslate": "New and changed texts get translated. Existing ones stay as they are until somebody changes them.",
-    "noTranslation": "Texts are no longer translated. What is translated already stays."
+    "noTranslation": "Texts are no longer translated. What is translated already stays.",
+    "text": "Text"
   },
   "search": {
     "label": "Search",
@@ -728,7 +737,9 @@
     "translation_enabled": "Translation",
     "translation_monthly_char_cap": "Translated characters per month",
     "on": "on",
-    "off": "off"
+    "off": "off",
+    "adoption_text_de": "How adoption works (German)",
+    "adoption_text_en": "How adoption works (English)"
   },
   "unit": {
     "days_one": "{{count}} day",
@@ -754,7 +765,9 @@
     "adopter_retention_days": "How long after the last visit the account is deleted.",
     "archive_video_grace_days": "How long videos stay after a cat moves to the archive. Photos always stay.",
     "translation_enabled": "Description and nature also appear in the other language. The texts go to DeepL for this.",
-    "translation_monthly_char_cap": "Once the limit is reached, nothing more is translated until next month. You get an email then."
+    "translation_monthly_char_cap": "Once the limit is reached, nothing more is translated until next month. You get an email then.",
+    "adoption_text_de": "Shown on every cat page and linked from the gallery. For example: adoption fee, contract, home visit, travel to Germany and how long it all takes. An empty line separates paragraphs.",
+    "adoption_text_en": "For everyone who reads the app in English. If it is empty, they see the German text."
   },
   "translationHint": "Texts go to DeepL for translation. Please no names or phone numbers.",
   "consent": {
@@ -763,5 +776,10 @@
     "more": "More about this",
     "yes": "Allow",
     "no": "Decline"
+  },
+  "adoption": {
+    "title": "How adoption works",
+    "none": "The rescue has not written anything about this here yet. Just ask about a cat.",
+    "cats": "See all cats"
   }
 }

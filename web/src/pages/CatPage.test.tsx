@@ -1,7 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
-import { CAT, ME } from "../test/data";
+import { setLanguage } from "../i18n";
+import { CAT, ME, SETTINGS } from "../test/data";
 import { mockApi, renderApp } from "../test/utils";
 
 const API = `GET /api/gallery/${CAT.id}`;
@@ -27,12 +28,45 @@ test("says what is known and what isn't", async () => {
     (await screen.findByText(name, { selector: "dt" })).parentElement!;
   expect(await row("Katzen")).toHaveTextContent("ja");
   expect(await row("Kinder")).toHaveTextContent("nein");
-  expect(await row("Hunde")).toHaveTextContent("wissen wir noch nicht");
   expect(await row("FIV")).toHaveTextContent("negativ, getestet am 2. November 2026");
-  expect(await row("FeLV")).toHaveTextContent("wissen wir noch nicht");
   expect(await row("Geimpft")).toHaveTextContent("Rabies (1. Oktober 2026)");
   expect(await row("Energie")).toHaveTextContent("aktiv");
   expect(await row("Mikrochip")).toHaveTextContent("ja");
+  // Unknown facts get no row of their own, only one line.
+  expect(screen.queryByText("Hunde", { selector: "dt" })).toBeNull();
+  expect(
+    screen.getByText(/^Noch nicht bekannt: .*Hunde.*FeLV.*\. Frag gern nach\.$/),
+  ).toBeVisible();
+});
+
+test("explains how an adoption works when the rescue wrote it down", async () => {
+  mockApi({
+    [API]: CAT,
+    "GET /api/settings/public": {
+      ...SETTINGS,
+      adoption_text_de: "Schutzgebühr 250 Euro.\n\nDie Reise dauert etwa zwei Wochen.",
+    },
+  });
+  renderApp(PATH);
+  expect(
+    await screen.findByRole("heading", { level: 2, name: "So läuft eine Adoption" }),
+  ).toBeVisible();
+  expect(screen.getByText(/^Schutzgebühr 250 Euro\./)).toHaveTextContent(
+    "Schutzgebühr 250 Euro. Die Reise dauert etwa zwei Wochen.",
+  );
+});
+
+test("falls back to the German adoption text in English", async () => {
+  mockApi({
+    [API]: CAT,
+    "GET /api/settings/public": { ...SETTINGS, adoption_text_de: "Schutzgebühr 250 Euro." },
+  });
+  setLanguage("en");
+  renderApp(PATH);
+  expect(
+    await screen.findByRole("heading", { level: 2, name: "How adoption works" }),
+  ).toBeVisible();
+  expect(screen.getByText("Schutzgebühr 250 Euro.")).toBeVisible();
 });
 
 test("shows videos with their poster", async () => {

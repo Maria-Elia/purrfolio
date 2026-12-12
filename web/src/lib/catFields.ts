@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import type { CatWrite, StaffCat } from "../api/client";
 import { birthFromAge, type AgeUnit } from "./birth";
-import { formatDate } from "./format";
+import { ageText, formatDate } from "./format";
 
 export type FieldKey =
   | "name"
@@ -108,10 +108,11 @@ export function answerText(t: TFunction, cat: StaffCat, key: FieldKey): string |
     case "travel_ready_date":
       return cat[key] && formatDate(cat[key]);
     case "birth_date":
+      // The form asks for the age, so the list answers with the age too.
       if (!cat.birth_date) return null;
       return cat.birth_date_precision === "month"
-        ? formatDate(cat.birth_date, "month")
-        : formatDate(cat.birth_date);
+        ? ageText(t, cat)
+        : `${ageText(t, cat)} (${formatDate(cat.birth_date)})`;
     case "vaccinations":
       return (
         cat.vaccinations.map((v) => `${v.vaccine} (${formatDate(v.given_on)})`).join(", ") || null

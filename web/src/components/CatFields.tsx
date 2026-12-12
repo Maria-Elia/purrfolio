@@ -226,7 +226,7 @@ function BirthInput() {
       ) : (
         <>
           <label className="field">
-            <Question text={t("field.birth_date")} field="birth_date" />
+            <Question text={t("birth.born")} field="birth_date" />
             <input type="date" name="birth_date.date" max={todayIso()} />
           </label>
           <label className="choice">
