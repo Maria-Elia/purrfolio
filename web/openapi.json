@@ -3855,6 +3855,47 @@
           "translation_enabled": {
             "type": "boolean",
             "title": "Translation Enabled"
+          },
+          "org_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Address"
+          },
+          "privacy_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Privacy Email"
+          },
+          "processors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Processors"
+          },
+          "adopter_retention_days": {
+            "type": "integer",
+            "title": "Adopter Retention Days"
+          },
+          "session_days": {
+            "type": "integer",
+            "title": "Session Days"
+          },
+          "translates": {
+            "type": "boolean",
+            "title": "Translates"
           }
         },
         "type": "object",
@@ -3871,7 +3912,13 @@
           "max_video_seconds",
           "max_video_upload_mb",
           "archive_video_grace_days",
-          "translation_enabled"
+          "translation_enabled",
+          "org_address",
+          "privacy_email",
+          "processors",
+          "adopter_retention_days",
+          "session_days",
+          "translates"
         ],
         "title": "PublicSettingsOut"
       },
