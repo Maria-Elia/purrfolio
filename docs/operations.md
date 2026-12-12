@@ -72,6 +72,8 @@ Fill in `.env` (everything in `.env.example` that production needs):
 | `APP_URL` | `https://katzen.example.org` |
 | `ORG_NAME`, `REGIONS`, `VACCINES` | the rescue's name and lists |
 | `SOURCE_URL` | the public repository of the code that runs (AGPL), e.g. `https://github.com/<owner>/purrfolio` |
+| `ORG_ADDRESS`, `PRIVACY_EMAIL` | the rescue's postal address and privacy contact, named as controller on the app's privacy page `/datenschutz` (required) |
+| `PROCESSORS` | who receives personal data for the rescue (host, email service, backup storage), separated by semicolons, as in the AVV/DPA |
 | `MAIL_FROM`, `MAIL_REPLY_TO`, `SMTP_*` | from Brevo |
 | `IMAGE_REGISTRY`, `PURRFOLIO_VERSION` | `ghcr.io/<owner>`, `v1.0.0` |
 | `DATA_ROOT`, `CADDY_NETWORK` | `/srv/purrfolio`, `caddy` |
@@ -85,7 +87,9 @@ docker compose -f docker-compose.prod.yml ps        # api healthy, web exited (0
 
 Then restart (or reload) Caddy so it picks up the new block.
 
-**First steps in the app:** open the domain, log in with `OPERATOR_EMAIL` (a code comes by email). Under Admin, Settings: Impressum and privacy policy links. Under Admin, Team: invite the admins and rescuers.
+**First steps in the app:** open the domain, log in with `OPERATOR_EMAIL` (a code comes by email). Under Admin, Settings: the link to the rescue's Impressum (required by § 5 DDG, the footer shows it on every page) and to its website's privacy policy. Under Admin, Team: invite the admins and rescuers.
+
+**Legal pages:** the app has its own privacy page at `/datenschutz`, built from the settings above, the retention settings and whether translation is on. Read it once after the first deploy. There is no cookie banner on purpose: the app only stores what it needs to work (the login cookie, the chosen language, a question draft, the offline copy), which needs no consent under § 25(2) no. 2 TDDDG. Adding analytics, external fonts or embeds would change that. The page is a draft for the rescue to approve, not legal advice.
 
 ## 5. Updates and rollback
 

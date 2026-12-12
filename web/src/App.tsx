@@ -14,6 +14,7 @@ import NewCatPage from "./pages/NewCatPage";
 import EditCatPage from "./pages/EditCatPage";
 import AccountPage from "./pages/AccountPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import PrivacyPage from "./pages/PrivacyPage";
 import { useTrail } from "./lib/back";
 import { useRunner } from "./uploads/useUploads";
 
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/cats/:id" element={<CatPage />} />
         <Route path="/cats/:id/ask" element={<AskPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/datenschutz" element={<PrivacyPage />} />
         <Route
           path="/threads"
           element={

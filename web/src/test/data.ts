@@ -14,6 +14,12 @@ export const SETTINGS: PublicSettings = {
   max_video_upload_mb: 200,
   archive_video_grace_days: 30,
   translation_enabled: false,
+  org_address: "Hauptstr. 1, 12345 Musterstadt",
+  privacy_email: "datenschutz@rescue.example",
+  processors: ["Host GmbH, Hosting, Deutschland", "Mail SAS, E-Mail-Versand, Frankreich"],
+  adopter_retention_days: 90,
+  session_days: 90,
+  translates: false,
 };
 
 export const CAT: Cat = {

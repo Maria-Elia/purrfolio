@@ -9,8 +9,8 @@ from purrfolio.mail.sender import Email
 from purrfolio.models.audit import AuditLog
 from purrfolio.models.cat import Cat
 from purrfolio.models.user import Role
-from purrfolio.settings_store import get_value
-from tests.helpers import login_as, make_public_cat, make_user
+from purrfolio.settings_store import get_value, public_settings
+from tests.helpers import login_as, make_public_cat, make_user, set_setting
 
 
 async def _login(client: AsyncClient, outbox: list[Email], db: AsyncSession, role: Role) -> None:
@@ -127,6 +127,12 @@ async def test_public_settings_need_no_login(
         "max_video_upload_mb": 200,
         "archive_video_grace_days": 30,
         "translation_enabled": False,
+        "org_address": None,
+        "privacy_email": None,
+        "processors": [],
+        "adopter_retention_days": 90,
+        "session_days": 90,
+        "translates": False,
     }
 
 
@@ -156,3 +162,13 @@ async def test_public_cats_stay_public_when_review_starts(
     approved = await db.execute(select(Cat.id).where(Cat.published_at.is_not(None)))
     assert set(approved.scalars()) == {luna.id, maya.id}
     assert hidden.id not in {luna.id, maya.id}
+
+
+async def test_the_privacy_notice_mentions_translation_only_when_texts_are_sent(
+    db: AsyncSession, settings: Settings
+) -> None:
+    deepl = settings.model_copy(update={"translation_provider": "deepl"})
+    assert not (await public_settings(db, deepl)).translates
+    await set_setting(db, "translation_enabled", True)
+    assert (await public_settings(db, deepl)).translates
+    assert not (await public_settings(db, settings)).translates

@@ -29,6 +29,76 @@
     "home": "Start",
     "admin": "Admin"
   },
+  "privacyPage": {
+    "title": "Datenschutz",
+    "intro": "{{org}} betreibt diese App. Hier steht, welche Daten sie speichert, wozu und wie lange.",
+    "who": {
+      "title": "Wer verantwortlich ist",
+      "text": "Verantwortlich für die Daten in dieser App ist:",
+      "contact": "Fragen zum Datenschutz an"
+    },
+    "collect": {
+      "title": "Was wir speichern und warum"
+    },
+    "visit": {
+      "title": "Wenn du die App besuchst",
+      "text": "Der Server notiert deine IP-Adresse, die Zeit, die aufgerufene Seite und deinen Browser. Das brauchen wir, um die App sicher zu betreiben und Missbrauch abzuwehren, etwa zu viele Anmeldeversuche. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO)."
+    },
+    "login": {
+      "title": "Wenn du dich anmeldest",
+      "text": "Du bekommst einen Code an deine E-Mail-Adresse. Wir speichern die Adresse und den Code, den Code nur verschlüsselt und für 10 Minuten. Nach der Anmeldung hält ein Cookie dich angemeldet. Rechtsgrundlage ist die Nutzung der App, um die du bittest (Art. 6 Abs. 1 lit. b DSGVO)."
+    },
+    "ask": {
+      "title": "Wenn du nach einer Katze fragst",
+      "text": "Wir speichern deinen Namen, deine E-Mail-Adresse, deine Nachrichten und deine Sprache. Die Retter:innen der Katze und das Team von {{org}} lesen deine Fragen und antworten dir. Über neue Antworten bekommst du eine E-Mail. Rechtsgrundlage ist die Anbahnung einer Adoption auf deine Anfrage (Art. 6 Abs. 1 lit. b DSGVO)."
+    },
+    "team": {
+      "title": "Wenn du für {{org}} Katzen betreust",
+      "text": "Wir speichern deinen Namen, deine E-Mail-Adresse, deine Katzen und wer was an welcher Katze geändert hat. So weiß das Team, wer für eine Katze zuständig ist. Rechtsgrundlage ist unser berechtigtes Interesse an einer geordneten Vermittlung (Art. 6 Abs. 1 lit. f DSGVO)."
+    },
+    "media": {
+      "title": "Fotos und Videos",
+      "text": "Fotos und Videos zeigen die Katzen. Ortsangaben in den Dateien entfernt die App beim Hochladen."
+    },
+    "keep": {
+      "title": "Wie lange wir Daten behalten",
+      "adopters_one": "Konten von Interessierten löschen sich {{count}} Tag nach der letzten Aktivität von selbst. 7 Tage vorher kommt eine Erinnerung per E-Mail.",
+      "adopters_other": "Konten von Interessierten löschen sich {{count}} Tage nach der letzten Aktivität von selbst. 7 Tage vorher kommt eine Erinnerung per E-Mail.",
+      "team": "Endet der Zugang von Retter:innen, entfernen wir Name und E-Mail-Adresse. Die Katzen bleiben in der App.",
+      "logs": "Einträge des Servers löschen sich nach 14 Tagen.",
+      "backups": "Verschlüsselte Sicherungskopien werden nach etwa 3 Monaten überschrieben."
+    },
+    "recipients": {
+      "title": "Wer die Daten bekommt",
+      "text": "Diese Dienstleister verarbeiten Daten in unserem Auftrag und nach unseren Weisungen (Art. 28 DSGVO):",
+      "deepl": "Die Beschreibungen der Katzen gehen zur Übersetzung an DeepL SE in Köln. Sie enthalten keine Daten über Personen.",
+      "none": "Wir verkaufen keine Daten, zeigen keine Werbung und messen nicht, wer was ansieht."
+    },
+    "storage": {
+      "title": "Cookies und Speicher im Browser",
+      "text": "Die App legt in deinem Browser nur ab, was sie zum Funktionieren braucht:",
+      "cookie_one": "ein Cookie, das dich angemeldet hält, bis du dich abmeldest, höchstens {{count}} Tag",
+      "cookie_other": "ein Cookie, das dich angemeldet hält, bis du dich abmeldest, höchstens {{count}} Tage",
+      "language": "deine gewählte Sprache",
+      "draft": "den Entwurf deiner Frage, bis du den Tab schließt",
+      "offline": "eine Kopie der App, damit sie schnell lädt",
+      "basis": "Dafür braucht es keine Einwilligung (§ 25 Abs. 2 Nr. 2 TDDDG). Es gibt keine Cookies für Statistik oder Werbung und keine Inhalte von anderen Websites. Die Schriften liegen auf unserem Server."
+    },
+    "rights": {
+      "title": "Deine Rechte",
+      "text": "Du kannst Auskunft über deine Daten verlangen und sie berichtigen, löschen oder einschränken lassen (Art. 15 bis 18 DSGVO). Du kannst deine Daten mitnehmen (Art. 20 DSGVO) und einer Verarbeitung aus berechtigtem Interesse widersprechen (Art. 21 DSGVO).",
+      "app": "Vieles geht direkt in der App: Dort kannst du deine Daten herunterladen und dein Konto löschen.",
+      "account": "Zum Konto",
+      "contact": "Für alles andere schreib an",
+      "complaint": "Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel in deinem Bundesland."
+    },
+    "must": {
+      "title": "Musst du Daten angeben?",
+      "text": "Nein. Die Katzen kannst du ohne Konto ansehen. Nur zum Anmelden und Fragen brauchen wir deine E-Mail-Adresse. Es gibt keine automatisierten Entscheidungen über dich."
+    },
+    "website": "Für die Website von {{org}} gilt deren eigene Datenschutzerklärung.",
+    "websiteLink": "Zur Datenschutzerklärung der Website"
+  },
   "footer": {
     "impressum": "Impressum",
     "privacy": "Datenschutz",
@@ -640,7 +710,7 @@
   "settingHelp": {
     "publish_mode": "Wann eine Katze mit allen nötigen Angaben in der Galerie erscheint.",
     "impressum_url": "Der Link steht unten auf jeder Seite.",
-    "privacy_url": "Der Link steht unten auf jeder Seite.",
+    "privacy_url": "Die Datenschutzerklärung der Vereins-Website. Die App hat eine eigene unter Datenschutz und verlinkt diese dort.",
     "unanswered_thread_hours": "So lange darf eine Frage offen sein, bevor eine Erinnerung kommt.",
     "max_photos_per_cat": "Fotos, die schon da sind, bleiben.",
     "max_videos_per_cat": "Videos, die schon da sind, bleiben.",

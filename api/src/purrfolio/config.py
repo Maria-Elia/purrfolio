@@ -23,6 +23,12 @@ class Settings(BaseSettings):
 
     # The rescue's name, shown in the app.
     org_name: str = "Purrfolio"
+    # The privacy notice names the rescue as controller (GDPR Art. 13): its postal
+    # address (comma-separated lines), an email for privacy questions, and the
+    # processors that receive personal data, separated by semicolons.
+    org_address: str = ""
+    privacy_email: str = ""
+    processors: str = ""
 
     # Comma-separated option lists, local to each rescue organization.
     regions: str = "Chania,Rethymno,Heraklion,Lasithi"
@@ -61,8 +67,12 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _production_needs(self) -> "Settings":
-        if self.environment == "prod" and not self.source_url.startswith("https://"):
+        if self.environment != "prod":
+            return self
+        if not self.source_url.startswith("https://"):
             raise ValueError("SOURCE_URL (https://...) is required in production")
+        if not self.org_address.strip() or not self.privacy_email.strip():
+            raise ValueError("ORG_ADDRESS and PRIVACY_EMAIL are required in production")
         return self
 
     @property
@@ -81,6 +91,10 @@ class Settings(BaseSettings):
     @property
     def vaccine_list(self) -> list[str]:
         return _split(self.vaccines)
+
+    @property
+    def processor_list(self) -> list[str]:
+        return [line.strip() for line in self.processors.split(";") if line.strip()]
 
 
 @lru_cache

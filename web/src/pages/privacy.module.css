@@ -1,0 +1,48 @@
+/* A text to read: one column at a comfortable measure. */
+.text {
+  max-width: 68ch;
+  padding-bottom: 24px;
+  hyphens: auto;
+}
+
+.text > * + * {
+  margin-top: 12px;
+}
+
+.text h1 {
+  margin-bottom: 20px;
+}
+
+.text h2 {
+  margin-top: 40px;
+}
+
+.text h3 {
+  margin-top: 24px;
+  font-size: 1.05rem;
+}
+
+.text h2 + h3 {
+  margin-top: 16px;
+}
+
+.text h3 + p {
+  margin-top: 4px;
+}
+
+.text ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.2em;
+}
+
+.text address {
+  display: grid;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.mail {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

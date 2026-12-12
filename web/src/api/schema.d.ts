@@ -1188,6 +1188,18 @@ export interface components {
             archive_video_grace_days: number;
             /** Translation Enabled */
             translation_enabled: boolean;
+            /** Org Address */
+            org_address: string | null;
+            /** Privacy Email */
+            privacy_email: string | null;
+            /** Processors */
+            processors: string[];
+            /** Adopter Retention Days */
+            adopter_retention_days: number;
+            /** Session Days */
+            session_days: number;
+            /** Translates */
+            translates: boolean;
         };
         /** ReassignIn */
         ReassignIn: {

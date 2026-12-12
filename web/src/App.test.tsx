@@ -19,7 +19,7 @@ test("the footer shows the organization and its legal links", async () => {
     "href",
     "https://rescue.example/impressum",
   );
-  expect(screen.getByRole("link", { name: "Datenschutz" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Datenschutz" })).toHaveAttribute("href", "/datenschutz");
   expect(screen.getByRole("link", { name: "Quellcode" })).toHaveAttribute(
     "href",
     "https://github.com/example/purrfolio",

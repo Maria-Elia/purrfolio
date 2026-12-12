@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { statusOf, type Cat, type Me } from "../api/client";
 import { useAsk, useCat, useMe, usePublicSettings, useUpdateMe } from "../api/queries";
 import { LoginForm } from "../components/LoginForm";
@@ -116,13 +116,11 @@ function AskForm({ cat }: { cat: Cat }) {
         <textarea required maxLength={1000} value={body} onChange={(e) => write(e.target.value)} />
       </label>
       <p className="soft">{t("ask.hint", { name: cat.name, org: settings?.org_name })}</p>
-      {settings?.privacy_url && (
-        <p>
-          <a className="link" href={settings.privacy_url}>
-            {t("ask.privacy")}
-          </a>
-        </p>
-      )}
+      <p>
+        <Link className="link" to="/datenschutz">
+          {t("ask.privacy")}
+        </Link>
+      </p>
       {error && (
         <p className="error" role="alert">
           {t(error)}

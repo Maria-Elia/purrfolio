@@ -67,6 +67,7 @@ PUBLIC_KEYS = (
     "max_video_upload_mb",
     "archive_video_grace_days",
     "translation_enabled",
+    "adopter_retention_days",
 )
 
 
@@ -165,6 +166,14 @@ class PublicSettingsOut(BaseModel):
     archive_video_grace_days: int
     # The cat form warns that texts go to the translation provider.
     translation_enabled: bool
+    # For the privacy notice.
+    org_address: str | None
+    privacy_email: str | None
+    processors: list[str]
+    adopter_retention_days: int
+    session_days: int
+    # Cat texts really go to a translation service.
+    translates: bool
 
 
 @router.get("/public")
@@ -175,6 +184,11 @@ async def public_settings(db: Db, settings: AppSettings) -> PublicSettingsOut:
         source_url=settings.source_url or None,
         regions=settings.region_list,
         vaccines=settings.vaccine_list,
+        org_address=settings.org_address.strip() or None,
+        privacy_email=settings.privacy_email.strip() or None,
+        processors=settings.processor_list,
+        session_days=settings.session_days,
+        translates=settings.translation_provider != "none" and bool(values["translation_enabled"]),
         **{key: values[key] for key in PUBLIC_KEYS},
     )
 

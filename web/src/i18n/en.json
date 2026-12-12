@@ -29,6 +29,76 @@
     "home": "Home",
     "admin": "Admin"
   },
+  "privacyPage": {
+    "title": "Privacy",
+    "intro": "{{org}} runs this app. This page says which data it keeps, why and for how long.",
+    "who": {
+      "title": "Who is responsible",
+      "text": "Responsible for the data in this app is:",
+      "contact": "Questions about privacy to"
+    },
+    "collect": {
+      "title": "What we keep and why"
+    },
+    "visit": {
+      "title": "When you visit the app",
+      "text": "The server notes your IP address, the time, the page you opened and your browser. We need this to run the app safely and to stop abuse, such as too many login attempts. The legal basis is our legitimate interest in running it safely (Art. 6(1)(f) GDPR)."
+    },
+    "login": {
+      "title": "When you log in",
+      "text": "You get a code at your email address. We keep the address and the code, the code only encrypted and for 10 minutes. After you log in, a cookie keeps you logged in. The legal basis is the use of the app you ask for (Art. 6(1)(b) GDPR)."
+    },
+    "ask": {
+      "title": "When you ask about a cat",
+      "text": "We keep your name, your email address, your messages and your language. The cat's rescuers and the team of {{org}} read your questions and answer you. You get an email about new answers. The legal basis is preparing an adoption at your request (Art. 6(1)(b) GDPR)."
+    },
+    "team": {
+      "title": "When you look after cats for {{org}}",
+      "text": "We keep your name, your email address, your cats, and who changed what about which cat. This way the team knows who looks after a cat. The legal basis is our legitimate interest in organised adoptions (Art. 6(1)(f) GDPR)."
+    },
+    "media": {
+      "title": "Photos and videos",
+      "text": "Photos and videos show the cats. The app removes location data from the files when they are uploaded."
+    },
+    "keep": {
+      "title": "How long we keep data",
+      "adopters_one": "Accounts of people interested in a cat delete themselves {{count}} day after their last activity. A reminder email comes 7 days before.",
+      "adopters_other": "Accounts of people interested in a cat delete themselves {{count}} days after their last activity. A reminder email comes 7 days before.",
+      "team": "When a rescuer's access ends, we remove their name and email address. Their cats stay in the app.",
+      "logs": "The server's records are deleted after 14 days.",
+      "backups": "Encrypted backups are overwritten after about 3 months."
+    },
+    "recipients": {
+      "title": "Who receives the data",
+      "text": "These service providers process data on our behalf and on our instructions (Art. 28 GDPR):",
+      "deepl": "The cats' descriptions are sent to DeepL SE in Cologne for translation. They contain no data about people.",
+      "none": "We sell no data, show no ads and don't measure who looks at what."
+    },
+    "storage": {
+      "title": "Cookies and storage in your browser",
+      "text": "The app only stores what it needs to work in your browser:",
+      "cookie_one": "a cookie that keeps you logged in until you log out, for {{count}} day at most",
+      "cookie_other": "a cookie that keeps you logged in until you log out, for {{count}} days at most",
+      "language": "the language you chose",
+      "draft": "the draft of your question, until you close the tab",
+      "offline": "a copy of the app, so it loads fast",
+      "basis": "This needs no consent (§ 25(2) no. 2 TDDDG). There are no cookies for statistics or ads and no content from other websites. The fonts are on our server."
+    },
+    "rights": {
+      "title": "Your rights",
+      "text": "You can ask what data we have about you and have it corrected, deleted or restricted (Art. 15 to 18 GDPR). You can take your data with you (Art. 20 GDPR) and object to processing based on legitimate interest (Art. 21 GDPR).",
+      "app": "Much of this works right in the app: you can download your data and delete your account there.",
+      "account": "Go to your account",
+      "contact": "For anything else, write to",
+      "complaint": "You can also complain to a data protection authority (Art. 77 GDPR), for example where you live."
+    },
+    "must": {
+      "title": "Do you have to give us data?",
+      "text": "No. You can look at the cats without an account. We only need your email address to log in and to ask. There are no automated decisions about you."
+    },
+    "website": "The website of {{org}} has its own privacy policy.",
+    "websiteLink": "Go to the website's privacy policy"
+  },
   "footer": {
     "impressum": "Legal notice",
     "privacy": "Privacy",
@@ -640,7 +710,7 @@
   "settingHelp": {
     "publish_mode": "When a cat with all the facts it needs appears in the gallery.",
     "impressum_url": "The link is at the bottom of every page.",
-    "privacy_url": "The link is at the bottom of every page.",
+    "privacy_url": "The privacy policy of the rescue's website. The app has its own under Privacy and links to it there.",
     "unanswered_thread_hours": "How long a question may stay open before a reminder is sent.",
     "max_photos_per_cat": "Photos that are there already stay.",
     "max_videos_per_cat": "Videos that are there already stay.",

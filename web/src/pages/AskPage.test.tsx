@@ -47,10 +47,9 @@ test("says who will read the question and links the privacy policy", async () =>
   mockApi(CAT_API);
   renderApp(PATH);
   expect(await screen.findByText(/das Team von Test Rescue lesen sie/)).toBeVisible();
-  expect(screen.getAllByRole("link", { name: "Datenschutz" })[0]).toHaveAttribute(
-    "href",
-    "https://rescue.example/datenschutz",
-  );
+  for (const link of screen.getAllByRole("link", { name: "Datenschutz" })) {
+    expect(link).toHaveAttribute("href", "/datenschutz");
+  }
 });
 
 test("the draft survives a reload", async () => {

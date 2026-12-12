@@ -8,10 +8,17 @@ from pydantic import ValidationError
 from purrfolio.config import Settings
 from purrfolio.mail.sender import Email, SmtpEmailSender
 
+COMPLETE = {
+    "environment": "prod",
+    "mail_backend": "smtp",
+    "source_url": "https://github.com/example/purrfolio",
+    "org_address": "Hauptstr. 1, 12345 Musterstadt",
+    "privacy_email": "datenschutz@example.org",
+}
+
 
 def _production(settings: Settings, **changes: Any) -> Settings:
-    values = settings.model_dump() | {"environment": "prod", "mail_backend": "smtp"} | changes
-    return Settings.model_validate(values)
+    return Settings.model_validate(settings.model_dump() | COMPLETE | changes)
 
 
 def test_production_needs_the_source_link(settings: Settings) -> None:
@@ -19,7 +26,18 @@ def test_production_needs_the_source_link(settings: Settings) -> None:
         _production(settings, source_url="")
     with pytest.raises(ValidationError, match="SOURCE_URL"):
         _production(settings, source_url="http://example.org/code")
-    assert _production(settings, source_url="https://github.com/example/purrfolio")
+    assert _production(settings)
+
+
+@pytest.mark.parametrize("missing", ["org_address", "privacy_email"])
+def test_production_needs_who_is_responsible_for_the_data(settings: Settings, missing: str) -> None:
+    with pytest.raises(ValidationError, match="ORG_ADDRESS and PRIVACY_EMAIL"):
+        _production(settings, **{missing: "  "})
+
+
+def test_processors_are_separated_by_semicolons(settings: Settings) -> None:
+    changed = settings.model_copy(update={"processors": " one.com, Hosting ; ; Brevo, E-Mail;"})
+    assert changed.processor_list == ["one.com, Hosting", "Brevo, E-Mail"]
 
 
 class FakeSmtp:
