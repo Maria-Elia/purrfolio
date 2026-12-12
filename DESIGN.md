@@ -34,6 +34,7 @@ Poppins (400, 600) for everything, bundled. Cat names are ink, not coloured.
 - Admin pages are plain lists: a name in semibold, softer lines below it, an arrow if it leads on. What an admin can do for a person are quiet buttons below the facts. Anything that takes something away asks first, in a sheet that says what will happen.
 - Search filters while typing. The search and the choice next to it stay in the address, so that going back keeps them.
 - The history is sentences ("Anna changed Luna") with the new value and the old one in brackets. Long texts are cut to two lines and open on a tap.
+- A cat's text in the other language appears translated, followed by one soft line: "Translated automatically." and a semibold text button "Show original". The gallery's first cat shows the translation without that line; its page has it.
 
 ## Ornament
 
