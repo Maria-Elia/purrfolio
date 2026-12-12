@@ -1,0 +1,41 @@
+name: Release
+
+# Tag a version to publish its images:  git tag v1.0.0 && git push origin v1.0.0
+# The server then runs it with PURRFOLIO_VERSION=v1.0.0 (docs/operations.md).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  images:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Log in to GHCR with the workflow's own token
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          for image in api web; do
+            docker build \
+              --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+              --label "org.opencontainers.image.version=${VERSION}" \
+              --label "org.opencontainers.image.licenses=AGPL-3.0-only" \
+              -t "${registry}/purrfolio-${image}:${VERSION}" \
+              -t "${registry}/purrfolio-${image}:latest" \
+              "${image}"
+            docker push "${registry}/purrfolio-${image}:${VERSION}"
+            docker push "${registry}/purrfolio-${image}:latest"
+          done

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call: # release.yml runs all checks before it publishes images
 
 permissions:
   contents: read

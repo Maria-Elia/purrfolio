@@ -12,3 +12,11 @@ updates:
     directory: "/deploy"
     schedule:
       interval: "monthly"
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "docker"
+    directories: ["/api", "/web"]
+    schedule:
+      interval: "monthly"
