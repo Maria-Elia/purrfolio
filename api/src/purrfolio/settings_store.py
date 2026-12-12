@@ -151,6 +151,8 @@ async def list_settings(db: Db, actor: CurrentUser) -> list[SettingOut]:
 
 class PublicSettingsOut(BaseModel):
     org_name: str
+    # The source code of this installation (AGPL). Empty in development.
+    source_url: str | None
     regions: list[str]
     vaccines: list[str]
     impressum_url: str | None
@@ -170,6 +172,7 @@ async def public_settings(db: Db, settings: AppSettings) -> PublicSettingsOut:
     values = await get_all(db)
     return PublicSettingsOut(
         org_name=settings.org_name,
+        source_url=settings.source_url or None,
         regions=settings.region_list,
         vaccines=settings.vaccine_list,
         **{key: values[key] for key in PUBLIC_KEYS},

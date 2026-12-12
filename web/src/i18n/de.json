@@ -31,7 +31,8 @@
   },
   "footer": {
     "impressum": "Impressum",
-    "privacy": "Datenschutz"
+    "privacy": "Datenschutz",
+    "source": "Quellcode"
   },
   "gallery": {
     "welcome": "Wer zieht bei dir ein?",

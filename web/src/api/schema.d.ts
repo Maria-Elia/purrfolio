@@ -1161,6 +1161,8 @@ export interface components {
         PublicSettingsOut: {
             /** Org Name */
             org_name: string;
+            /** Source Url */
+            source_url: string | null;
             /** Regions */
             regions: string[];
             /** Vaccines */

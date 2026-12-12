@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import EmailStr, Field
+from pydantic import EmailStr, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -39,6 +39,8 @@ class Settings(BaseSettings):
 
     mail_backend: Literal["console", "memory", "smtp"] = "console"
     mail_from: str = "Purrfolio <noreply@localhost>"
+    # Where answers to the app's emails go, e.g. the rescue's own address.
+    mail_reply_to: str = ""
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
@@ -50,9 +52,18 @@ class Settings(BaseSettings):
     # https://api.deepl.com for a paid plan.
     deepl_url: str = "https://api-free.deepl.com"
 
+    # Where the source code of this installation is (AGPL section 13). Linked in the footer.
+    source_url: str = ""
+
     session_days: int = 90
     login_code_minutes: int = 10
     login_code_max_attempts: int = 5
+
+    @model_validator(mode="after")
+    def _production_needs(self) -> "Settings":
+        if self.environment == "prod" and not self.source_url.startswith("https://"):
+            raise ValueError("SOURCE_URL (https://...) is required in production")
+        return self
 
     @property
     def app_origin(self) -> str:

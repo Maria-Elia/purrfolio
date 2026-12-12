@@ -3777,6 +3777,17 @@
             "type": "string",
             "title": "Org Name"
           },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
           "regions": {
             "items": {
               "type": "string"
@@ -3849,6 +3860,7 @@
         "type": "object",
         "required": [
           "org_name",
+          "source_url",
           "regions",
           "vaccines",
           "impressum_url",

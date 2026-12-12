@@ -52,6 +52,8 @@ class SmtpEmailSender:
         message["From"] = s.mail_from
         message["To"] = email.to
         message["Subject"] = email.subject
+        if s.mail_reply_to:
+            message["Reply-To"] = s.mail_reply_to
         message.set_content(email.body)
         with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=15) as smtp:
             smtp.starttls(context=ssl.create_default_context())

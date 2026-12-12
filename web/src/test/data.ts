@@ -2,6 +2,7 @@ import type { Cat, Me, Person, PublicSettings, StaffCat, ThreadDetail } from "..
 
 export const SETTINGS: PublicSettings = {
   org_name: "Test Rescue",
+  source_url: "https://github.com/example/purrfolio",
   regions: ["Chania", "Heraklion"],
   vaccines: ["Rabies", "RCP"],
   impressum_url: "https://rescue.example/impressum",

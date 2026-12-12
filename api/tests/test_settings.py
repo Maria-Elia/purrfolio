@@ -115,6 +115,7 @@ async def test_public_settings_need_no_login(
     assert r.status_code == 200
     assert r.json() == {
         "org_name": "Test Rescue",
+        "source_url": None,
         "regions": settings.region_list,
         "vaccines": settings.vaccine_list,
         "impressum_url": None,

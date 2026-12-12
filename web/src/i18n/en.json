@@ -31,7 +31,8 @@
   },
   "footer": {
     "impressum": "Legal notice",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "source": "Source code"
   },
   "gallery": {
     "welcome": "Who is moving in with you?",
