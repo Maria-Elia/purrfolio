@@ -54,6 +54,26 @@ def test_deactivate_matrix(actor: Role, target: Role) -> None:
     assert can(u(actor), Action.DEACTIVATE_USER, u(target)) is DEACTIVATE_RULES[(actor, target)]
 
 
+@pytest.mark.parametrize(("actor", "target"), list(DEACTIVATE_RULES))
+def test_access_is_given_back_by_those_who_can_take_it(actor: Role, target: Role) -> None:
+    removed = u(target, active=False)
+    assert can(u(actor), Action.REACTIVATE_USER, removed) is DEACTIVATE_RULES[(actor, target)]
+
+
+@pytest.mark.parametrize("actor", ROLES)
+@pytest.mark.parametrize("target", ROLES)
+def test_change_role_matrix(actor: Role, target: Role) -> None:
+    allowed = actor == Role.OPERATOR and target in {Role.RESCUER, Role.ADMIN}
+    assert can(u(actor), Action.CHANGE_ROLE, u(target)) is allowed
+
+
+def test_nobody_changes_their_own_role() -> None:
+    for role in ROLES:
+        actor = u(role)
+        assert can(actor, Action.CHANGE_ROLE, actor) is False
+    assert can(u(Role.OPERATOR), Action.CHANGE_ROLE, None) is False
+
+
 @pytest.mark.parametrize("role", ROLES)
 def test_nobody_deactivates_the_operator_or_themselves(role: Role) -> None:
     actor = u(role)

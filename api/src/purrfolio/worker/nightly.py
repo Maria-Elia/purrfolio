@@ -23,8 +23,10 @@ from purrfolio.models.job import Job, JobStatus
 from purrfolio.models.media import Media, MediaKind, MediaStatus
 from purrfolio.models.rate_limit import RateLimit
 from purrfolio.models.user import Role, User
+from purrfolio.policy import TEAM
 from purrfolio.settings_store import get_value
 from purrfolio.users.retention import REMINDER_BEFORE, expiry_clause
+from purrfolio.users.views import REMOVED_KEEP
 
 log = logging.getLogger("purrfolio.worker")
 
@@ -114,6 +116,22 @@ async def _delete_expired_adopters(db: AsyncSession, *, now: datetime, retention
     return len(result.all())
 
 
+async def _delete_removed_staff(db: AsyncSession, *, now: datetime) -> int:
+    """Rescuers and admins without access. Their cats, photos and answers stay,
+    without a name."""
+    result = await db.execute(
+        delete(User)
+        .where(
+            User.role.in_(TEAM),
+            User.active.is_(False),
+            User.deactivated_at < now - REMOVED_KEEP,
+        )
+        .returning(User.id)
+        .execution_options(synchronize_session=False)
+    )
+    return len(result.all())
+
+
 async def _delete_old_failed_jobs(db: AsyncSession, *, now: datetime) -> int:
     result = await db.execute(
         delete(Job)
@@ -152,6 +170,7 @@ async def run_nightly(db: AsyncSession, *, settings: Settings, now: datetime) ->
     await _delete_expired_logins(db, now=now)
     reminded = await _remind_expiring_adopters(db, now=now, retention_days=retention_days)
     adopters = await _delete_expired_adopters(db, now=now, retention_days=retention_days)
+    removed = await _delete_removed_staff(db, now=now)
     failed_jobs = await _delete_old_failed_jobs(db, now=now)
     await db.commit()  # rows first: the files of deleted rows are garbage below
 
@@ -176,11 +195,13 @@ async def run_nightly(db: AsyncSession, *, settings: Settings, now: datetime) ->
     )
     log.info(
         "Nightly: %d archived videos, %d abandoned uploads, %d adopter reminders, "
-        "%d expired adopters, %d old failed jobs, %d media files, %d upload files",
+        "%d expired adopters, %d people without access, %d old failed jobs, "
+        "%d media files, %d upload files",
         videos,
         uploads,
         reminded,
         adopters,
+        removed,
         failed_jobs,
         media_files,
         upload_files,

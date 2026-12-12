@@ -31,6 +31,7 @@ async def ensure_operator(db: AsyncSession, email: str) -> User:
         changes = {"role": [user.role.value, Role.OPERATOR.value], "active": [user.active, True]}
         user.role = Role.OPERATOR
         user.active = True
+        user.deactivated_at = None
         await record_audit(
             db,
             actor=None,

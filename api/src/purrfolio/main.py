@@ -19,6 +19,7 @@ from purrfolio.media import hooks as media_hooks
 from purrfolio.media import routes as media_routes
 from purrfolio.origin import add_origin_check
 from purrfolio.threads import routes as thread_routes
+from purrfolio.users import access as user_access
 from purrfolio.users import me as user_me
 from purrfolio.users import routes as user_routes
 from purrfolio.users.service import ensure_operator
@@ -48,6 +49,7 @@ def create_app(settings: Settings | None = None, engine: AsyncEngine | None = No
     app.include_router(health.router)
     app.include_router(auth_routes.router)
     app.include_router(user_routes.router)
+    app.include_router(user_access.router)
     app.include_router(user_me.router)
     app.include_router(audit.router)
     app.include_router(settings_store.router)

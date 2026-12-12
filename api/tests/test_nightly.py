@@ -11,11 +11,18 @@ from purrfolio.media.files import new_key
 from purrfolio.models.auth import AuthSession, LoginCode
 from purrfolio.models.media import Media, MediaKind, MediaStatus
 from purrfolio.models.rate_limit import RateLimit
-from purrfolio.models.user import Role
+from purrfolio.models.user import Role, User
 from purrfolio.timeutil import utcnow
 from purrfolio.worker.handlers import make_handlers
 from purrfolio.worker.nightly import run_nightly
-from tests.helpers import add_media, make_cat, make_user, set_setting
+from tests.helpers import (
+    add_media,
+    make_cat,
+    make_thread,
+    make_user,
+    set_setting,
+    write_message,
+)
 
 
 async def _media(db: AsyncSession) -> list[Media]:
@@ -158,3 +165,40 @@ async def test_files_of_deleted_media_are_collected(db: AsyncSession, settings: 
 
 def test_nightly_job_is_registered(settings: Settings) -> None:
     assert JobType.NIGHTLY.value in make_handlers(settings, MemoryEmailSender())
+
+
+async def test_people_without_access_are_deleted_after_30_days(
+    db: AsyncSession, settings: Settings
+) -> None:
+    now = utcnow()
+    for email, role, days in (
+        ("long@example.com", Role.RESCUER, 31),
+        ("admin@example.com", Role.ADMIN, 31),
+        ("recent@example.com", Role.RESCUER, 29),
+        ("adopter@example.com", Role.ADOPTER, 31),
+    ):
+        user = await make_user(db, email, role, active=False)
+        user.deactivated_at = now - timedelta(days=days)
+    active = await make_user(db, "active@example.com", Role.RESCUER)
+    await db.commit()
+    gone = (await db.execute(select(User).where(User.email == "long@example.com"))).scalar_one()
+    cat = await make_cat(db, gone, name="Luna")
+    photo = await add_media(db, cat, file_key=new_key(), uploaded_by=gone.id)
+    adopter = await make_user(db, "kim@example.com", Role.ADOPTER)
+    thread = await make_thread(db, cat, adopter)
+    answer = await write_message(db, thread, gone, "Yes!")
+
+    await run_nightly(db, settings=settings, now=now)
+
+    left = set((await db.execute(select(User.email))).scalars())
+    assert left == {
+        "recent@example.com",
+        "adopter@example.com",
+        active.email,
+        "kim@example.com",
+    }
+    for row in (cat, photo, answer):
+        await db.refresh(row)
+    assert (cat.name, cat.rescuer_id) == ("Luna", None)
+    assert photo.uploaded_by is None
+    assert (answer.body, answer.author_id) == ("Yes!", None)

@@ -8,18 +8,16 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import select
 
 from purrfolio.audit import record_audit
-from purrfolio.auth.sessions import revoke_user_sessions
 from purrfolio.deps import AppSettings, CurrentUser, Db, Mailer
 from purrfolio.errors import InvalidInput, not_found
 from purrfolio.mail.sender import Email
 from purrfolio.mail.templates import INVITE, render
 from purrfolio.models.user import Role, User
 from purrfolio.policy import Action, can
-from purrfolio.settings_store import get_value
 from purrfolio.timeutil import today
-from purrfolio.users.retention import adopter_expiry
-from purrfolio.users.schemas import ExpiryIn, UserAdminOut, UserOut
+from purrfolio.users.schemas import ExpiryIn, InviteOut, UserAdminOut, UserOut
 from purrfolio.users.service import get_user_by_email, normalize_email
+from purrfolio.users.views import admin_out, admin_outs
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/users", tags=["users"])
@@ -39,7 +37,7 @@ class InviteIn(BaseModel):
 @router.post("/invite", status_code=201)
 async def invite(
     body: InviteIn, db: Db, actor: CurrentUser, settings: AppSettings, mailer: Mailer
-) -> UserOut:
+) -> InviteOut:
     role = Role(body.role)
     if not can(actor, Action.INVITE_ADMIN if role == Role.ADMIN else Action.INVITE_RESCUER):
         raise not_found()
@@ -70,62 +68,30 @@ async def invite(
         user.role = role
         user.name = user.name or body.name
         user.active = True
+        user.deactivated_at = None
     else:
         raise HTTPException(status_code=409, detail="User already exists")
     await db.commit()
 
     subject, text = render(INVITE, user.language, name=user.name or "", app_url=settings.app_url)
+    mail_sent = True
     try:
         await mailer.send(Email(to=user.email, subject=subject, body=text))
     except Exception:
         logger.exception("Sending the invitation email failed")
-    return UserOut.model_validate(user)
-
-
-@router.post("/{user_id}/deactivate", status_code=204)
-async def deactivate(user_id: uuid.UUID, db: Db, actor: CurrentUser) -> None:
-    target = await db.get(User, user_id)
-    if target is None or not can(actor, Action.DEACTIVATE_USER, target):
-        raise not_found()
-    if target.active:
-        target.active = False
-        await revoke_user_sessions(db, target.id)
-        await record_audit(
-            db,
-            actor=actor,
-            entity="user",
-            entity_id=target.id,
-            action="deactivate",
-            changes={"active": [True, False]},
-        )
-    await db.commit()
-
-
-def _admin_out(user: User, retention_days: int) -> UserAdminOut:
-    return UserAdminOut(
-        id=user.id,
-        email=user.email,
-        name=user.name,
-        role=user.role,
-        language=user.language,
-        active=user.active,
-        created_at=user.created_at,
-        last_active_at=user.last_active_at,
-        expires_at=adopter_expiry(user, retention_days),
-        expiry_pinned=user.expiry_pinned_at is not None,
-    )
+        mail_sent = False
+    return InviteOut(**UserOut.model_validate(user).model_dump(), mail_sent=mail_sent)
 
 
 @router.get("")
 async def list_users(db: Db, actor: CurrentUser, role: Role | None = None) -> list[UserAdminOut]:
     if not can(actor, Action.LIST_USERS):
         raise not_found()
-    retention: int = await get_value(db, "adopter_retention_days")
     query = select(User).order_by(User.role, User.name, User.email).limit(MAX_USERS)
     if role is not None:
         query = query.where(User.role == role)
     users = (await db.execute(query)).scalars().all()
-    return [_admin_out(user, retention) for user in users]
+    return await admin_outs(db, users)
 
 
 @router.put("/{user_id}/expiry")
@@ -158,5 +124,4 @@ async def pin_expiry(
         },
     )
     await db.commit()
-    retention: int = await get_value(db, "adopter_retention_days")
-    return _admin_out(target, retention)
+    return await admin_out(db, target)

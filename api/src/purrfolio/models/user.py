@@ -32,6 +32,8 @@ class User(Base):
     role: Mapped[Role] = mapped_column(Enum(Role, name="user_role", values_callable=enum_values))
     language: Mapped[str] = mapped_column(String(2), default="de")
     active: Mapped[bool] = mapped_column(default=True)
+    # When access was taken. Rescuers and admins are deleted 30 days later (nightly.py).
+    deactivated_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     last_active_at: Mapped[datetime | None]
     notify_mode: Mapped[NotifyMode] = mapped_column(

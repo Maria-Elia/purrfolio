@@ -30,6 +30,8 @@ class Action(StrEnum):
     INVITE_RESCUER = "invite_rescuer"
     INVITE_ADMIN = "invite_admin"
     DEACTIVATE_USER = "deactivate_user"
+    REACTIVATE_USER = "reactivate_user"
+    CHANGE_ROLE = "change_role"
     LIST_USERS = "list_users"
     PIN_ADOPTER_EXPIRY = "pin_adopter_expiry"
     DELETE_OWN_ACCOUNT = "delete_own_account"
@@ -54,6 +56,8 @@ class Action(StrEnum):
 
 STAFF = frozenset({Role.OPERATOR, Role.ADMIN})
 CAT_KEEPERS = frozenset({Role.OPERATOR, Role.ADMIN, Role.RESCUER})
+# Who is invited and can lose access again.
+TEAM = frozenset({Role.ADMIN, Role.RESCUER})
 # The operator comes from .env and admins are deactivated by the operator.
 SELF_DELETING = frozenset({Role.RESCUER, Role.ADOPTER})
 
@@ -76,8 +80,12 @@ def can(user: User | None, action: Action, resource: object | None = None) -> bo
             return user.role in STAFF
         case Action.INVITE_ADMIN | Action.EDIT_OPERATOR_SETTINGS:
             return user.role == Role.OPERATOR
-        case Action.DEACTIVATE_USER:
+        case Action.DEACTIVATE_USER | Action.REACTIVATE_USER:
             return isinstance(resource, User) and _can_deactivate(user, resource)
+        case Action.CHANGE_ROLE:
+            return (
+                isinstance(resource, User) and user.role == Role.OPERATOR and resource.role in TEAM
+            )
         case Action.PIN_ADOPTER_EXPIRY:
             return (
                 isinstance(resource, User) and user.role in STAFF and resource.role == Role.ADOPTER

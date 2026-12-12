@@ -36,6 +36,14 @@ class UserAdminOut(BaseModel):
     last_active_at: datetime | None
     expires_at: datetime | None
     expiry_pinned: bool
+    # Rescuers and admins without access: when the account will be deleted.
+    deletes_at: datetime | None
+    # Cats they look after. Archived ones don't count.
+    cat_count: int
+
+
+class InviteOut(UserOut):
+    mail_sent: bool
 
 
 class ProfileIn(BaseModel):

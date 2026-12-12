@@ -16,8 +16,9 @@ from purrfolio.deps import CurrentUser, Db
 from purrfolio.errors import InvalidInput, not_found
 from purrfolio.models.cat import Cat, CatStatus
 from purrfolio.models.user import User
-from purrfolio.policy import CAT_KEEPERS, Action, CatDeletion, can
+from purrfolio.policy import Action, CatDeletion, can
 from purrfolio.timeutil import today, utcnow
+from purrfolio.users.access import keeper_or_error
 
 router = APIRouter(prefix="/api/cats", tags=["cats"])
 
@@ -128,9 +129,7 @@ async def unpublish(cat_id: uuid.UUID, db: Db, actor: CurrentUser) -> CatOut:
 @router.post("/{cat_id}/reassign")
 async def reassign(cat_id: uuid.UUID, body: ReassignIn, db: Db, actor: CurrentUser) -> CatOut:
     cat = await _cat_for(db, cat_id, actor, Action.REASSIGN_CAT)
-    target = await db.get(User, body.rescuer_id)
-    if target is None or not target.active or target.role not in CAT_KEEPERS:
-        raise InvalidInput("Choose an active rescuer or admin")
+    target = await keeper_or_error(db, body.rescuer_id)
     before = snapshot(cat, LIFECYCLE_FIELDS)
     cat.rescuer_id = target.id
     return await _finish(db, cat, actor, "reassign", before)
