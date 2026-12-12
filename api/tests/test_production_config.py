@@ -1,3 +1,4 @@
+import smtplib
 from email.message import EmailMessage
 from typing import Any
 
@@ -5,7 +6,6 @@ import pytest
 from pydantic import ValidationError
 
 from purrfolio.config import Settings
-from purrfolio.mail import sender
 from purrfolio.mail.sender import Email, SmtpEmailSender
 
 
@@ -47,7 +47,7 @@ class FakeSmtp:
 @pytest.fixture
 def smtp(monkeypatch: pytest.MonkeyPatch) -> list[EmailMessage]:
     FakeSmtp.sent = []
-    monkeypatch.setattr(sender.smtplib, "SMTP", FakeSmtp)
+    monkeypatch.setattr(smtplib, "SMTP", FakeSmtp)
     return FakeSmtp.sent
 
 
