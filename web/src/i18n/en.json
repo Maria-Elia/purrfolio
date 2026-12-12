@@ -430,15 +430,82 @@
     "csv": "CSV file"
   },
   "team": {
-    "title": "Team"
+    "title": "Team",
+    "admins": "Admins",
+    "rescuers": "Rescuers",
+    "removed": "Without access"
   },
   "adopters": {
-    "title": "Adopters"
+    "title": "Adopters",
+    "none": "Nobody has made an account yet.",
+    "searchHint": "by name or email"
   },
   "history": {
     "title": "History"
   },
   "adminSettings": {
     "title": "Settings"
+  },
+  "search": {
+    "label": "Search",
+    "none": "Nothing found for “{{search}}”."
+  },
+  "invite": {
+    "title": "Invite",
+    "text": "They get an email with the link to the app and log in with their address. There is no password.",
+    "name": "Name",
+    "email": "Email address",
+    "role": "What should they be able to do?",
+    "as": {
+      "rescuer": "Look after their own cats",
+      "admin": "Manage everything, as an admin"
+    },
+    "language": "Language of the email",
+    "send": "Send the invitation",
+    "needed": "* is needed",
+    "done": "{{name}} is invited.",
+    "noMail": "{{name}} is in, but the email didn't go out. Send the link yourself: {{url}}",
+    "known": "This email address is in the team already. Look under “Without access”, too.",
+    "invalid": "This email address doesn't work. Check it again."
+  },
+  "person": {
+    "role": {
+      "operator": "Runs the app",
+      "admin": "Admin",
+      "rescuer": "Rescuer",
+      "adopter": "Interested in cats"
+    },
+    "roleLabel": "Role",
+    "catsLabel": "Cats",
+    "cats_zero": "No cats",
+    "cats_one": "One cat",
+    "cats_other": "{{count}} cats",
+    "since": "Here since",
+    "lastHere": "Last here",
+    "neverHere": "Never logged in",
+    "noAccess": "No longer has access",
+    "deletes": "Will be deleted on {{date}}",
+    "deletesLabel": "Account is deleted on",
+    "handOver_one": "Hand over one cat",
+    "handOver_other": "Hand over {{count}} cats",
+    "handOverText": "Cats in the archive stay where they are.",
+    "handOverNow": "Hand over",
+    "newRescuer": "To whom?",
+    "choose": "Please choose",
+    "toAdmin": "Make them an admin",
+    "toRescuer": "Make them a rescuer",
+    "adminText": "{{name}} can then edit all cats, invite people and change settings.",
+    "rescuerText": "{{name}} can then edit only their own cats.",
+    "takeAccess": "Take access away",
+    "giveAccess": "Give access back",
+    "takeTeam": "{{name}} is logged out at once and can't come back in. The account is deleted after 30 days. Until then you can give access back. The cats stay in any case.",
+    "takeAdopter": "{{name}} is logged out at once and can't come back in. The account is deleted on the planned date.",
+    "stillCats_one": "{{name}} still looks after one cat. It's best to hand it over first.",
+    "stillCats_other": "{{name}} still looks after {{count}} cats. It's best to hand them over first.",
+    "expiry": "Change the deletion date",
+    "expiryText": "Without a fixed date, the account is deleted some time after the last visit.",
+    "expiryPinned": "The date is fixed. It doesn't change, even if they come back.",
+    "tonight": "The account is deleted tonight, with all its questions.",
+    "automatic": "Automatic again"
   }
 }

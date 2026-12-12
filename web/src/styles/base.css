@@ -198,6 +198,12 @@ textarea {
   font-weight: 600;
 }
 
+.field small {
+  color: var(--ink-soft);
+  font-weight: 400;
+  font-size: 1em;
+}
+
 .field input,
 .field select,
 .field textarea {

@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { ADMIN, ME, MY_CAT, OPERATOR, RESCUER, SETTINGS } from "../../test/data";
+import "./AdminArea"; // loaded on demand in the app, which can take too long for a test
 import { mockApi, renderApp } from "../../test/utils";
 
 const WAITS = { ...MY_CAT, is_public: false, published_at: null };

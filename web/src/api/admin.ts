@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { client, unwrap } from "./client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { client, unwrap, type Me, type Person } from "./client";
+import { isStaff } from "./queries";
 
 /** Everyone with an account: the team and the adopters. */
 export function usePeople() {
@@ -7,4 +8,70 @@ export function usePeople() {
     queryKey: ["people"],
     queryFn: () => unwrap(client.GET("/api/users")),
   });
+}
+
+/** May take this person's access and the like. The API has the last word. */
+export function mayManage(me: Me, person: Person): boolean {
+  if (!isStaff(me) || person.id === me.id || person.role === "operator") return false;
+  return me.role === "operator" || person.role !== "admin";
+}
+
+/** A change to somebody. Waits for the new list, so that the page is right when a sheet closes. */
+function usePersonChange<Input>(change: (input: Input) => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: change,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["people"] }),
+  });
+}
+
+export interface Invitation {
+  email: string;
+  name: string;
+  role: "rescuer" | "admin";
+  language: "de" | "en";
+}
+
+export function useInvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Invitation) => unwrap(client.POST("/api/users/invite", { body })),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["people"] }),
+  });
+}
+
+export function useSetAccess(id: string) {
+  const params = { path: { user_id: id } };
+  return usePersonChange((access: boolean) =>
+    access
+      ? unwrap(client.POST("/api/users/{user_id}/reactivate", { params }))
+      : unwrap(client.POST("/api/users/{user_id}/deactivate", { params })),
+  );
+}
+
+export function useSetRole(id: string) {
+  const params = { path: { user_id: id } };
+  return usePersonChange((role: "rescuer" | "admin") =>
+    unwrap(client.PUT("/api/users/{user_id}/role", { params, body: { role } })),
+  );
+}
+
+/** Gives all of somebody's cats to somebody else. */
+export function useHandOver(id: string) {
+  const queryClient = useQueryClient();
+  const params = { path: { user_id: id } };
+  return usePersonChange(async (rescuerId: string) => {
+    const body = { rescuer_id: rescuerId };
+    await unwrap(client.POST("/api/users/{user_id}/hand-over", { params, body }));
+    void queryClient.invalidateQueries({ queryKey: ["staff-cats"] });
+    void queryClient.invalidateQueries({ queryKey: ["staff-cat"] });
+  });
+}
+
+/** Pins the day an adopter's account is deleted. null: automatic again. */
+export function usePinExpiry(id: string) {
+  const params = { path: { user_id: id } };
+  return usePersonChange((day: string | null) =>
+    unwrap(client.PUT("/api/users/{user_id}/expiry", { params, body: { expires_on: day } })),
+  );
 }

@@ -30,3 +30,72 @@
   gap: 12px;
   margin-top: 14px;
 }
+
+.people {
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.people a > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.people a > svg {
+  flex: none;
+}
+
+.people strong {
+  display: block;
+  font-weight: 600;
+}
+
+.people strong ~ span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.group {
+  margin-top: 32px;
+}
+
+.facts {
+  width: 100%;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 2fr) 3fr;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--ink-soft);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.actions {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}

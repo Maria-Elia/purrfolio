@@ -430,15 +430,82 @@
     "csv": "CSV-Datei"
   },
   "team": {
-    "title": "Team"
+    "title": "Team",
+    "admins": "Admins",
+    "rescuers": "Retter:innen",
+    "removed": "Ohne Zugang"
   },
   "adopters": {
-    "title": "Interessierte"
+    "title": "Interessierte",
+    "none": "Noch hat niemand ein Konto angelegt.",
+    "searchHint": "nach Name oder E-Mail"
   },
   "history": {
     "title": "Verlauf"
   },
   "adminSettings": {
     "title": "Einstellungen"
+  },
+  "search": {
+    "label": "Suchen",
+    "none": "Nichts gefunden zu „{{search}}“."
+  },
+  "invite": {
+    "title": "Einladen",
+    "text": "Die Person bekommt eine E-Mail mit dem Link zur App und meldet sich mit ihrer Adresse an. Ein Passwort gibt es nicht.",
+    "name": "Name",
+    "email": "E-Mail-Adresse",
+    "role": "Was soll die Person können?",
+    "as": {
+      "rescuer": "Eigene Katzen pflegen",
+      "admin": "Alles verwalten, als Admin"
+    },
+    "language": "Sprache der E-Mail",
+    "send": "Einladung schicken",
+    "needed": "* wird gebraucht",
+    "done": "{{name}} ist eingeladen.",
+    "noMail": "{{name}} ist dabei, aber die E-Mail ging nicht raus. Schick den Link selbst: {{url}}",
+    "known": "Diese E-Mail-Adresse ist schon im Team. Schau auch unter „Ohne Zugang“.",
+    "invalid": "Diese E-Mail-Adresse geht nicht. Prüf sie noch mal."
+  },
+  "person": {
+    "role": {
+      "operator": "Betreibt die App",
+      "admin": "Admin",
+      "rescuer": "Retter:in",
+      "adopter": "Interessiert sich für Katzen"
+    },
+    "roleLabel": "Rolle",
+    "catsLabel": "Katzen",
+    "cats_zero": "Keine Katzen",
+    "cats_one": "Eine Katze",
+    "cats_other": "{{count}} Katzen",
+    "since": "Dabei seit",
+    "lastHere": "Zuletzt hier",
+    "neverHere": "Noch nie angemeldet",
+    "noAccess": "Kein Zugang mehr",
+    "deletes": "Wird am {{date}} gelöscht",
+    "deletesLabel": "Konto wird gelöscht am",
+    "handOver_one": "Eine Katze übergeben",
+    "handOver_other": "{{count}} Katzen übergeben",
+    "handOverText": "Archivierte Katzen bleiben, wo sie sind.",
+    "handOverNow": "Übergeben",
+    "newRescuer": "An wen?",
+    "choose": "Bitte wählen",
+    "toAdmin": "Zum Admin machen",
+    "toRescuer": "Zur Retter:in machen",
+    "adminText": "{{name}} kann dann alle Katzen bearbeiten, Leute einladen und Einstellungen ändern.",
+    "rescuerText": "{{name}} kann dann nur noch die eigenen Katzen bearbeiten.",
+    "takeAccess": "Zugang sperren",
+    "giveAccess": "Zugang wieder geben",
+    "takeTeam": "{{name}} wird sofort abgemeldet und kommt nicht mehr rein. Nach 30 Tagen wird das Konto gelöscht. Bis dahin kannst du den Zugang wieder geben. Die Katzen bleiben in jedem Fall.",
+    "takeAdopter": "{{name}} wird sofort abgemeldet und kommt nicht mehr rein. Das Konto wird zum geplanten Datum gelöscht.",
+    "stillCats_one": "{{name}} betreut noch eine Katze. Übergib sie am besten vorher.",
+    "stillCats_other": "{{name}} betreut noch {{count}} Katzen. Übergib sie am besten vorher.",
+    "expiry": "Löschdatum ändern",
+    "expiryText": "Ohne festes Datum wird das Konto einige Zeit nach dem letzten Besuch gelöscht.",
+    "expiryPinned": "Das Datum ist fest. Es ändert sich auch nicht, wenn die Person wieder hier ist.",
+    "tonight": "Das Konto wird heute Nacht mit allen Fragen gelöscht.",
+    "automatic": "Wieder automatisch"
   }
 }
