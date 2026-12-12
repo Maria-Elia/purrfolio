@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { lazy, useEffect } from "react";
 import { Route, Routes, useLocation, useNavigationType } from "react-router";
 import GalleryPage from "./pages/GalleryPage";
 import CatPage from "./pages/CatPage";
 import LoginPage from "./pages/LoginPage";
 import AskPage from "./pages/AskPage";
 import { TopBar } from "./components/TopBar";
+import { LoadedLater } from "./components/LoadedLater";
 import { RequireLogin } from "./components/RequireLogin";
 import ThreadsPage from "./pages/ThreadsPage";
 import ThreadPage from "./pages/ThreadPage";
@@ -15,6 +16,9 @@ import AccountPage from "./pages/AccountPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import { useTrail } from "./lib/back";
 import { useRunner } from "./uploads/useUploads";
+
+// Adopters and rescuers never need it, so they don't download it either.
+const AdminArea = lazy(() => import("./pages/admin/AdminArea"));
 
 /** New pages start at the top. Going back keeps the browser's scroll position. */
 function ScrollToTop() {
@@ -65,7 +69,7 @@ export default function App() {
         <Route
           path="/my/cats"
           element={
-            <RequireLogin keeper>
+            <RequireLogin only="keeper">
               <MyCatsPage key="mine" list="mine" />
             </RequireLogin>
           }
@@ -73,7 +77,7 @@ export default function App() {
         <Route
           path="/my/cats/all"
           element={
-            <RequireLogin keeper>
+            <RequireLogin only="keeper">
               <MyCatsPage key="all" list="all" />
             </RequireLogin>
           }
@@ -81,7 +85,7 @@ export default function App() {
         <Route
           path="/my/cats/archive"
           element={
-            <RequireLogin keeper>
+            <RequireLogin only="keeper">
               <MyCatsPage key="archive" list="archive" />
             </RequireLogin>
           }
@@ -89,7 +93,7 @@ export default function App() {
         <Route
           path="/my/cats/new"
           element={
-            <RequireLogin keeper>
+            <RequireLogin only="keeper">
               <NewCatPage />
             </RequireLogin>
           }
@@ -97,8 +101,18 @@ export default function App() {
         <Route
           path="/my/cats/:id"
           element={
-            <RequireLogin keeper>
+            <RequireLogin only="keeper">
               <EditCatPage />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/admin/*"
+          element={
+            <RequireLogin only="staff">
+              <LoadedLater>
+                <AdminArea />
+              </LoadedLater>
             </RequireLogin>
           }
         />

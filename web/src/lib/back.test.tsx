@@ -33,6 +33,10 @@ test.each([
   ["/threads/1", "/threads"],
   ["/threads", "/"],
   ["/account", "/"],
+  ["/admin", "/"],
+  ["/admin/team", "/admin"],
+  ["/admin/team/invite", "/admin/team"],
+  ["/admin/cats/1/history", "/my/cats/1"],
 ])("above %s is %s", (path, parent) => expect(parentOf(path)).toBe(parent));
 
 test("back from the cats leads home, even after the account page", async () => {

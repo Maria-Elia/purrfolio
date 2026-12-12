@@ -26,7 +26,8 @@
     "threads": "Fragen",
     "account": "Konto",
     "cats": "Katzen",
-    "home": "Start"
+    "home": "Start",
+    "admin": "Admin"
   },
   "footer": {
     "impressum": "Impressum",
@@ -417,5 +418,27 @@
     "indoor": "nur drinnen",
     "outdoor": "darf raus",
     "likes": "mag {{list}}"
+  },
+  "admin": {
+    "places": "Bereiche",
+    "waiting_one": "Eine Katze wartet auf Freigabe",
+    "waiting_other": "{{count}} Katzen warten auf Freigabe",
+    "noneWaiting": "Gerade wartet keine Katze auf Freigabe.",
+    "export": "Alle Katzen herunterladen",
+    "exportText": "Alle Angaben in einer Tabelle, ohne Fotos.",
+    "xlsx": "Excel-Datei",
+    "csv": "CSV-Datei"
+  },
+  "team": {
+    "title": "Team"
+  },
+  "adopters": {
+    "title": "Interessierte"
+  },
+  "history": {
+    "title": "Verlauf"
+  },
+  "adminSettings": {
+    "title": "Einstellungen"
   }
 }

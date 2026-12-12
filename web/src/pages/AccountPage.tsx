@@ -1,7 +1,7 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { Me } from "../api/client";
-import { useDeleteMe, useLogout, useMe, useUpdateMe } from "../api/queries";
+import { isStaff, useDeleteMe, useLogout, useMe, useUpdateMe } from "../api/queries";
 import { Page } from "../components/Page";
 import { Sheet } from "../components/Sheet";
 import { setLanguage, type Lang } from "../i18n";
@@ -20,7 +20,7 @@ export default function AccountPage() {
   const { t } = useTranslation();
   const { data: me } = useMe();
   return (
-    <Page title={t("account.title")} back>
+    <Page title={t("account.title")} back={me && isStaff(me) ? "/admin" : true}>
       {me && <Account me={me} />}
     </Page>
   );
@@ -35,7 +35,7 @@ function Account({ me }: { me: Me }) {
   const waiting = useUploads(me).length;
   const [asking, setAsking] = useState(false);
   const stopAsking = useCallback(() => setAsking(false), []);
-  const isStaff = me.role === "admin" || me.role === "operator";
+  const staff = isStaff(me);
 
   function submitName(event: FormEvent) {
     event.preventDefault();
@@ -85,7 +85,7 @@ function Account({ me }: { me: Me }) {
         </select>
       </label>
 
-      {isStaff && (
+      {staff && (
         <label className="field">
           {t("account.notify")}
           <select
@@ -137,7 +137,7 @@ function Account({ me }: { me: Me }) {
       <a className="button-quiet" href="/api/me/export" download>
         {t("account.download")}
       </a>
-      {!isStaff && <DeleteAccount me={me} />}
+      {!staff && <DeleteAccount me={me} />}
     </div>
   );
 }

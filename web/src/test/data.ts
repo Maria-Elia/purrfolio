@@ -1,4 +1,4 @@
-import type { Cat, Me, PublicSettings, StaffCat, ThreadDetail } from "../api/client";
+import type { Cat, Me, Person, PublicSettings, StaffCat, ThreadDetail } from "../api/client";
 
 export const SETTINGS: PublicSettings = {
   org_name: "Test Rescue",
@@ -133,3 +133,57 @@ export const MY_CAT: StaffCat = {
     "indoor_only",
   ],
 };
+
+export const ADMIN: Me = {
+  ...RESCUER,
+  id: "0b0f1f6e-0000-4000-8000-000000000007",
+  email: "eleni@example.org",
+  name: "Eleni",
+  role: "admin",
+};
+
+export const OPERATOR: Me = {
+  ...RESCUER,
+  id: "0b0f1f6e-0000-4000-8000-000000000008",
+  email: "operator@example.org",
+  name: "Maria",
+  role: "operator",
+};
+
+const person = ({ id, email, name, role, language, expires_at }: Me): Person => ({
+  id,
+  email,
+  name,
+  role,
+  language,
+  expires_at,
+  active: true,
+  created_at: "2026-10-01T10:00:00Z",
+  last_active_at: "2026-12-01T10:00:00Z",
+  expiry_pinned: false,
+  deletes_at: null,
+  cat_count: 0,
+});
+
+/** Nikos never logged in, and Petros has lost access. */
+export const PEOPLE: Person[] = [
+  person(OPERATOR),
+  person(ADMIN),
+  { ...person(RESCUER), cat_count: 12 },
+  {
+    ...person(RESCUER),
+    id: "0b0f1f6e-0000-4000-8000-000000000009",
+    email: "nikos@example.org",
+    name: "Nikos",
+    last_active_at: null,
+  },
+  {
+    ...person(RESCUER),
+    id: "0b0f1f6e-0000-4000-8000-00000000000a",
+    email: "petros@example.org",
+    name: "Petros",
+    active: false,
+    deletes_at: "2027-01-05T10:00:00Z",
+  },
+  person(ME),
+];

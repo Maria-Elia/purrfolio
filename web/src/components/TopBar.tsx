@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
-import { isKeeper, useMe, useUpdateMe } from "../api/queries";
+import { isKeeper, isStaff, useMe, useUpdateMe } from "../api/queries";
 import { setLanguage } from "../i18n";
 import styles from "./shell.module.css";
 
@@ -25,7 +25,10 @@ export function TopBar() {
         <NavItem to="/" below="/cats/" label={t("nav.home")} />
         {me.data && isKeeper(me.data) && <NavItem to="/my/cats" label={t("nav.cats")} />}
         {me.data && <NavItem to="/threads" label={t("nav.threads")} />}
-        {me.data && <NavItem to="/account" label={t("nav.account")} />}
+        {me.data && !isStaff(me.data) && <NavItem to="/account" label={t("nav.account")} />}
+        {me.data && isStaff(me.data) && (
+          <NavItem to="/admin" also="/account" label={t("nav.admin")} />
+        )}
         {me.data === null && <NavItem to="/login" label={t("nav.login")} />}
       </nav>
       <button
@@ -41,11 +44,21 @@ export function TopBar() {
   );
 }
 
-/** Wears cat ears while the visitor is on this page, or on one `below` it. */
-function NavItem({ to, below = `${to}/`, label }: { to: string; below?: string; label: string }) {
+/** Wears cat ears while the visitor is on this page, on one `below` it, or on the one `also` named. */
+function NavItem({
+  to,
+  below = `${to}/`,
+  also,
+  label,
+}: {
+  to: string;
+  below?: string;
+  also?: string;
+  label: string;
+}) {
   const { pathname } = useLocation();
   const here = pathname === to;
-  const current = here || pathname.startsWith(below);
+  const current = here || pathname.startsWith(below) || pathname === also;
   return (
     <Link to={to} aria-current={here ? "page" : current || undefined}>
       {current && (

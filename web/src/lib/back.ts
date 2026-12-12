@@ -26,14 +26,24 @@ export function useTrail(): void {
 export function parentOf(path: string): string {
   const ask = /^(\/cats\/[^/]+)\/ask$/.exec(path);
   if (ask) return ask[1]!;
+  const history = /^\/admin(\/cats\/[^/]+)\/history$/.exec(path);
+  if (history) return `/my${history[1]}`;
+  if (path === "/admin/team/invite") return "/admin/team";
+  if (/^\/admin\/./.test(path)) return "/admin";
   if (/^\/my\/cats\/./.test(path)) return "/my/cats";
   if (/^\/threads\/./.test(path)) return "/threads";
   return "/";
 }
 
-/** Pages that list or show a cat lead to it, and back leads to them again. */
-const LEADS_TO_CAT = /^\/$|^\/my\/cats\/[^/]+$|^\/threads\/[^/]+$/;
-const LISTS = /^\/my\/cats(\/all|\/archive)?$/;
+const CAT = /^\/my\/cats\/(?!(all|archive|new)$)[^/]+$/;
+
+/** Pages that can be reached from more than one place, and those places. */
+const ALSO_ABOVE: readonly [page: RegExp, above: RegExp][] = [
+  [/^\/cats\/[^/]+$/, /^\/$|^\/my\/cats\/[^/]+$|^\/threads\/[^/]+$/],
+  [/^\/my\/cats\/all$/, /^\/admin$/],
+  [CAT, /^\/my\/cats(\/all|\/archive)?$|^\/admin\/history$/],
+  [/^\/admin\/people\/[^/]+$/, /^\/admin\/(team|adopters|history)$/],
+];
 
 /**
  * Whether the page before is one that this page belongs to. Then going back there also keeps
@@ -42,8 +52,7 @@ const LISTS = /^\/my\/cats(\/all|\/archive)?$/;
 export function cameFromAbove(path: string, parent: string): boolean {
   const before = trail[at - 1]?.path;
   if (before === undefined) return false;
-  if (before === parent) return true;
-  if (/^\/cats\/[^/]+$/.test(path)) return LEADS_TO_CAT.test(before);
-  if (/^\/my\/cats\/[^/]+$/.test(path) && !LISTS.test(path)) return LISTS.test(before);
-  return false;
+  return (
+    before === parent || ALSO_ABOVE.some(([page, above]) => page.test(path) && above.test(before))
+  );
 }

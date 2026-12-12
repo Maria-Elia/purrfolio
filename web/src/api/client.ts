@@ -10,6 +10,8 @@ export type Media = Schemas["MediaOut"];
 export type Drawing = Schemas["Drawing"];
 export type CatWrite = Partial<Schemas["CatWrite"]>;
 export type Me = Schemas["MeOut"];
+/** Somebody with an account, as admins see them. */
+export type Person = Schemas["UserAdminOut"];
 export type Thread = Schemas["ThreadOut"];
 export type ThreadDetail = Schemas["ThreadDetailOut"];
 export type PublicSettings = Schemas["PublicSettingsOut"];

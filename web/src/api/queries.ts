@@ -176,14 +176,20 @@ export function isKeeper(me: Me): boolean {
   return me.role !== "adopter";
 }
 
+/** Runs the app: admins and the operator. */
+export function isStaff(me: Me): boolean {
+  return me.role === "admin" || me.role === "operator";
+}
+
 /** May change this cat. The API has the last word. */
 export function mayEdit(me: Me, cat: StaffCat): boolean {
   if (cat.archived_at !== null) return false;
-  return me.role === "admin" || me.role === "operator" || cat.rescuer_id === me.id;
+  return isStaff(me) || cat.rescuer_id === me.id;
 }
 
-export function useStaffCats(list: CatList) {
+export function useStaffCats(list: CatList, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["staff-cats", list],
     queryFn: () =>
       unwrap(

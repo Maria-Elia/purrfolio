@@ -1,0 +1,32 @@
+.waiting {
+  margin-top: 8px;
+}
+
+.waiting a {
+  display: inline-block;
+  padding: 10px 0;
+}
+
+.places {
+  margin-top: 12px;
+}
+
+.places a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.later {
+  margin-top: 40px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}

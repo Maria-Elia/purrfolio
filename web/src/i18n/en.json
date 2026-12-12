@@ -26,7 +26,8 @@
     "threads": "Questions",
     "account": "Account",
     "cats": "Cats",
-    "home": "Home"
+    "home": "Home",
+    "admin": "Admin"
   },
   "footer": {
     "impressum": "Legal notice",
@@ -417,5 +418,27 @@
     "indoor": "indoors only",
     "outdoor": "may go outside",
     "likes": "likes {{list}}"
+  },
+  "admin": {
+    "places": "Areas",
+    "waiting_one": "One cat is waiting for approval",
+    "waiting_other": "{{count}} cats are waiting for approval",
+    "noneWaiting": "No cat is waiting for approval right now.",
+    "export": "Download all cats",
+    "exportText": "All facts in one table, without photos.",
+    "xlsx": "Excel file",
+    "csv": "CSV file"
+  },
+  "team": {
+    "title": "Team"
+  },
+  "adopters": {
+    "title": "Adopters"
+  },
+  "history": {
+    "title": "History"
+  },
+  "adminSettings": {
+    "title": "Settings"
   }
 }

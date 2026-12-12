@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { StaffCat } from "../api/client";
+import type { PublicSettings, StaffCat } from "../api/client";
 import { currentLanguage } from "../i18n";
 import { firstPhoto, formatDate } from "./format";
 
@@ -12,6 +12,17 @@ const REQUIRED = ["name", "sex", "birth_date", "photo"] as const;
 export function blockers(cat: StaffCat): (typeof REQUIRED)[number][] {
   return REQUIRED.filter((key) =>
     key === "photo" ? !firstPhoto(cat) && !cat.drawing : cat[key] === null,
+  );
+}
+
+/** Review mode: complete, but no admin has looked at it yet. */
+export function waitsForApproval(cat: StaffCat, settings: PublicSettings): boolean {
+  return (
+    settings.publish_mode === "review" &&
+    blockers(cat).length === 0 &&
+    !cat.keep_hidden &&
+    cat.archived_at === null &&
+    cat.published_at === null
   );
 }
 
