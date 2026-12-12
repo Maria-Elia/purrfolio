@@ -82,13 +82,13 @@
 }
 
 .facts {
-  margin: 6px 0 28px;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.progress ~ section:first-of-type {
-  margin-top: 28px;
+.groups {
+  margin: 20px 0 36px;
 }
 
 .fact {
@@ -106,11 +106,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Without an answer, the question has all the room. */
-button.fact > span:first-child:nth-last-child(2) {
-  grid-column: span 2;
-}
-
 button.fact {
   cursor: pointer;
 }
@@ -119,6 +114,14 @@ button.fact {
 .fact > span:first-child,
 .open {
   color: var(--ink-soft);
+}
+
+.groups .facts {
+  margin: 0;
+}
+
+.groups .facts li:first-child .fact {
+  border-top: 0;
 }
 
 .answer {

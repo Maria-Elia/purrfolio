@@ -30,6 +30,8 @@
 
 html {
   color-scheme: light;
+  /* Short pages have no scrollbar. Without this, everything would move sideways there. */
+  scrollbar-gutter: stable;
   accent-color: var(--sea-deep);
   -webkit-text-size-adjust: 100%;
 }
@@ -156,6 +158,33 @@ textarea {
 .button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* Something is under way, and nobody knows how long it takes. */
+.button-busy {
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+
+.button-busy::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: #fff;
+  transform: translateX(-100%);
+  animation: run 1.1s linear infinite;
+}
+
+@keyframes run {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
 }
 
 .button-danger {

@@ -9,6 +9,7 @@ import { roomFor, useAddFiles, type Refused } from "../uploads/useAddFiles";
 import { useProgress, useUploads } from "../uploads/useUploads";
 import { DrawingSheet } from "./DrawingSheet";
 import { FileInput, Plus } from "./FileInput";
+import { FilePreview } from "./FilePreview";
 import styles from "./media.module.css";
 import { Sheet } from "./Sheet";
 
@@ -162,17 +163,6 @@ function UploadTile({ upload }: { upload: Upload }) {
   const percent = useProgress(upload.id);
   // The queue hands out a new copy of the file with every change. The first one will do.
   const [file] = useState(upload.file);
-  const isVideo = upload.type.startsWith("video/");
-  const show = useCallback(
-    (img: HTMLImageElement | null) => {
-      if (!img) return;
-      const url = URL.createObjectURL(file);
-      img.src = url;
-      return () => URL.revokeObjectURL(url);
-    },
-    [file],
-  );
-
   const failed = upload.state === "failed";
   const status = failed
     ? t(`upload.error.${upload.error ?? "unknown"}`)
@@ -183,11 +173,7 @@ function UploadTile({ upload }: { upload: Upload }) {
   return (
     <>
       <div className={styles.tile}>
-        {isVideo ? (
-          <span className={styles.words}>{t("media.isVideo")}</span>
-        ) : (
-          <img ref={show} alt="" className={styles.pending} />
-        )}
+        <FilePreview file={file} type={upload.type} className={styles.pending} />
       </div>
       <p className={failed ? "error" : "soft"}>{status}</p>
       {failed && (

@@ -5,9 +5,8 @@ import { useCat, useMe } from "../api/queries";
 import { BottomBar } from "../components/BottomBar";
 import { Footer } from "../components/Footer";
 import { BackButton, Page, usePageTitle } from "../components/Page";
-import { Problem } from "../components/Problem";
+import { Loading } from "../components/Loading";
 import { Skeleton } from "../components/Skeleton";
-import { TopLinks } from "../components/TopLinks";
 import { WaveEdge } from "../components/WaveEdge";
 import { factGroups, summary } from "../lib/facts";
 import { drawingOf } from "../lib/format";
@@ -19,8 +18,7 @@ export default function CatPage() {
   if (cat.isSuccess) return <CatProfile cat={cat.data} />;
   return (
     <Page back>
-      {cat.isPending && <Skeleton shape="cat" />}
-      {cat.isError && <Problem error={cat.error} onRetry={() => void cat.refetch()} />}
+      <Loading query={cat} outline={<Skeleton shape="cat" />} />
     </Page>
   );
 }
@@ -35,10 +33,7 @@ function CatProfile({ cat }: { cat: Cat }) {
 
   return (
     <div className={mayAsk ? styles.withAsk : undefined}>
-      <header className={styles.bar}>
-        <BackButton />
-        <TopLinks />
-      </header>
+      <BackButton />
       <section className={styles.photos} aria-label={t("cat.photos")}>
         <ul>
           {drawing && (

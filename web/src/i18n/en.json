@@ -12,7 +12,9 @@
   "problem": {
     "title": "That didn't work",
     "text": "Check your internet connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "again": "Still no luck. Check your internet connection or try later.",
+    "trying": "Trying"
   },
   "notFound": {
     "title": "Nothing here",
@@ -218,9 +220,6 @@
       "photo": "photo"
     },
     "view": "View public page",
-    "missing": "Still missing",
-    "known": "Already filled in",
-    "extra": "Also",
     "open": "not yet",
     "thisCat": "the cat",
     "show": "yes, show",
@@ -247,7 +246,8 @@
     "more": "More about the cat",
     "moreText": "You can do this later. The more it says here, the easier the cat finds a home.",
     "answered": "{{done}} of {{all}}",
-    "creating": "Saving"
+    "creating": "Saving",
+    "fillIn": "fill in"
   },
   "field": {
     "name": "Name",
@@ -347,8 +347,6 @@
   },
   "media": {
     "add": "Photo or video",
-    "chosen_one": "One file chosen",
-    "chosen_other": "{{count}} files chosen",
     "preparing": "Preparing",
     "photo": "Photo {{number}}",
     "video": "Video {{number}}",
@@ -393,17 +391,18 @@
     }
   },
   "farewell": {
-    "title": "What happened?",
+    "title": "Remove cat",
     "adopted": "{{name}} found a home",
     "deceased": "{{name}} died",
-    "mistake": "The profile was a mistake",
+    "mistake": "Delete the profile",
     "when": "When?",
     "details": "Notes about the family (only the rescue sees them)",
     "sureArchive_one": "{{name}} leaves the gallery and moves to the archive. Videos are deleted after one day.",
     "sureArchive_other": "{{name}} leaves the gallery and moves to the archive. Videos are deleted after {{count}} days.",
     "sureDelete": "The profile is deleted with all photos and videos. This can't be undone.",
     "archive": "Move to the archive",
-    "delete": "Delete for good"
+    "delete": "Delete for good",
+    "notPublic": "Only the rescue can delete public cats."
   },
   "section": {
     "looks": "Colour and place",

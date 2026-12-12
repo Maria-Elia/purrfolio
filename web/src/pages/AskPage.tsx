@@ -5,7 +5,7 @@ import { statusOf, type Cat, type Me } from "../api/client";
 import { useAsk, useCat, useMe, usePublicSettings, useUpdateMe } from "../api/queries";
 import { LoginForm } from "../components/LoginForm";
 import { Page } from "../components/Page";
-import { Problem } from "../components/Problem";
+import { Loading } from "../components/Loading";
 import { Skeleton } from "../components/Skeleton";
 
 export default function AskPage() {
@@ -14,8 +14,7 @@ export default function AskPage() {
   const cat = useCat(id);
   return (
     <Page title={cat.data ? t("ask.title", { name: cat.data.name }) : undefined} back>
-      {cat.isPending && <Skeleton shape="lines" />}
-      {cat.isError && <Problem error={cat.error} onRetry={() => void cat.refetch()} />}
+      <Loading query={cat} outline={<Skeleton shape="lines" />} />
       {cat.isSuccess && <AskForm cat={cat.data} />}
     </Page>
   );

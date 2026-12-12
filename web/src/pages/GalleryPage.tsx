@@ -7,8 +7,7 @@ import { CatLine } from "../components/CatLine";
 import { FilterSheet } from "../components/FilterSheet";
 import { Footer } from "../components/Footer";
 import { usePageTitle } from "../components/Page";
-import { Problem } from "../components/Problem";
-import { TopLinks } from "../components/TopLinks";
+import { Loading } from "../components/Loading";
 import { parseFilters, toParams, type Filters } from "../lib/filters";
 import styles from "./gallery.module.css";
 
@@ -41,15 +40,11 @@ export default function GalleryPage() {
 
   return (
     <>
-      <header className={styles.header}>
-        <div className={styles.top}>
-          <p className={styles.logo}>Purrfolio</p>
-          <TopLinks />
-        </div>
+      <div className={styles.header}>
         <h1>{t("gallery.welcome")}</h1>
         {/* The space keeps the line's height until the name is there. */}
         <p className="soft">{org ? t("gallery.from", { org }) : "\u00a0"}</p>
-      </header>
+      </div>
       <CatLine />
       <main className={styles.main}>
         <div className={styles.bar}>
@@ -64,25 +59,25 @@ export default function GalleryPage() {
           </button>
         </div>
 
-        {gallery.isPending && (
-          <>
-            <p className="visually-hidden" role="status">
-              {t("gallery.loading")}
-            </p>
-            <div className={`${styles.grid} ${styles.loading}`} aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((n) => (
-                <div key={n} className={styles.card}>
-                  <div className={styles.empty} />
-                  <div className={styles.line} />
-                  <div className={styles.line} />
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-        {gallery.isError && cats.length === 0 && (
-          <Problem error={gallery.error} onRetry={() => void gallery.refetch()} />
-        )}
+        <Loading
+          query={gallery}
+          outline={
+            <>
+              <p className="visually-hidden" role="status">
+                {t("gallery.loading")}
+              </p>
+              <div className={`${styles.grid} ${styles.loading}`} aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <div key={n} className={styles.card}>
+                    <div className={styles.empty} />
+                    <div className={styles.line} />
+                    <div className={styles.line} />
+                  </div>
+                ))}
+              </div>
+            </>
+          }
+        />
         {gallery.isSuccess && cats.length === 0 && (
           <div className="stack">
             <p>{t(count ? "gallery.noMatch" : "gallery.empty")}</p>

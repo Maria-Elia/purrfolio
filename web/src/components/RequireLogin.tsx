@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
 import { isKeeper, useMe } from "../api/queries";
 import NotFoundPage from "../pages/NotFoundPage";
+import { Loading } from "./Loading";
 import { Page } from "./Page";
-import { Problem } from "./Problem";
 import { Skeleton } from "./Skeleton";
 
 /** `keeper`: for rescuers and admins only. */
@@ -23,8 +23,7 @@ export function RequireLogin({
   }
   return (
     <Page back>
-      {me.isPending && <Skeleton shape="lines" />}
-      {me.isError && <Problem error={me.error} onRetry={() => void me.refetch()} />}
+      <Loading query={me} outline={<Skeleton shape="lines" />} />
     </Page>
   );
 }

@@ -119,9 +119,8 @@ test("an upload goes on where the connection broke, even after a restart", async
 test("an adopted cat leaves the gallery and is in the archive", async ({ page }) => {
   await rescuer.goto("/my/cats");
   await rescuer.getByRole("link", { name: /Luna/ }).click();
-  await rescuer.getByRole("button", { name: "Was ist passiert?" }).click();
-  await rescuer.getByLabel("Luna hat ein Zuhause gefunden").check();
-  await rescuer.getByRole("button", { name: "Weiter" }).click();
+  await rescuer.getByRole("button", { name: "Katze entfernen" }).click();
+  await rescuer.getByRole("button", { name: "Luna hat ein Zuhause gefunden" }).click();
   await rescuer.getByRole("button", { name: "Ins Archiv" }).click();
   await expect(rescuer.getByRole("heading", { name: "Meine Katzen" })).toBeVisible();
   await expect(rescuer.getByRole("link", { name: /Maya/ })).toBeVisible();

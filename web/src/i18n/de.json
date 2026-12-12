@@ -12,7 +12,9 @@
   "problem": {
     "title": "Das hat nicht geklappt",
     "text": "Prüf deine Internetverbindung und versuch es noch mal.",
-    "retry": "Noch mal versuchen"
+    "retry": "Noch mal versuchen",
+    "again": "Klappt immer noch nicht. Prüf deine Internetverbindung oder versuch es später.",
+    "trying": "Wird versucht"
   },
   "notFound": {
     "title": "Hier ist nichts",
@@ -218,9 +220,6 @@
       "photo": "Foto"
     },
     "view": "Öffentlich ansehen",
-    "missing": "Das fehlt noch",
-    "known": "Schon eingetragen",
-    "extra": "Außerdem",
     "open": "noch offen",
     "thisCat": "die Katze",
     "show": "ja, zeigen",
@@ -247,7 +246,8 @@
     "more": "Mehr über die Katze",
     "moreText": "Geht auch später. Je mehr hier steht, desto leichter findet sie ein Zuhause.",
     "answered": "{{done}} von {{all}}",
-    "creating": "Wird gespeichert"
+    "creating": "Wird gespeichert",
+    "fillIn": "eintragen"
   },
   "field": {
     "name": "Name",
@@ -347,8 +347,6 @@
   },
   "media": {
     "add": "Foto oder Video",
-    "chosen_one": "Eine Datei ausgewählt",
-    "chosen_other": "{{count}} Dateien ausgewählt",
     "preparing": "Wird vorbereitet",
     "photo": "Foto {{number}}",
     "video": "Video {{number}}",
@@ -393,17 +391,18 @@
     }
   },
   "farewell": {
-    "title": "Was ist passiert?",
+    "title": "Katze entfernen",
     "adopted": "{{name}} hat ein Zuhause gefunden",
     "deceased": "{{name}} ist gestorben",
-    "mistake": "Das Profil war ein Versehen",
+    "mistake": "Profil löschen",
     "when": "Wann?",
     "details": "Notizen zur Familie (sieht nur der Verein)",
     "sureArchive_one": "{{name}} verschwindet aus der Galerie und kommt ins Archiv. Videos werden nach einem Tag gelöscht.",
     "sureArchive_other": "{{name}} verschwindet aus der Galerie und kommt ins Archiv. Videos werden nach {{count}} Tagen gelöscht.",
     "sureDelete": "Das Profil wird mit allen Fotos und Videos gelöscht. Das lässt sich nicht rückgängig machen.",
     "archive": "Ins Archiv",
-    "delete": "Endgültig löschen"
+    "delete": "Endgültig löschen",
+    "notPublic": "Öffentliche Katzen kann nur der Verein löschen."
   },
   "section": {
     "looks": "Farbe und Ort",

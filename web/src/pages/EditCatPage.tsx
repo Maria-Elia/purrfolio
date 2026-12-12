@@ -1,20 +1,25 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router";
 import type { Me, StaffCat } from "../api/client";
 import { mayEdit, useMe, useStaffCat } from "../api/queries";
 import { Arrow } from "../components/Arrow";
+import { GROUPS } from "../components/CatFields";
 import { FarewellSheet } from "../components/FarewellSheet";
 import { FieldSheet } from "../components/FieldSheet";
+import { Fold } from "../components/Fold";
 import { MediaStrip } from "../components/MediaStrip";
 import { Page } from "../components/Page";
-import { Problem } from "../components/Problem";
+import { Loading } from "../components/Loading";
 import { Skeleton } from "../components/Skeleton";
 import { ProgressLine } from "../components/ProgressLine";
-import { answerText, FIELDS, type Field } from "../lib/catFields";
-import { blockers, FACTS, statusText } from "../lib/catLines";
+import { answerText, FIELDS, type Field, type FieldKey } from "../lib/catFields";
+import { blockers, catLines, FACTS } from "../lib/catLines";
 import type { Refused } from "../uploads/useAddFiles";
 import styles from "./my.module.css";
+
+/** Always in view: what people look for first. */
+const FIRST: readonly FieldKey[] = ["name", "sex", "birth_date", "description"];
 
 export default function EditCatPage() {
   const { t } = useTranslation();
@@ -22,9 +27,11 @@ export default function EditCatPage() {
   const cat = useStaffCat(id);
   const { data: me } = useMe();
   return (
-    <Page title={cat.data ? (cat.data.name ?? t("my.noName")) : undefined} back>
-      {cat.isPending && <Skeleton shape="cat" />}
-      {cat.isError && !cat.data && <Problem error={cat.error} onRetry={() => void cat.refetch()} />}
+    <Page
+      title={cat.data ? (cat.data.name ?? t("my.noName")) : undefined}
+      back={cat.data?.archived_at ? "/my/cats/archive" : true}
+    >
+      <Loading query={cat} outline={<Skeleton shape="cat" />} />
       {cat.data && me && <EditCat cat={cat.data} me={me} />}
     </Page>
   );
@@ -35,13 +42,6 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
   const [asking, setAsking] = useState<Field | null>(null);
   const [leaving, setLeaving] = useState(false);
   const close = useCallback(() => setAsking(null), []);
-  // The row that was tapped may have moved to another list, and its focus with it.
-  const progress = useRef<HTMLParagraphElement>(null);
-  const asked = useRef(false);
-  useEffect(() => {
-    if (asking) asked.current = true;
-    else if (asked.current && document.activeElement === document.body) progress.current?.focus();
-  }, [asking]);
   const stay = useCallback(() => setLeaving(false), []);
   const editable = mayEdit(me, cat);
   // What didn't work when the cat was added (NewCatPage).
@@ -51,19 +51,22 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
   };
   const ask = editable ? setAsking : undefined;
 
-  const counted = FIELDS.filter((field) => !field.extra);
-  const blocking: string[] = blockers(cat);
-  // What keeps the cat from being public comes first. sort() keeps the order otherwise.
-  const missing = counted
-    .filter((field) => cat.missing.includes(field.key))
-    .sort((a, b) => Number(blocking.includes(b.key)) - Number(blocking.includes(a.key)));
-  const known = counted.filter((field) => !cat.missing.includes(field.key));
-  const extra = FIELDS.filter((field) => field.extra);
+  const waits = !cat.is_public && !cat.keep_hidden && !cat.archived_at;
+  const list = (keys: readonly FieldKey[]) => (
+    <Facts cat={cat} keys={keys} needed={waits ? blockers(cat) : []} onAsk={ask} />
+  );
 
   return (
     <>
       <h1>{cat.name ?? t("my.noName")}</h1>
-      <p className="soft">{statusText(t, cat)}</p>
+      {/* While it isn't public, also why. */}
+      {catLines(t, cat)
+        .slice(0, waits ? 2 : 1)
+        .map((line) => (
+          <p key={line} className="soft">
+            {line}
+          </p>
+        ))}
       {cat.adoption_details && <p>{cat.adoption_details}</p>}
       {cat.is_public && (
         <p>
@@ -80,13 +83,24 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
       <MediaStrip cat={cat} me={me} editable={editable} refusedBefore={refused} />
       <div className={styles.progress}>
         <ProgressLine percent={cat.completeness} />
-        <p ref={progress} tabIndex={-1}>
-          {t("my.progress", { done: FACTS - cat.missing.length, all: FACTS })}
-        </p>
+        <p>{t("my.progress", { done: FACTS - cat.missing.length, all: FACTS })}</p>
       </div>
-      <Facts title={t("my.missing")} cat={cat} fields={missing} open="" onAsk={ask} />
-      <Facts title={t("my.known")} cat={cat} fields={known} onAsk={ask} />
-      <Facts title={t("my.extra")} cat={cat} fields={extra} onAsk={ask} />
+      {list(FIRST)}
+      <div className={styles.groups}>
+        {(["looks", "nature", "health", "travel", "adoption"] as const).map((group) => {
+          const keys = GROUPS[group];
+          const done = keys.filter((key) => answerText(t, cat, key) !== null).length;
+          const note =
+            group === "adoption"
+              ? answerText(t, cat, "status")!
+              : t("my.answered", { done, all: keys.length });
+          return (
+            <Fold key={group} title={t(`section.${group}`)} note={note}>
+              {list(keys)}
+            </Fold>
+          );
+        })}
+      </div>
       {editable && (
         <button type="button" className="button-quiet" onClick={() => setLeaving(true)}>
           {t("farewell.title")}
@@ -99,50 +113,50 @@ function EditCat({ cat, me }: { cat: StaffCat; me: Me }) {
 }
 
 function Facts({
-  title,
   cat,
-  fields,
-  open,
+  keys,
+  needed,
   onAsk,
 }: {
-  title: string;
   cat: StaffCat;
-  fields: readonly Field[];
-  /** What stands in for an answer. Left out, it says that nobody knows yet. */
-  open?: string;
+  keys: readonly FieldKey[];
+  /** What the gallery still needs. */
+  needed: readonly string[];
   onAsk?: (field: Field) => void;
 }) {
   const { t } = useTranslation();
-  if (fields.length === 0) return null;
   return (
-    <section>
-      <h2>{title}</h2>
-      <ul className={styles.facts}>
-        {fields.map((field) => {
-          const known = answerText(t, cat, field.key);
-          const answer = known ?? open ?? t("my.open");
-          const content = (
-            <>
-              <span>{t(`field.${field.key}`)}</span>
-              {answer && (
-                <span className={known === null ? styles.open : styles.answer}>{answer}</span>
-              )}
-            </>
-          );
-          return (
-            <li key={field.key}>
-              {onAsk ? (
-                <button type="button" className={styles.fact} onClick={() => onAsk(field)}>
-                  {content}
-                  <Arrow />
-                </button>
-              ) : (
-                <div className={styles.fact}>{content}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <ul className={styles.facts}>
+      {keys.map((key) => {
+        const answer = answerText(t, cat, key);
+        const content = (
+          <>
+            <span>
+              {t(`field.${key}`)}
+              {needed.includes(key) && " *"}
+            </span>
+            <span className={answer === null ? styles.open : styles.answer}>
+              {answer ?? t(onAsk ? "my.fillIn" : "my.open")}
+            </span>
+          </>
+        );
+        return (
+          <li key={key}>
+            {onAsk ? (
+              <button
+                type="button"
+                className={styles.fact}
+                onClick={() => onAsk(FIELDS.find((field) => field.key === key)!)}
+              >
+                {content}
+                <Arrow />
+              </button>
+            ) : (
+              <div className={styles.fact}>{content}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

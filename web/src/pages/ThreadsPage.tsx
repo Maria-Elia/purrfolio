@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useThreads } from "../api/queries";
 import { Page } from "../components/Page";
-import { Problem } from "../components/Problem";
+import { Loading } from "../components/Loading";
 import { Skeleton } from "../components/Skeleton";
 import { formatDate } from "../lib/format";
 import styles from "./threads.module.css";
@@ -14,10 +14,7 @@ export default function ThreadsPage() {
     <Page title={t("threads.title")} back>
       <div className="stack">
         <h1>{t("threads.title")}</h1>
-        {threads.isPending && <Skeleton shape="lines" />}
-        {threads.isError && (
-          <Problem error={threads.error} onRetry={() => void threads.refetch()} />
-        )}
+        <Loading query={threads} outline={<Skeleton shape="lines" />} />
         {threads.data?.length === 0 && (
           <>
             <p>{t("threads.empty")}</p>

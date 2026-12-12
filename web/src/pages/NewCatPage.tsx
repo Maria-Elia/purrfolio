@@ -1,14 +1,16 @@
-import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { statusOf, type Me, type StaffCat } from "../api/client";
 import { addVaccination, useCreateCat, useMe, useRefreshCat } from "../api/queries";
-import { Arrow } from "../components/Arrow";
 import { BottomArea } from "../components/BottomBar";
 import { FieldGrid, GROUPS, LanguageInput } from "../components/CatFields";
 import styles from "../components/catForm.module.css";
 import { DrawingChoices, drawingIn } from "../components/DrawingSheet";
 import { FileInput } from "../components/FileInput";
+import { FilePreview } from "../components/FilePreview";
+import { Fold } from "../components/Fold";
+import media from "../components/media.module.css";
 import { Page } from "../components/Page";
 import { catFrom, countAnswers, vaccinationsFrom, type NewVaccination } from "../lib/catFields";
 import { useAddFiles } from "../uploads/useAddFiles";
@@ -81,13 +83,33 @@ function NewCat({ me }: { me: Me }) {
       <h1>{t("my.new")}</h1>
       <p className={styles.lead}>{t("my.newIntro")}</p>
 
-      <FileInput
-        wide
-        label={
-          files.length > 0 ? t("media.chosen", { count: files.length }) : `${t("media.add")} *`
-        }
-        onFiles={setFiles}
-      />
+      {files.length === 0 ? (
+        <FileInput wide label={`${t("media.add")} *`} onFiles={setFiles} />
+      ) : (
+        <ul className={media.grid}>
+          {files.map((file, index) => (
+            <li key={`${file.name} ${file.lastModified} ${index}`}>
+              <div className={media.tile}>
+                <FilePreview file={file} name={file.name} />
+              </div>
+              <button
+                type="button"
+                className={media.action}
+                aria-label={t("my.removeThis", { what: file.name })}
+                onClick={() => setFiles(files.filter((other) => other !== file))}
+              >
+                {t("my.remove")}
+              </button>
+            </li>
+          ))}
+          <li>
+            <FileInput
+              label={t("media.add")}
+              onFiles={(more) => setFiles((chosen) => [...chosen, ...more])}
+            />
+          </li>
+        </ul>
+      )}
       {files.length === 0 && (
         <Fold title={t("drawing.instead")}>
           <DrawingChoices current={null} />
@@ -127,18 +149,5 @@ function NewCat({ me }: { me: Me }) {
         </button>
       </BottomArea>
     </form>
-  );
-}
-
-function Fold({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
-  return (
-    <details className={styles.fold}>
-      <summary>
-        <span>{title}</span>
-        {note && <span className="soft">{note}</span>}
-        <Arrow />
-      </summary>
-      <div>{children}</div>
-    </details>
   );
 }

@@ -176,3 +176,25 @@ test("keeps the words when saving fails", async () => {
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("nicht gespeichert"));
   expect(field("Geschichte")).toHaveValue("Sehr lieb.");
 });
+
+test("chosen files are shown, more can be added, and one taken back", async () => {
+  await open();
+  const photo = new File(["x"], "luna.jpg", { type: "image/jpeg" });
+  const video = new File(["y"], "luna.mp4", { type: "video/mp4" });
+  await userEvent.upload(screen.getByLabelText("Foto oder Video *"), photo);
+  await userEvent.upload(screen.getByLabelText("Foto oder Video"), video);
+  expect(document.querySelector("li img")).toHaveAttribute("src", "blob:test");
+  expect(document.querySelector("li video")).toHaveAttribute("src", "blob:test#t=0.1");
+  expect(screen.queryByText(/^Noch kein Foto/)).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "luna.jpg entfernen" }));
+  expect(document.querySelector("li img")).toBeNull();
+  expect(document.querySelector("li video")).not.toBeNull();
+});
+
+test("a photo the browser can't draw is named instead", async () => {
+  await open();
+  const photo = new File(["x"], "luna.heic", { type: "image/heic" });
+  await userEvent.upload(screen.getByLabelText("Foto oder Video *"), photo);
+  fireEvent.error(document.querySelector("li img")!);
+  expect(screen.getByText("luna.heic")).toBeVisible();
+});

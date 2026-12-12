@@ -5,7 +5,7 @@ import { useMe, useStaffCats, type CatList } from "../api/queries";
 import { Arrow } from "../components/Arrow";
 import { BottomBar } from "../components/BottomBar";
 import { Page } from "../components/Page";
-import { Problem } from "../components/Problem";
+import { Loading } from "../components/Loading";
 import { Skeleton } from "../components/Skeleton";
 import { catLines } from "../lib/catLines";
 import { drawingOf, firstPhoto } from "../lib/format";
@@ -23,8 +23,7 @@ export default function MyCatsPage({ list }: { list: CatList }) {
     <div className={mine ? styles.withBar : undefined}>
       <Page title={title} back>
         <h1>{title}</h1>
-        {cats.isPending && <Skeleton shape="cats" />}
-        {cats.isError && <Problem error={cats.error} onRetry={() => void cats.refetch()} />}
+        <Loading query={cats} outline={<Skeleton shape="cats" />} />
         {cats.data?.length === 0 && <p className={styles.none}>{t(`my.none.${list}`)}</p>}
         <ul className={styles.list}>
           {cats.data?.map((cat) => (

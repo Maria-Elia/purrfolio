@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router";
 import { statusOf, type ThreadDetail } from "../api/client";
 import { useReply, useThread } from "../api/queries";
 import { Page } from "../components/Page";
-import { Problem } from "../components/Problem";
+import { Loading } from "../components/Loading";
 import { Skeleton } from "../components/Skeleton";
 import { formatDate } from "../lib/format";
 import styles from "./threads.module.css";
@@ -16,12 +16,8 @@ export default function ThreadPage() {
   const thread = useThread(id);
   return (
     <Page title={thread.data?.cat_name ?? undefined} back>
-      {thread.isPending && <Skeleton shape="lines" />}
-      {thread.isSuccess ? (
-        <Conversation thread={thread.data} />
-      ) : (
-        thread.isError && <Problem error={thread.error} onRetry={() => void thread.refetch()} />
-      )}
+      <Loading query={thread} outline={<Skeleton shape="lines" />} />
+      {thread.data && <Conversation thread={thread.data} />}
     </Page>
   );
 }

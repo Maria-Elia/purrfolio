@@ -23,34 +23,43 @@ function start(cat = MY_CAT, me: object = RESCUER) {
   });
 }
 const patches = (calls: Call[]) => calls.filter((c) => c.method === "PATCH").map((c) => c.body);
-const section = (name: string) => screen.getByRole("heading", { name }).closest("section")!;
+/** Opens a folded part of the page. */
+const unfold = async (name: string) =>
+  userEvent.click(await screen.findByText(name, { selector: "summary span" }));
 
-test("an answer is saved and moves to what is known", async () => {
+test("an answer is saved and counts", async () => {
   const calls = start();
   renderApp(PATH);
   expect(await screen.findByText("13 von 21 Angaben")).toBeVisible();
-  await userEvent.click(
-    within(section("Das fehlt noch")).getByRole("button", { name: /^Mag Hunde/ }),
-  );
+  await unfold("Wesen");
+  const before = screen.getByText(/^\d von 7$/).textContent!;
+  const row = screen.getByRole("button", { name: /^Mag Hunde/ });
+  expect(row).toHaveTextContent("eintragen");
+  await userEvent.click(row);
   const sheet = screen.getByRole("dialog", { name: "Mag Luna Hunde?" });
   await userEvent.click(within(sheet).getByLabelText("ja"));
   await userEvent.click(within(sheet).getByRole("button", { name: "Speichern" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(patches(calls)).toEqual([{ good_with_dogs: "yes" }]);
-  expect(
-    within(section("Schon eingetragen")).getByRole("button", { name: /^Mag Hunde/ }),
-  ).toHaveTextContent("ja");
-  expect(screen.getByText("14 von 21 Angaben")).toHaveFocus();
+  expect(screen.getByRole("button", { name: /^Mag Hunde/ })).toHaveTextContent("ja");
+  expect(screen.getByText("14 von 21 Angaben")).toBeVisible();
+  expect(screen.getByText(`${Number(before[0]) + 1} von 7`)).toBeVisible();
 });
 
-test("what keeps the cat from being public comes first", async () => {
+test("what keeps the cat from being public is said and marked", async () => {
   start({ ...MY_CAT, is_public: false, sex: null, missing: [...MY_CAT.missing, "sex"] });
   renderApp(PATH);
-  await screen.findByRole("heading", { name: "Luna" });
-  expect(within(section("Das fehlt noch")).getAllByRole("button")[0]).toHaveTextContent(
-    "Geschlecht",
-  );
+  expect(await screen.findByText(/^Es fehlt: .*Geschlecht/)).toBeVisible();
+  expect(screen.getByRole("button", { name: /^Geschlecht \*/ })).toBeVisible();
+  expect(screen.getByRole("button", { name: /^Name/ })).not.toHaveTextContent("*");
   expect(screen.queryByRole("link", { name: "Öffentlich ansehen" })).toBeNull();
+});
+
+test("a public cat has no marks", async () => {
+  start();
+  renderApp(PATH);
+  await screen.findByRole("heading", { name: "Luna" });
+  expect(screen.queryByText(/\*$/)).toBeNull();
 });
 
 test.each([
@@ -59,7 +68,8 @@ test.each([
 ])("when saving fails with %i, the answer stays", async (status, text) => {
   mockApi({ "GET /api/me": RESCUER, [`GET ${API}`]: MY_CAT, [`PATCH ${API}`]: status });
   renderApp(PATH);
-  await userEvent.click(await screen.findByRole("button", { name: /^Farbe/ }));
+  await unfold("Farbe und Ort");
+  await userEvent.click(screen.getByRole("button", { name: /^Farbe/ }));
   await userEvent.type(screen.getByRole("textbox"), "rot getigert");
   await userEvent.click(screen.getByRole("button", { name: "Speichern" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(text);
@@ -83,7 +93,8 @@ test("an age is enough", async () => {
 test("a date is only asked for when it matters", async () => {
   const calls = start();
   renderApp(PATH);
-  await userEvent.click(await screen.findByRole("button", { name: /^Vermittlung/ }));
+  await unfold("Vermittlung und Galerie");
+  await userEvent.click(screen.getByRole("button", { name: /^Vermittlung/ }));
   expect(screen.queryByLabelText("Datum")).toBeNull();
   await userEvent.click(screen.getByLabelText("bald zu haben"));
   await userEvent.type(screen.getByLabelText("Datum"), "2027-03-07");
@@ -101,7 +112,8 @@ test("vaccinations are added and removed", async () => {
     [`DELETE ${API}/vaccinations/${MY_CAT.vaccinations[0]!.id}`]: 204,
   });
   renderApp(PATH);
-  await userEvent.click(await screen.findByRole("button", { name: /^Geimpft/ }));
+  await unfold("Gesundheit");
+  await userEvent.click(screen.getByRole("button", { name: /^Geimpft/ }));
   await userEvent.selectOptions(screen.getByLabelText("Impfung"), "RCP");
   await userEvent.type(screen.getByLabelText("Datum"), "2026-10-05");
   await userEvent.click(screen.getByRole("button", { name: "Hinzufügen" }));
@@ -120,11 +132,13 @@ test.each([
   start({ ...MY_CAT, ...change });
   renderApp(PATH);
   await screen.findByRole("heading", { name: "Luna" });
-  expect(within(section("Schon eingetragen")).queryByRole("button")).toBeNull();
+  expect(screen.getByText("Name")).toBeVisible();
+  expect(screen.queryByRole("button", { name: /^Name/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Katze entfernen" })).toBeNull();
 });
 
 test("an admin may edit any cat", async () => {
   start({ ...MY_CAT, rescuer_id: "someone-else" }, { ...RESCUER, role: "admin" });
   renderApp(PATH);
-  expect(await screen.findByRole("button", { name: /^Farbe/ })).toBeVisible();
+  expect(await screen.findByRole("button", { name: /^Name/ })).toBeVisible();
 });

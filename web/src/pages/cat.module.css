@@ -3,13 +3,6 @@
   padding-bottom: calc(82px + env(safe-area-inset-bottom));
 }
 
-.bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px var(--edge);
-}
-
 .photos {
   position: relative;
 }

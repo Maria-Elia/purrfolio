@@ -38,7 +38,8 @@ label.tile:active {
   transform: scale(0.97);
 }
 
-.tile img {
+.tile img,
+.tile video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -148,4 +149,10 @@ label.tile:active {
 .wide {
   aspect-ratio: auto;
   min-height: 132px;
+}
+
+/* Answers below each other, each as wide as the sheet. */
+.choices {
+  display: grid;
+  gap: 12px;
 }

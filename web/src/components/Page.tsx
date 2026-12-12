@@ -1,9 +1,9 @@
 import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
+import { cameFromAbove, parentOf } from "../lib/back";
 import { Footer } from "./Footer";
 import styles from "./shell.module.css";
-import { TopLinks } from "./TopLinks";
 
 export function usePageTitle(title: string | undefined) {
   useEffect(() => {
@@ -11,47 +11,48 @@ export function usePageTitle(title: string | undefined) {
   }, [title]);
 }
 
-export function BackButton() {
+/** Leads to the page above this one, not simply to the last one. `to`: where that is. */
+export function BackButton({ to }: { to?: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   function back() {
-    // React Router counts its own history entries. 0: the visitor came here directly.
-    const state = window.history.state as { idx?: number } | null;
-    void (state?.idx ? navigate(-1) : navigate("/"));
+    const parent = to ?? parentOf(pathname);
+    void (cameFromAbove(pathname, parent) ? navigate(-1) : navigate(parent));
   }
   return (
-    <button type="button" className={styles.back} aria-label={t("back")} onClick={back}>
-      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-        <path
-          d="M20 12H5M11 6L5 12L11 18"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </button>
+    <div className={styles.backRow}>
+      <button type="button" className={styles.back} aria-label={t("back")} onClick={back}>
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <path
+            d="M20 12H5M11 6L5 12L11 18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+    </div>
   );
 }
 
-/** An ordinary page: navigation, one column of content, footer. */
+/** An ordinary page: one column of content, footer. */
 export function Page({
   title,
   back = false,
   children,
 }: {
   title?: string;
-  back?: boolean;
+  /** Or the page that back leads to, if the address doesn't say. */
+  back?: boolean | string;
   children: ReactNode;
 }) {
   usePageTitle(title);
   return (
     <>
-      <header className={styles.header}>
-        {back ? <BackButton /> : <span />}
-        <TopLinks />
-      </header>
+      {back && <BackButton to={back === true ? undefined : back} />}
       <main className={styles.main}>{children}</main>
       <Footer />
     </>

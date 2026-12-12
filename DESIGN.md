@@ -56,4 +56,14 @@ Poppins (400, 600) for everything, bundled. Cat names are ink, not coloured.
 
 ## Loading and long forms
 
-While something loads, quiet `--tile` outlines stand where the content will be. A request that takes longer than 15 seconds shows the problem page. "New cat" shows only what the gallery needs; everything else is folded away with a count of its answers.
+While something loads, quiet `--tile` outlines stand where the content will be. A request that takes longer than 15 seconds shows the problem page. Trying again keeps that page, with a bar running along the button. "New cat" shows only what the gallery needs; everything else is folded away with a count of its answers. A cat's own page has the same parts in the same order.
+
+Chosen photos and videos are shown right away, straight from the phone.
+
+## Top bar
+
+One bar for all pages, with Purrfolio on the left and the links on the right. It is as wide as the gallery everywhere, so nothing in it moves when the page changes. The back arrow stands below it, in line with the content.
+
+## Back
+
+The arrow leads to the page above: from a list to the gallery, from a cat to the list it was opened from. It never leads to a page that only happened to be open before, like the account.

@@ -4,6 +4,7 @@ import GalleryPage from "./pages/GalleryPage";
 import CatPage from "./pages/CatPage";
 import LoginPage from "./pages/LoginPage";
 import AskPage from "./pages/AskPage";
+import { TopBar } from "./components/TopBar";
 import { RequireLogin } from "./components/RequireLogin";
 import ThreadsPage from "./pages/ThreadsPage";
 import ThreadPage from "./pages/ThreadPage";
@@ -12,6 +13,7 @@ import NewCatPage from "./pages/NewCatPage";
 import EditCatPage from "./pages/EditCatPage";
 import AccountPage from "./pages/AccountPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import { useTrail } from "./lib/back";
 import { useRunner } from "./uploads/useUploads";
 
 /** New pages start at the top. Going back keeps the browser's scroll position. */
@@ -26,9 +28,11 @@ function ScrollToTop() {
 
 export default function App() {
   useRunner();
+  useTrail();
   return (
     <>
       <ScrollToTop />
+      <TopBar />
       <Routes>
         <Route path="/" element={<GalleryPage />} />
         <Route path="/cats/:id" element={<CatPage />} />
