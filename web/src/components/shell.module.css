@@ -163,3 +163,18 @@
     padding: 0 8px;
   }
 }
+
+/* Logged out, name and links share one line. On the narrowest phones they need tighter spacing. */
+@media (max-width: 359px) {
+  .top:not(.full) .links {
+    gap: 0;
+  }
+
+  .top:not(.full) .links a {
+    padding: 0 6px;
+  }
+
+  .top:not(.full) .language {
+    margin-left: 0;
+  }
+}
