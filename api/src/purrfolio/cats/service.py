@@ -35,6 +35,14 @@ def diff(before: dict[str, object], after: dict[str, object]) -> dict[str, list[
     }
 
 
+# Free texts with a language of their own, translated automatically (translation/).
+TEXTS = ("description", "personality")
+
+
+def _text(cat: Cat, field: str) -> tuple[str | None, str | None]:
+    return getattr(cat, field), getattr(cat, f"{field}_lang")
+
+
 def _text_language(text: str | None, language: str | None, actor: User) -> str | None:
     if text is None:
         return None
@@ -48,6 +56,7 @@ def apply_fields(
 ) -> None:
     """Set `values` on `cat`, then enforce the rules that span several fields.
     Raises InvalidInput; the caller doesn't commit then, so nothing is saved."""
+    texts_before = {field: _text(cat, field) for field in TEXTS}
     for field, value in values.items():
         setattr(cat, field, value)
 
@@ -63,3 +72,6 @@ def apply_fields(
         raise InvalidInput("Unknown region")
     cat.description_lang = _text_language(cat.description, cat.description_lang, actor)
     cat.personality_lang = _text_language(cat.personality, cat.personality_lang, actor)
+    for field in TEXTS:
+        if _text(cat, field) != texts_before[field]:
+            setattr(cat, f"{field}_translation", None)

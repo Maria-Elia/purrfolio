@@ -117,6 +117,8 @@ class GalleryCatOut(BaseModel):
     drawing: Drawing | None
     description: str | None
     description_lang: str | None
+    # Into the other language, once the worker has done it.
+    description_translation: str | None
     status: CatStatus
     available_from: date | None
     neutered: Neutered
@@ -132,6 +134,7 @@ class GalleryCatOut(BaseModel):
     affection: int | None
     personality: str | None
     personality_lang: str | None
+    personality_translation: str | None
     good_with_cats: TriState
     good_with_dogs: TriState
     good_with_kids: TriState

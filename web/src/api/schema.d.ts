@@ -758,6 +758,8 @@ export interface components {
             description: string | null;
             /** Description Lang */
             description_lang: string | null;
+            /** Description Translation */
+            description_translation: string | null;
             status: components["schemas"]["CatStatus"];
             /** Available From */
             available_from: string | null;
@@ -784,6 +786,8 @@ export interface components {
             personality: string | null;
             /** Personality Lang */
             personality_lang: string | null;
+            /** Personality Translation */
+            personality_translation: string | null;
             good_with_cats: components["schemas"]["TriState"];
             good_with_dogs: components["schemas"]["TriState"];
             good_with_kids: components["schemas"]["TriState"];
@@ -946,6 +950,8 @@ export interface components {
             description: string | null;
             /** Description Lang */
             description_lang: string | null;
+            /** Description Translation */
+            description_translation: string | null;
             status: components["schemas"]["CatStatus"];
             /** Available From */
             available_from: string | null;
@@ -972,6 +978,8 @@ export interface components {
             personality: string | null;
             /** Personality Lang */
             personality_lang: string | null;
+            /** Personality Translation */
+            personality_translation: string | null;
             good_with_cats: components["schemas"]["TriState"];
             good_with_dogs: components["schemas"]["TriState"];
             good_with_kids: components["schemas"]["TriState"];

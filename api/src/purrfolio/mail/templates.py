@@ -100,6 +100,23 @@ DELETION_REMINDER: Template = {
     ),
 }
 
+TRANSLATION_CAP: Template = {
+    "de": (
+        "Purrfolio: Übersetzungen pausieren bis Monatsende",
+        "Hallo,\n\ndie Übersetzungen für {month} haben die Grenze erreicht, die du in den "
+        "Einstellungen gesetzt hast. Neue und geänderte Texte werden erst im nächsten "
+        "Monat übersetzt. Bis dahin sehen alle die Originale.\n\n"
+        "Die Grenze ändern: {link}\n",
+    ),
+    "en": (
+        "Purrfolio: translations pause until the end of the month",
+        "Hi,\n\ntranslations for {month} have reached the limit you set in the settings. "
+        "New and changed texts will be translated next month. Until then everyone sees "
+        "the originals.\n\n"
+        "Change the limit: {link}\n",
+    ),
+}
+
 MONTHS_EN = (
     "January",
     "February",
@@ -128,6 +145,27 @@ def format_date(day: date, language: str) -> str:
     if language == "en":
         return f"{day.day} {MONTHS_EN[day.month - 1]} {day.year}"
     return f"{day.day:02d}.{day.month:02d}.{day.year}"
+
+
+MONTHS_DE = (
+    "Januar",
+    "Februar",
+    "März",
+    "April",
+    "Mai",
+    "Juni",
+    "Juli",
+    "August",
+    "September",
+    "Oktober",
+    "November",
+    "Dezember",
+)
+
+
+def format_month(year: int, month: int, language: str) -> str:
+    names = MONTHS_EN if language == "en" else MONTHS_DE
+    return f"{names[month - 1]} {year}"
 
 
 def render(template: Template, language: str, **values: object) -> tuple[str, str]:

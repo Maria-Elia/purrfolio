@@ -100,6 +100,8 @@ class Cat(Base):
     drawing: Mapped[Drawing | None] = mapped_column(_enum(Drawing, "cat_drawing"))
     description: Mapped[str | None] = mapped_column(Text)
     description_lang: Mapped[str | None] = mapped_column(String(2))
+    # Into the other language. Cleared whenever the text or its language changes.
+    description_translation: Mapped[str | None] = mapped_column(Text)
 
     # Status
     status: Mapped[CatStatus] = mapped_column(
@@ -126,6 +128,7 @@ class Cat(Base):
     affection: Mapped[int | None] = mapped_column(SmallInteger)
     personality: Mapped[str | None] = mapped_column(Text)
     personality_lang: Mapped[str | None] = mapped_column(String(2))
+    personality_translation: Mapped[str | None] = mapped_column(Text)
 
     # Compatibility
     good_with_cats: Mapped[TriState] = mapped_column(TRI_STATE, default=TriState.UNKNOWN)

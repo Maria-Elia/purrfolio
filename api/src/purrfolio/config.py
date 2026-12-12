@@ -44,6 +44,12 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
 
+    # Translation of cat texts. The operator setting translation_enabled switches it on.
+    translation_provider: Literal["none", "deepl"] = "none"
+    deepl_api_key: str = ""
+    # https://api.deepl.com for a paid plan.
+    deepl_url: str = "https://api-free.deepl.com"
+
     session_days: int = 90
     login_code_minutes: int = 10
     login_code_max_attempts: int = 5

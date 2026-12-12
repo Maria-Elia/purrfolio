@@ -2252,6 +2252,17 @@
             ],
             "title": "Description Lang"
           },
+          "description_translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description Translation"
+          },
           "status": {
             "$ref": "#/components/schemas/CatStatus"
           },
@@ -2388,6 +2399,17 @@
               }
             ],
             "title": "Personality Lang"
+          },
+          "personality_translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personality Translation"
           },
           "good_with_cats": {
             "$ref": "#/components/schemas/TriState"
@@ -2561,6 +2583,7 @@
           "drawing",
           "description",
           "description_lang",
+          "description_translation",
           "status",
           "available_from",
           "neutered",
@@ -2576,6 +2599,7 @@
           "affection",
           "personality",
           "personality_lang",
+          "personality_translation",
           "good_with_cats",
           "good_with_dogs",
           "good_with_kids",
@@ -3073,6 +3097,17 @@
             ],
             "title": "Description Lang"
           },
+          "description_translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description Translation"
+          },
           "status": {
             "$ref": "#/components/schemas/CatStatus"
           },
@@ -3210,6 +3245,17 @@
             ],
             "title": "Personality Lang"
           },
+          "personality_translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personality Translation"
+          },
           "good_with_cats": {
             "$ref": "#/components/schemas/TriState"
           },
@@ -3271,6 +3317,7 @@
           "drawing",
           "description",
           "description_lang",
+          "description_translation",
           "status",
           "available_from",
           "neutered",
@@ -3286,6 +3333,7 @@
           "affection",
           "personality",
           "personality_lang",
+          "personality_translation",
           "good_with_cats",
           "good_with_dogs",
           "good_with_kids",

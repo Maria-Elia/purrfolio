@@ -7,6 +7,7 @@ import os
 from purrfolio.config import get_settings
 from purrfolio.db import make_engine, make_sessionmaker
 from purrfolio.mail.sender import make_email_sender
+from purrfolio.translation.client import make_translator
 from purrfolio.worker.handlers import make_handlers
 from purrfolio.worker.runner import run_forever
 
@@ -19,7 +20,7 @@ async def main() -> None:
     try:
         await run_forever(
             make_sessionmaker(engine),
-            make_handlers(settings, make_email_sender(settings)),
+            make_handlers(settings, make_email_sender(settings), make_translator(settings)),
             settings.database_url,
         )
     finally:

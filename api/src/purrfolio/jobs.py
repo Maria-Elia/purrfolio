@@ -33,6 +33,7 @@ class JobType(StrEnum):
     NIGHTLY = "nightly"
     SEND_EMAIL = "send_email"
     HOURLY = "hourly"
+    TRANSLATE = "translate"
 
 
 class PermanentJobError(Exception):

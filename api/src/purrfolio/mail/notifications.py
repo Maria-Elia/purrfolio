@@ -17,9 +17,11 @@ from purrfolio.mail.templates import (
     DELETION_REMINDER,
     NEW_MESSAGE,
     NEW_THREAD,
+    TRANSLATION_CAP,
     UNANSWERED,
     Template,
     format_date,
+    format_month,
     one_line,
     render,
 )
@@ -101,6 +103,16 @@ def _deletion_email(user: User, payload: dict[str, Any], app_url: str) -> tuple[
     )
 
 
+def _translation_cap_email(user: User, payload: dict[str, Any], app_url: str) -> tuple[str, str]:
+    year, month = (int(part) for part in str(payload["month"]).split("-"))
+    return render(
+        TRANSLATION_CAP,
+        user.language,
+        month=format_month(year, month, user.language),
+        link=f"{app_url.rstrip('/')}/admin/settings",
+    )
+
+
 async def build_email(db: AsyncSession, payload: dict[str, Any], *, app_url: str) -> Email | None:
     """The email a job payload stands for, or None when there is nothing to send any
     more. Raises PermanentJobError for a payload that can never work."""
@@ -118,6 +130,8 @@ async def build_email(db: AsyncSession, payload: dict[str, Any], *, app_url: str
             rendered = await _unanswered_email(db, user, payload, app_url)
         case "deletion_reminder":
             rendered = _deletion_email(user, payload, app_url)
+        case "translation_cap":
+            rendered = _translation_cap_email(user, payload, app_url)
         case _:
             raise PermanentJobError(f"Unknown email template {template!r}")
     if rendered is None:

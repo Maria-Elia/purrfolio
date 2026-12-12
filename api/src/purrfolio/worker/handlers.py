@@ -16,6 +16,8 @@ from purrfolio.media.processing import InvalidMediaError, process_photo, process
 from purrfolio.models.media import Media, MediaKind, MediaStatus
 from purrfolio.settings_store import get_value
 from purrfolio.timeutil import utcnow
+from purrfolio.translation.client import NoTranslator, Translator
+from purrfolio.translation.service import translate_cat
 from purrfolio.worker.hourly import run_hourly
 from purrfolio.worker.nightly import run_nightly
 from purrfolio.worker.runner import JobHandler
@@ -85,7 +87,11 @@ async def send_email(
         await mailer.send(email)
 
 
-def make_handlers(settings: Settings, mailer: EmailSender) -> dict[str, JobHandler]:
+def make_handlers(
+    settings: Settings, mailer: EmailSender, translator: Translator | None = None
+) -> dict[str, JobHandler]:
+    active_translator: Translator = translator or NoTranslator()
+
     async def run_process_media(db: AsyncSession, payload: dict[str, Any]) -> None:
         await process_media(db, payload, settings=settings)
 
@@ -101,7 +107,11 @@ def make_handlers(settings: Settings, mailer: EmailSender) -> dict[str, JobHandl
     async def run_send_email(db: AsyncSession, payload: dict[str, Any]) -> None:
         await send_email(db, payload, app_url=settings.app_url, mailer=mailer)
 
+    async def run_translate(db: AsyncSession, payload: dict[str, Any]) -> None:
+        await translate_cat(db, payload, translator=active_translator, now=utcnow())
+
     return {
+        JobType.TRANSLATE.value: JobHandler(run_translate),
         JobType.PROCESS_MEDIA.value: JobHandler(run_process_media, give_up_process_media),
         JobType.NIGHTLY.value: JobHandler(run_nightly_job),
         JobType.SEND_EMAIL.value: JobHandler(run_send_email),

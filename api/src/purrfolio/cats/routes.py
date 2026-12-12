@@ -14,6 +14,7 @@ from purrfolio.models.cat import Cat, Vaccination
 from purrfolio.models.user import User
 from purrfolio.policy import Action, can
 from purrfolio.timeutil import today
+from purrfolio.translation.service import queue_translation
 
 router = APIRouter(prefix="/api/cats", tags=["cats"])
 
@@ -36,6 +37,7 @@ async def create_cat(body: CatWrite, db: Db, actor: CurrentUser, settings: AppSe
     apply_fields(cat, body.model_dump(), actor=actor, regions=settings.region_list, today=today())
     db.add(cat)
     await db.flush()
+    await queue_translation(db, cat)
     await record_audit(
         db,
         actor=actor,
@@ -93,6 +95,7 @@ async def update_cat(
         await record_audit(
             db, actor=actor, entity="cat", entity_id=cat.id, action="update", changes=changes
         )
+        await queue_translation(db, cat)
     await db.commit()
     return await cat_out(db, cat.id, actor)
 
