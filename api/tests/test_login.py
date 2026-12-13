@@ -51,6 +51,27 @@ async def test_invited_rescuer_keeps_role(
     assert (await client.get("/api/auth/me")).json()["role"] == "rescuer"
 
 
+async def test_login_takes_over_the_pages_language(
+    client: AsyncClient, outbox: list[Email], db: AsyncSession
+) -> None:
+    await make_user(db, "anna@example.com", Role.RESCUER)  # language "de"
+    await client.post(
+        "/api/auth/request-code", json={"email": "anna@example.com", "language": "en"}
+    )
+    match = CODE_RE.search(outbox[-1].body)
+    assert match is not None
+    response = await client.post(
+        "/api/auth/verify-code",
+        json={"email": "anna@example.com", "code": match.group(1), "language": "en"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["language"] == "en"
+    user = (await db.execute(select(User).where(User.email == "anna@example.com"))).scalar_one()
+    await db.refresh(user)
+    assert user.language == "en"
+
+
 async def test_wrong_code_counts_attempts_and_locks_after_five(
     client: AsyncClient, outbox: list[Email]
 ) -> None:

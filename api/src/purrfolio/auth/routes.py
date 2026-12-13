@@ -66,8 +66,11 @@ async def request_code(
     code = await issue_code(db, email=email, settings=settings, now=now)
     await db.commit()
 
-    language = user.language if user else body.language
-    subject, text = render(LOGIN_CODE, language, code=code, minutes=settings.login_code_minutes)
+    # The language the page is shown in right now, not the one stored with the account:
+    # the person reads this email straight after choosing it.
+    subject, text = render(
+        LOGIN_CODE, body.language, code=code, minutes=settings.login_code_minutes
+    )
     try:
         await mailer.send(Email(to=email, subject=subject, body=text))
     except Exception:
@@ -102,6 +105,8 @@ async def verify_code(
     elif not user.active:
         await db.commit()
         raise HTTPException(status_code=400, detail=INVALID_CODE)
+    else:
+        user.language = body.language  # later emails follow the language chosen on the page
 
     token = await create_session(db, user, settings=settings, now=now)
     await db.commit()

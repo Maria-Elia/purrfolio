@@ -32,7 +32,7 @@ async def test_unknown_email_gets_code_and_generic_answer(
     assert len(stored.code_hash) == 64
 
 
-async def test_known_email_gets_same_answer_in_users_language(
+async def test_known_email_gets_same_answer_in_the_pages_language(
     client: AsyncClient, outbox: list[Email], db: AsyncSession
 ) -> None:
     await make_user(db, "rescuer@example.com", Role.RESCUER)  # language "de"
@@ -41,7 +41,7 @@ async def test_known_email_gets_same_answer_in_users_language(
     )
     assert response.status_code == 202
     assert response.json() == GENERIC
-    assert "Minuten gültig" in outbox[0].body
+    assert "valid for 10 minutes" in outbox[0].body  # the page, not the account (German)
 
 
 async def test_new_code_invalidates_previous(client: AsyncClient, db: AsyncSession) -> None:
