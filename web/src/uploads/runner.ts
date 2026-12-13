@@ -1,4 +1,5 @@
 import { discard, send } from "./send";
+import { addSent, refOf } from "./sent";
 import * as store from "./store";
 
 const RETRY_MS = 30_000;
@@ -44,9 +45,13 @@ async function drain(
     if (!item || signal.aborted) return "empty";
     if (!navigator.onLine) return "later";
 
+    let url = item.url;
     const sending = send(item, {
       progress: (percent) => setProgress(item.id, percent),
-      url: (url) => void store.patch(item.id, { url }),
+      url: (address) => {
+        url = address;
+        void store.patch(item.id, { url: address });
+      },
     });
     current = { id: item.id, cancel: sending.cancel };
     const outcome = await sending.outcome;
@@ -54,6 +59,18 @@ async function drain(
     setProgress(item.id, null);
 
     if (outcome === "done") {
+      // The phone's copy stands in until the server's pictures are ready.
+      const ref = url ? await refOf(url).catch(() => null) : null;
+      if (ref) {
+        addSent({
+          id: item.id,
+          catId: item.catId,
+          ref,
+          file: item.file,
+          type: item.type,
+          sentAt: Date.now(),
+        });
+      }
       await store.remove(item.id);
       callbacks.onDone(item.catId);
     } else if (outcome === "lost") {

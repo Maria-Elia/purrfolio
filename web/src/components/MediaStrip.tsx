@@ -1,9 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Me, Media, StaffCat } from "../api/client";
 import { useDeleteMedia, useOrderMedia, usePublicSettings } from "../api/queries";
 import { drawingOf, firstPhoto } from "../lib/format";
 import { cancel, retry } from "../uploads/runner";
+import { removeSent, useSent, type Sent } from "../uploads/sent";
 import type { Upload } from "../uploads/store";
 import { roomFor, useAddFiles, type Refused } from "../uploads/useAddFiles";
 import { useProgress, useUploads } from "../uploads/useUploads";
@@ -27,16 +28,29 @@ export function MediaStrip({
 }) {
   const { t } = useTranslation();
   const { data: settings } = usePublicSettings();
-  const uploads = useUploads(me).filter((upload) => upload.catId === cat.id);
-  const { addFiles, busy } = useAddFiles(me.id);
+  const allSent = useSent();
+  const sent = allSent.filter((item) => item.catId === cat.id);
+  const sentIds = new Set(sent.map((item) => item.id));
+  const uploads = useUploads(me).filter(
+    (upload) => upload.catId === cat.id && !sentIds.has(upload.id),
+  );
+  const { addFiles, busy, preparing } = useAddFiles(me.id);
+  const uploadIds = new Set(uploads.map((upload) => upload.id));
   const [refused, setRefused] = useState(refusedBefore);
   const [openId, setOpenId] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
   const closeMedia = useCallback(() => setOpenId(null), []);
   const closeDrawings = useCallback(() => setChoosing(false), []);
 
-  // One that is still on its way shows up as an upload, on the phone that sends it.
-  const media = cat.media.filter((item) => item.status !== "uploading");
+  // One that is still on its way shows up as an upload, on the phone that sends it. After
+  // that, this phone keeps showing its own copy until the server's pictures are ready.
+  const byRef = new Map(cat.media.map((item) => [item.upload_ref, item]));
+  const unfinished = sent.filter((item) => !isFinished(byRef.get(item.ref)));
+  const shownBySent = new Set(unfinished.map((item) => item.ref));
+  const media = cat.media.filter(
+    (item) => item.status !== "uploading" && !shownBySent.has(item.upload_ref ?? ""),
+  );
+  useForgetFinished(sent, byRef);
   const opened = media.find((item) => item.id === openId);
   const room = settings && roomFor(cat, uploads, settings);
   const full = room !== undefined && room.photo <= 0 && room.video <= 0;
@@ -56,18 +70,20 @@ export function MediaStrip({
             </Tap>
           </li>
         )}
-        {!drawing && offerDrawing && media.length + uploads.length === 0 && (
-          <li>
-            <button
-              type="button"
-              className={`${styles.tile} ${styles.add}`}
-              onClick={() => setChoosing(true)}
-            >
-              <Plus />
-              {t("drawing.pick")}
-            </button>
-          </li>
-        )}
+        {!drawing &&
+          offerDrawing &&
+          cat.media.length + uploads.length + preparing.length + sent.length === 0 && (
+            <li>
+              <button
+                type="button"
+                className={`${styles.tile} ${styles.add}`}
+                onClick={() => setChoosing(true)}
+              >
+                <Plus />
+                {t("drawing.pick")}
+              </button>
+            </li>
+          )}
         {media.map((item, index) => (
           <li key={item.id}>
             <Tap
@@ -79,11 +95,25 @@ export function MediaStrip({
           </li>
         ))}
         {editable &&
+          unfinished.map((item) => (
+            <li key={item.id}>
+              <WaitingTile file={item.file} type={item.type} status={t("upload.almost")} />
+            </li>
+          ))}
+        {editable &&
           uploads.map((upload) => (
             <li key={upload.id}>
               <UploadTile upload={upload} />
             </li>
           ))}
+        {editable &&
+          preparing
+            .filter((item) => !item.id || !uploadIds.has(item.id))
+            .map(({ file }, index) => (
+              <li key={`preparing-${index}`}>
+                <WaitingTile file={file} type={file.type} status={t("upload.preparing")} />
+              </li>
+            ))}
         {editable && !full && (
           <li>
             <FileInput
@@ -120,6 +150,39 @@ export function MediaStrip({
       <MediaSheet cat={cat} item={opened} onClose={closeMedia} />
       <DrawingSheet cat={cat} open={choosing} onClose={closeDrawings} />
     </div>
+  );
+}
+
+/** Whether the server has finished with a media item: its own pictures, or no luck. */
+function isFinished(item: Media | undefined): boolean {
+  return item?.status === "ready" || item?.status === "failed";
+}
+
+/** Lets go of the phone's copies once the server's pictures are there, or the media is gone. */
+function useForgetFinished(sent: readonly Sent[], byRef: Map<string | null | undefined, Media>) {
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    for (const item of sent) {
+      const media = byRef.get(item.ref);
+      if (isFinished(media)) removeSent(item.id);
+      // Not among the cat's media (deleted, or the cat was loaded before it existed): give
+      // the page a minute to load it again.
+      else if (!media)
+        timers.push(setTimeout(() => removeSent(item.id), 60_000 - (Date.now() - item.sentAt)));
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [sent, byRef]);
+}
+
+/** The phone's own copy of a file, while it waits for something other than the upload. */
+function WaitingTile({ file, type, status }: { file: Blob; type: string; status: string }) {
+  return (
+    <>
+      <div className={styles.tile}>
+        <FilePreview file={file} type={type} className={styles.pending} />
+      </div>
+      <p className="soft">{status}</p>
+    </>
   );
 }
 

@@ -5,6 +5,7 @@ import type { Media, StaffCat } from "../api/client";
 import { leave } from "../lib/leave";
 import { MY_CAT, RESCUER } from "../test/data";
 import { mockApi, renderApp } from "../test/utils";
+import { addSent, refOf, removeSent } from "../uploads/sent";
 import * as store from "../uploads/store";
 
 vi.mock("../lib/leave", () => ({ leave: vi.fn() }));
@@ -14,6 +15,7 @@ vi.mock("../uploads/send", () => ({
   discard: vi.fn(),
 }));
 
+const EXPECTED_REF = "3eb1bd439947eb76";
 const API = `/api/cats/${MY_CAT.id}`;
 const PATH = `/my/cats/${MY_CAT.id}`;
 const photo = (id: string, change: Partial<Media> = {}): Media => ({
@@ -66,6 +68,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
+  removeSent("sent");
   for (const item of await store.list(RESCUER.id)) await store.remove(item.id);
 });
 
@@ -145,6 +148,44 @@ test("a failed upload can be tried again", async () => {
   expect(await screen.findByText("Die Datei ist zu groß.")).toBeVisible();
   await userEvent.click(screen.getByRole("button", { name: "Noch mal" }));
   expect(await screen.findByText("Wartet")).toBeVisible();
+});
+
+test("a sent photo keeps showing until the server's pictures are ready", async () => {
+  const ref = await refOf("/uploads/0123456789abcdef0123456789abcdef");
+  addSent({
+    id: "sent",
+    catId: MY_CAT.id,
+    ref,
+    file: new Blob(["x"]),
+    type: "image/jpeg",
+    sentAt: Date.now(),
+  });
+  start({ media: [photo("d", { status: "processing", thumb_url: null, upload_ref: ref })] });
+  expect(await screen.findByText("Fast fertig")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Foto 1" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Ähnliche Katze als Bild" })).toBeNull();
+});
+
+test("the server's picture takes over once it is ready", async () => {
+  const ref = await refOf("/uploads/0123456789abcdef0123456789abcdef");
+  addSent({
+    id: "sent",
+    catId: MY_CAT.id,
+    ref,
+    file: new Blob(["x"]),
+    type: "image/jpeg",
+    sentAt: Date.now(),
+  });
+  start({ media: [photo("d", { upload_ref: ref })] });
+  expect(await screen.findByRole("button", { name: "Foto 1" })).toBeVisible();
+  expect(screen.queryByText("Fast fertig")).toBeNull();
+});
+
+test("the reference matches the server's hash of the upload id", async () => {
+  // hashlib.sha256(b"0123456789abcdef0123456789abcdef").hexdigest()[:16]
+  expect(await refOf("https://example.org/uploads/0123456789abcdef0123456789abcdef")).toBe(
+    EXPECTED_REF,
+  );
 });
 
 test("without a photo the rescuer picks a drawn cat", async () => {

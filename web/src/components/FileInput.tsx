@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next";
 import styles from "./media.module.css";
 
 /** A tile that opens the camera roll. */
@@ -14,7 +13,6 @@ export function FileInput({
   wide?: boolean;
   onFiles: (files: File[]) => void;
 }) {
-  const { t } = useTranslation();
   return (
     <label className={[styles.tile, styles.add, wide && styles.wide].filter(Boolean).join(" ")}>
       <input
@@ -29,7 +27,7 @@ export function FileInput({
         }}
       />
       <Plus />
-      {disabled ? t("media.preparing") : label}
+      {label}
     </label>
   );
 }

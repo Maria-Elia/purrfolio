@@ -1,3 +1,4 @@
+import hashlib
 from collections.abc import Callable
 from datetime import UTC, datetime
 
@@ -57,6 +58,7 @@ async def test_cat_lists_its_media_in_order_with_urls(
         "thumb_url": f"/media/{B}-thumb.webp",
         "full_url": f"/media/{B}-full.webp",
         "video_url": None,
+        "upload_ref": None,
     }
     assert media[1]["thumb_url"] == f"/media/{A}-thumb.webp"
     assert media[1]["full_url"] == f"/media/{A}-poster.webp"
@@ -64,6 +66,19 @@ async def test_cat_lists_its_media_in_order_with_urls(
     assert media[1]["duration_seconds"] == 12.5
     assert media[2]["status"] == "processing"
     assert media[2]["thumb_url"] is None
+
+
+async def test_media_carry_a_hash_of_their_upload_id(
+    db: AsyncSession, make_client: Callable[..., AsyncClient], outbox: list[Email]
+) -> None:
+    rescuer, client = await _rescuer_client(db, make_client, outbox)
+    cat = await make_cat(db, rescuer)
+    await add_media(db, cat, status=MediaStatus.UPLOADING, upload_id=A)
+
+    [media] = (await client.get(f"/api/cats/{cat.id}")).json()["media"]
+
+    assert media["upload_ref"] == hashlib.sha256(A.encode()).hexdigest()[:16]
+    assert A not in str(media)
 
 
 async def test_gallery_shows_only_ready_media(db: AsyncSession, client: AsyncClient) -> None:

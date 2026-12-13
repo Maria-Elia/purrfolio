@@ -24,14 +24,32 @@ export function roomFor(cat: StaffCat, waiting: store.Upload[], settings: Public
   };
 }
 
+/** A chosen file on its way into the queue. `id` once it is in. */
+export interface Preparing {
+  file: File;
+  id?: string;
+}
+
 /** Puts files in the queue. Resolves to those that can't be uploaded. */
 export function useAddFiles(userId: string) {
   const { data: settings } = usePublicSettings();
   const [busy, setBusy] = useState(false);
+  // Chosen, being made smaller before they join the queue. Shown straight away, and until
+  // the queue (read back from storage a moment later) shows them under their upload id.
+  const [preparing, setPreparing] = useState<readonly Preparing[]>([]);
+  const done = (file: File, id?: string) => {
+    if (!id) {
+      setPreparing((items) => items.filter((item) => item.file !== file));
+      return;
+    }
+    setPreparing((items) => items.map((item) => (item.file === file ? { file, id } : item)));
+    setTimeout(() => setPreparing((items) => items.filter((item) => item.file !== file)), 3000);
+  };
 
   async function addFiles(cat: StaffCat, files: readonly File[]): Promise<Refused[]> {
     if (!settings) return [];
     setBusy(true);
+    setPreparing((before) => [...before, ...files.map((file) => ({ file }))]);
     const limits = { seconds: settings.max_video_seconds, mb: settings.max_video_upload_mb };
     const refused: Refused[] = [];
     try {
@@ -41,15 +59,18 @@ export function useAddFiles(userId: string) {
         const kind = file.type.startsWith("video/") ? "video" : "photo";
         if (room[kind] <= 0) {
           refused.push({ file: file.name, why: "many" });
+          done(file);
           continue;
         }
         const ready = await prepare(file, limits);
         if ("refusal" in ready) {
           refused.push({ file: file.name, why: ready.refusal });
+          done(file);
           continue;
         }
+        const id = crypto.randomUUID();
         await store.add({
-          id: crypto.randomUUID(),
+          id,
           userId,
           catId: cat.id,
           file: ready.blob,
@@ -57,15 +78,17 @@ export function useAddFiles(userId: string) {
           state: "waiting",
           addedAt: Date.now(),
         });
+        done(file, id);
         room[kind] -= 1;
       }
     } catch {
       refused.push({ file: "", why: "room" });
     } finally {
+      setPreparing((before) => before.filter((item) => item.id || !files.includes(item.file)));
       setBusy(false);
     }
     return refused;
   }
 
-  return { addFiles, busy };
+  return { addFiles, busy, preparing };
 }

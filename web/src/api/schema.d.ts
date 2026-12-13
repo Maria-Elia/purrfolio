@@ -1129,6 +1129,8 @@ export interface components {
             full_url: string | null;
             /** Video Url */
             video_url: string | null;
+            /** Upload Ref */
+            upload_ref?: string | null;
         };
         /**
          * MediaStatus

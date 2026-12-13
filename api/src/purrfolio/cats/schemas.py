@@ -97,6 +97,8 @@ class MediaOut(BaseModel):
     thumb_url: str | None
     full_url: str | None
     video_url: str | None
+    # See purrfolio.media.files.upload_ref.
+    upload_ref: str | None = None
 
 
 class MediaOrderIn(BaseModel):

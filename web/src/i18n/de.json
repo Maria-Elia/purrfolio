@@ -485,7 +485,6 @@
   },
   "media": {
     "add": "Foto oder Video",
-    "preparing": "Wird vorbereitet",
     "photo": "Foto {{number}}",
     "video": "Video {{number}}",
     "isVideo": "Video",
@@ -514,6 +513,8 @@
   },
   "upload": {
     "percent": "{{percent}} %",
+    "preparing": "Wird vorbereitet",
+    "almost": "Fast fertig",
     "waiting": "Wartet",
     "offline": "Wartet auf Verbindung",
     "retry": "Noch mal",

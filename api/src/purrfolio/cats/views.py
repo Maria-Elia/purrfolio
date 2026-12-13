@@ -13,7 +13,7 @@ from purrfolio.cats.rules import completeness
 from purrfolio.cats.schemas import CatOut, GalleryCatOut, MediaOut, VaccinationOut
 from purrfolio.cats.visibility import has_ready_photo, public_clause, publish_mode
 from purrfolio.errors import not_found
-from purrfolio.media.files import media_url
+from purrfolio.media.files import media_url, upload_ref
 from purrfolio.models.cat import Cat, Vaccination
 from purrfolio.models.media import Media, MediaKind, MediaStatus
 from purrfolio.models.user import User
@@ -119,6 +119,7 @@ def to_media_out(media: Media) -> MediaOut:
         thumb_url=thumb_url,
         full_url=full_url,
         video_url=video_url,
+        upload_ref=upload_ref(media.upload_id) if media.upload_id else None,
     )
 
 

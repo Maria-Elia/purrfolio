@@ -4,6 +4,7 @@ Every name is built from a 32-character hex key we generated ourselves. Names co
 from a URL or from disk are checked against a strict pattern before use, so no request
 data ever becomes part of a path."""
 
+import hashlib
 import re
 import secrets
 
@@ -28,6 +29,13 @@ def output_names(kind: MediaKind, key: str) -> list[str]:
 
 def media_url(name: str) -> str:
     return MEDIA_URL_PREFIX + name
+
+
+def upload_ref(upload_id: str) -> str:
+    """Lets the phone that sent a file find it among the cat's media, so it can keep showing
+    its own copy until the server's is ready. The phone knows the upload id from tusd's
+    address; everyone else only sees this hash, which can't be turned back into the id."""
+    return hashlib.sha256(upload_id.encode()).hexdigest()[:16]
 
 
 def key_from_uri(uri: str) -> str | None:
