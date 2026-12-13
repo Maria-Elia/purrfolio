@@ -19,7 +19,9 @@
 #   AWS_SECRET_ACCESS_KEY
 #   HEALTHCHECK_URL        https://hc-ping.com/<uuid>
 #   DATA_ROOT              the same as in .env, e.g. /srv/purrfolio
-#   BACKUP_LIMIT_GB        optional, default 9 (R2's free tier is 10 GB)
+#   BACKUP_LIMIT_GB        optional, default 9 (R2's free tier is 10 GB in all). When the
+#                          bucket or the data to back up is above it, nothing is uploaded
+#                          and healthchecks.io reports the failure.
 #   DUMP_DIR               optional, default /var/backups/purrfolio
 #   COMPOSE_FILE           optional, as for docker compose, default docker-compose.prod.yml
 #   RESTIC_IN_DOCKER       optional, 1 runs restic from its image instead of the host
@@ -83,11 +85,26 @@ docker compose exec -T postgres pg_dump -U purrfolio --format=custom purrfolio \
     > "$dumps/purrfolio.dump.part"
 mv "$dumps/purrfolio.dump.part" "$dumps/purrfolio.dump"
 
+# Checked before uploading, so the bucket stays below the limit (and never costs money): at
+# most one night's new photos can go past it, and the night after nothing is uploaded.
+limit_bytes=$((limit_gb * 1024 * 1024 * 1024))
+repository_bytes() {
+    restic stats --mode raw-data --json | python3 -c 'import json, sys; print(json.load(sys.stdin)["total_size"])'
+}
+source_bytes=$(du -scb "$dumps/purrfolio.dump" "${DATA_ROOT}/media" | tail -1 | cut -f1)
+if (( source_bytes > limit_bytes )); then
+    fail "database and media have $((source_bytes / 1024 / 1024)) MB, more than ${limit_gb} GB, nothing uploaded"
+fi
+size=$(repository_bytes)
+if (( size > limit_bytes )); then
+    fail "the backup has $((size / 1024 / 1024)) MB, more than ${limit_gb} GB, nothing uploaded"
+fi
+
 restic backup --quiet --tag nightly "$dumps/purrfolio.dump" "${DATA_ROOT}/media"
 restic forget --quiet --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 3 --prune
 
-size=$(restic stats --mode raw-data --json | python3 -c 'import json, sys; print(json.load(sys.stdin)["total_size"])')
-if (( size > limit_gb * 1024 * 1024 * 1024 )); then
+size=$(repository_bytes)
+if (( size > limit_bytes )); then
     fail "the backup has $((size / 1024 / 1024)) MB, more than ${limit_gb} GB"
 fi
 

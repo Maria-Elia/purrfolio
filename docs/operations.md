@@ -129,7 +129,7 @@ Migrations run when the API starts. Rollback: set the previous version and run t
 
 - **Backups:** `deploy/backup.sh` (settings and cron line at its top). R2 bucket with a token for this bucket only. The restic password goes into the password manager too. Initialise once: `set -a; . /etc/purrfolio/backup.env; set +a; restic init`. Run the drill in `deploy/restore.md` before the pilot.
 - **Without root** (a server shared with other projects, no restic installed): `RESTIC_IN_DOCKER=1` in `backup.env` runs restic from its image as the calling user. Set `DUMP_DIR` and `RESTORE_DIR` to folders that user owns, keep `backup.env` beside the app with `chmod 600`, pass it as `BACKUP_ENV`, and put the cron line in that user's crontab. Behind nginx-proxy, add `COMPOSE_FILE=docker-compose.prod.yml:docker-compose.nginx-proxy.yml`.
-- **healthchecks.io:** one check, daily with a grace time of a few hours, its URL in `backup.env`. It emails when a night is missed, and the script reports failures and a backup larger than 9 GB.
+- **healthchecks.io:** one check, daily with a grace time of a few hours, its URL in `backup.env`. It emails when a night is missed, and the script reports failures. Above `BACKUP_LIMIT_GB` (default 9, R2 is free up to 10 GB in all) it uploads nothing and reports that instead.
 - **Uptime:** an external check every 5 minutes on `https://<domain>/api/health` (healthchecks.io, UptimeRobot or similar).
 - **Disk:** a cron line that complains at 80 %, e.g. `0 * * * * [ "$(df --output=pcent / | tail -1 | tr -dc 0-9)" -lt 80 ] || curl -fsS https://hc-ping.com/<uuid>/fail`.
 - **Logs:** `docker compose -f docker-compose.prod.yml logs --since 1h api worker`. Requests to `/internal/*` and the health check are not logged.
