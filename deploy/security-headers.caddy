@@ -4,7 +4,7 @@
 # PURRFOLIO_ANALYTICS_ORIGIN (Caddy's environment, e.g. https://plausible.io): where the
 # statistics script comes from and reports to. Empty: no statistics, nothing extra allowed.
 header {
-	Content-Security-Policy "default-src 'self'; script-src 'self' {$PURRFOLIO_ANALYTICS_ORIGIN}; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' {$PURRFOLIO_ANALYTICS_ORIGIN}; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://www.hope-for-paws-kreta.de https://hope-for-paws-kreta.de"
+	Content-Security-Policy "default-src 'self'; script-src 'self' {$PURRFOLIO_ANALYTICS_ORIGIN}; style-src 'self'; img-src 'self' blob: {$PURRFOLIO_ANALYTICS_ORIGIN}; media-src 'self' blob:; connect-src 'self' {$PURRFOLIO_ANALYTICS_ORIGIN}; font-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://www.hope-for-paws-kreta.de https://hope-for-paws-kreta.de"
 	Strict-Transport-Security "max-age=31536000"
 	X-Content-Type-Options "nosniff"
 	Referrer-Policy "strict-origin-when-cross-origin"

@@ -70,7 +70,7 @@ export default function PrivacyPage() {
           key: "statistics",
           body: (
             <>
-              <p>{p(`statistics.${s.analytics.provider}`)}</p>
+              <p>{p(`statistics.${statisticsService(s.analytics)}`)}</p>
               <p>{p("statistics.basis")}</p>
               <p>
                 {p(`statistics.${allowed === null ? "unasked" : allowed ? "allowed" : "refused"}`)}{" "}
@@ -206,4 +206,12 @@ function DataAndBasis({
       <p>{p(`${name}.basis`)}</p>
     </>
   );
+}
+
+/** GoatCounter runs as a service at goatcounter.com or on the rescue's own server. */
+function statisticsService(analytics: { provider: string; site_id: string }): string {
+  if (analytics.provider !== "goatcounter") return analytics.provider;
+  return /^https:\/\/[^/]+\.goatcounter\.com\//.test(analytics.site_id)
+    ? "goatcounter"
+    : "goatcounterOwn";
 }

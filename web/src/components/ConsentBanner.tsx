@@ -1,11 +1,15 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { usePublicSettings } from "../api/queries";
-import { answerConsent, startAnalytics, useConsent } from "../lib/consent";
+import { answerConsent, countPage, startAnalytics, useConsent } from "../lib/consent";
 import styles from "./consent.module.css";
 
-const NAMES = { plausible: "Plausible Analytics", umami: "Umami" } as const;
+const NAMES = {
+  plausible: "Plausible Analytics",
+  umami: "Umami",
+  goatcounter: "GoatCounter",
+} as const;
 
 /**
  * Asks before any statistics are counted. Without a statistics service there is
@@ -15,10 +19,17 @@ export function ConsentBanner() {
   const { t } = useTranslation();
   const analytics = usePublicSettings().data?.analytics;
   const { allowed, asking } = useConsent();
+  const { pathname } = useLocation();
+  const counts = analytics?.provider === "goatcounter" && allowed === true;
 
   useEffect(() => {
     if (analytics && allowed) startAnalytics(analytics);
   }, [analytics, allowed]);
+
+  // The path only: a query string may carry an email address or a code.
+  useEffect(() => {
+    if (counts) countPage(pathname);
+  }, [counts, pathname]);
 
   if (!analytics || !asking) return null;
   return (

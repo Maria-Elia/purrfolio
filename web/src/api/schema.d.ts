@@ -700,7 +700,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "plausible" | "umami";
+            provider: "plausible" | "umami" | "goatcounter";
             /** Script Url */
             script_url: string;
             /** Site Id */

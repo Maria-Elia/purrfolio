@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { SETTINGS } from "../test/data";
@@ -85,4 +85,40 @@ test("the privacy page explains the statistics and offers the choice again", asy
   await userEvent.click(screen.getByRole("button", { name: "Ablehnen" }));
   await userEvent.click(screen.getByRole("button", { name: "Einstellung ändern" }));
   expect(banner()).toBeVisible();
+});
+
+const GOATCOUNTER = {
+  provider: "goatcounter",
+  script_url: "https://gc.zgo.at/count.js",
+  site_id: "https://katzen.goatcounter.com/count",
+} as const;
+
+test("goatcounter counts each page itself, only after consent and without the query", async () => {
+  const counted: string[] = [];
+  const home = () => screen.getAllByRole("link").find((link) => link.getAttribute("href") === "/")!;
+  mockApi(withStatistics(GOATCOUNTER));
+  renderApp("/datenschutz?email=lena@example.org");
+  await userEvent.click(await screen.findByRole("button", { name: "Erlauben" }));
+  expect(script()?.dataset.goatcounter).toBe(GOATCOUNTER.site_id);
+  expect(window.goatcounter?.no_onload).toBe(true);
+  // The script arrives a moment later; the first page is counted then.
+  window.goatcounter!.count = ({ path }) => counted.push(path);
+  await waitFor(() => expect(counted).toEqual(["/datenschutz"]));
+  await userEvent.click(home());
+  await waitFor(() => expect(counted).toEqual(["/datenschutz", "/"]));
+  await userEvent.click(screen.getByRole("button", { name: "Statistik" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Ablehnen" }));
+  await userEvent.click(screen.getByRole("link", { name: "Datenschutz" }));
+  await new Promise((done) => setTimeout(done, 300));
+  expect(counted).toEqual(["/datenschutz", "/"]);
+});
+
+test("the privacy page names goatcounter's service or our own server", async () => {
+  mockApi(withStatistics(GOATCOUNTER));
+  const { unmount } = renderApp("/datenschutz");
+  expect(await screen.findByText(/Martin Tournoij, Irland/)).toBeVisible();
+  unmount();
+  mockApi(withStatistics({ ...GOATCOUNTER, site_id: "https://statistik.example.org/count" }));
+  renderApp("/datenschutz");
+  expect(await screen.findByText(/GoatCounter ein, die auf unserem eigenen Server/)).toBeVisible();
 });

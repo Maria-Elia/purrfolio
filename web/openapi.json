@@ -2044,7 +2044,8 @@
             "type": "string",
             "enum": [
               "plausible",
-              "umami"
+              "umami",
+              "goatcounter"
             ],
             "title": "Provider"
           },

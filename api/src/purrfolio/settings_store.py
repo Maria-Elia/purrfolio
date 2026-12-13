@@ -167,7 +167,7 @@ async def list_settings(db: Db, actor: CurrentUser) -> list[SettingOut]:
 
 
 class AnalyticsOut(BaseModel):
-    provider: Literal["plausible", "umami"]
+    provider: Literal["plausible", "umami", "goatcounter"]
     script_url: str
     site_id: str
 

@@ -109,3 +109,16 @@ def test_analytics_need_a_script_and_a_site(settings: Settings) -> None:
         }
     )
     assert ok.analytics_provider == "umami"
+
+
+def test_goatcounter_needs_its_count_address(settings: Settings) -> None:
+    goatcounter = settings.model_dump() | {
+        "analytics_provider": "goatcounter",
+        "analytics_script_url": "https://gc.zgo.at/count.js",
+    }
+    with pytest.raises(ValidationError, match="GoatCounter"):
+        settings.model_validate(goatcounter | {"analytics_site_id": "katzen"})
+    ok = settings.model_validate(
+        goatcounter | {"analytics_site_id": "https://katzen.goatcounter.com/count"}
+    )
+    assert ok.analytics_provider == "goatcounter"

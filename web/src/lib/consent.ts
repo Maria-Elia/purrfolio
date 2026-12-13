@@ -55,7 +55,13 @@ export function askAgain(): void {
   changed();
 }
 
-/** Only after consent. Both services count page changes of the app by themselves. */
+declare global {
+  interface Window {
+    goatcounter?: { no_onload?: boolean; count?: (vars: { path: string }) => void };
+  }
+}
+
+/** Only after consent. Plausible and Umami count page changes by themselves, GoatCounter by `countPage`. */
 export function startAnalytics(analytics: Analytics): void {
   // Both scripts read these to skip counting; a visitor who said yes again is counted again.
   localStorage.removeItem("plausible_ignore");
@@ -66,8 +72,21 @@ export function startAnalytics(analytics: Analytics): void {
   script.defer = true;
   script.src = analytics.script_url;
   if (analytics.provider === "plausible") script.dataset.domain = analytics.site_id;
-  else script.dataset.websiteId = analytics.site_id;
+  else if (analytics.provider === "umami") script.dataset.websiteId = analytics.site_id;
+  else {
+    // The app says itself when a page is shown, also the first one.
+    window.goatcounter = { no_onload: true };
+    script.dataset.goatcounter = analytics.site_id;
+  }
   document.head.append(script);
+}
+
+/** GoatCounter only: counts one page, once its script is there (it loads after consent). */
+export function countPage(path: string, tries = 20): void {
+  if (answer?.analytics !== true) return;
+  const count = window.goatcounter?.count;
+  if (count) count({ path });
+  else if (tries > 0) setTimeout(() => countPage(path, tries - 1), 250);
 }
 
 /** A loaded script stays in memory until the page reloads; these flags make it stop counting. */

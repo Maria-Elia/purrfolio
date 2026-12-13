@@ -64,7 +64,7 @@ class Settings(BaseSettings):
     # Visitor statistics, loaded only after a visitor agrees in the consent banner.
     # plausible: the script URL and the site's domain. umami: the script URL and the
     # website id. The script's origin also has to be in the CSP (see deploy/).
-    analytics_provider: Literal["none", "plausible", "umami"] = "none"
+    analytics_provider: Literal["none", "plausible", "umami", "goatcounter"] = "none"
     analytics_script_url: str = ""
     analytics_site_id: str = ""
 
@@ -81,6 +81,11 @@ class Settings(BaseSettings):
                     "ANALYTICS_SCRIPT_URL (https://... or /path) and ANALYTICS_SITE_ID are "
                     "required when ANALYTICS_PROVIDER is set"
                 )
+            # GoatCounter's site is the address it counts at, e.g. https://code.goatcounter.com/count.
+            if self.analytics_provider == "goatcounter" and not self.analytics_site_id.startswith(
+                "https://"
+            ):
+                raise ValueError("ANALYTICS_SITE_ID is GoatCounter's https://.../count address")
         if self.environment != "prod":
             return self
         if not self.source_url.startswith("https://"):
