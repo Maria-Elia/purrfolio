@@ -100,6 +100,7 @@ Fill in `.env` (everything in `.env.example` that production needs):
 | `IMAGE_REGISTRY`, `PURRFOLIO_VERSION` | `ghcr.io/<owner>`, `v1.0.0` |
 | `DATA_ROOT`, `CADDY_NETWORK` | `/srv/purrfolio`, `caddy` |
 | `TRANSLATION_PROVIDER`, `DEEPL_API_KEY` | `none` at first, see 7 |
+| `WORKER_CPUS`, `WORKER_MEMORY`, … | empty, or lower on a small server shared with other projects (values in `.env.example`) |
 
 ```sh
 docker compose -f docker-compose.prod.yml pull

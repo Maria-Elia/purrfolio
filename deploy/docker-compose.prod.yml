@@ -6,6 +6,8 @@ name: purrfolio
 # The server's shared Caddy reaches api and tusd through the external network
 # ${CADDY_NETWORK} and serves ${DATA_ROOT}/web and ${DATA_ROOT}/media itself.
 # No container publishes a port.
+# CPU and memory limits can be lowered in .env for a small server (see .env.example).
+# A container that runs out of its memory is restarted; nothing else on the server is hit.
 
 x-logging: &logging
   driver: json-file
@@ -53,8 +55,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "1.0"
-          memory: 512M
+          cpus: "${API_CPUS:-1.0}"
+          memory: ${API_MEMORY:-512M}
 
   worker:
     <<: *app
@@ -73,8 +75,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "1.5" # ffmpeg
-          memory: 1G
+          cpus: "${WORKER_CPUS:-1.5}" # ffmpeg
+          memory: ${WORKER_MEMORY:-1G}
 
   tusd:
     <<: *hardened
@@ -99,8 +101,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.5"
-          memory: 256M
+          cpus: "${TUSD_CPUS:-0.5}"
+          memory: ${TUSD_MEMORY:-256M}
 
   postgres:
     image: postgres:17-alpine
@@ -124,8 +126,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "1.0"
-          memory: 512M
+          cpus: "${POSTGRES_CPUS:-1.0}"
+          memory: ${POSTGRES_MEMORY:-512M}
 
   # Copies the built app into ${DATA_ROOT}/web and exits.
   web:

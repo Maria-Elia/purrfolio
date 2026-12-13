@@ -53,8 +53,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.5"
-          memory: 128M
+          cpus: "${CADDY_CPUS:-0.5}"
+          memory: ${CADDY_MEMORY:-128M}
 
 networks:
   # In the production file this is the shared Caddy's network. Here it is this project's
