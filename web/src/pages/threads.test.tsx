@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { ME, THREAD } from "../test/data";
@@ -26,21 +26,66 @@ test("the link from an email leads through the login to the thread", async () =>
   expect(await screen.findByRole("heading", { name: "Luna" })).toBeVisible();
 });
 
-test("lists the threads with their state", async () => {
+test("shows each thread's newest message and what is unread", async () => {
   mockApi({
     "GET /api/me": ME,
     "GET /api/threads": [
-      THREAD,
-      { ...THREAD, id: "2", cat_name: null, waiting_since: "2026-12-10T10:00:00Z" },
+      { ...THREAD, unread: true },
+      {
+        ...THREAD,
+        id: "2",
+        cat_name: null,
+        last_message: { author: { name: "Kim", role: "adopter" }, mine: true, body: "Hallo?" },
+      },
     ],
   });
   renderApp("/threads");
   const luna = await screen.findByRole("link", { name: /Luna/ });
   expect(luna).toHaveAttribute("href", PATH);
-  expect(luna).toHaveTextContent("beantwortet");
-  expect(screen.getByRole("link", { name: /Katze ohne Namen/ })).toHaveTextContent(
-    "wartet auf Antwort",
-  );
+  expect(luna).toHaveTextContent("Anna: Ja, sie lebt hier mit zweien.");
+  expect(luna).toHaveTextContent("Neue Nachricht");
+  const other = screen.getByRole("link", { name: /Katze ohne Namen/ });
+  expect(other).toHaveTextContent("Du: Hallo?");
+  expect(other).not.toHaveTextContent("Neue Nachricht");
+  // No groups for adopters: they don't answer.
+  expect(screen.queryByRole("heading", { name: "Warten auf Antwort" })).toBeNull();
+});
+
+test("puts waiting questions first for rescuers, the longest wait on top", async () => {
+  const adopter = { id: "a", name: "Kim", email: "kim@example.org" };
+  mockApi({
+    "GET /api/me": { ...ME, role: "rescuer" },
+    "GET /api/threads": [
+      { ...THREAD, adopter },
+      { ...THREAD, id: "2", cat_name: "Milo", adopter, waiting_since: "2026-12-12T09:00:00Z" },
+      { ...THREAD, id: "3", cat_name: "Nikos", adopter, waiting_since: "2026-12-01T09:00:00Z" },
+    ],
+  });
+  renderApp("/threads");
+  const [waiting, answered] = await screen.findAllByRole("list");
+  expect(
+    within(waiting!)
+      .getAllByRole("link")
+      .map((link) => link.textContent),
+  ).toEqual([
+    expect.stringMatching(/^Nikos.*Wartet seit \d+ Tagen/),
+    expect.stringMatching(/^Milo.*Wartet seit/),
+  ]);
+  expect(within(answered!).getByRole("link")).toHaveTextContent(/^LunaKim/);
+  expect(screen.getByRole("heading", { name: "Warten auf Antwort" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Beantwortet" })).toBeVisible();
+});
+
+test("shows adopters how many answers they haven't read", async () => {
+  mockApi({
+    "GET /api/me": ME,
+    "GET /api/threads": [
+      { ...THREAD, unread: true },
+      { ...THREAD, id: "2" },
+    ],
+  });
+  renderApp("/threads");
+  expect(await screen.findByRole("link", { name: "Fragen, 1 neue Antwort" })).toBeVisible();
 });
 
 test("says when there are no questions yet", async () => {

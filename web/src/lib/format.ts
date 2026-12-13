@@ -25,6 +25,40 @@ export function formatMoment(iso: string): string {
   );
 }
 
+function locale(): string {
+  return currentLanguage() === "de" ? "de-DE" : "en-GB";
+}
+
+function dayStart(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+/** When a message came, as short as a list needs: "14:05" today, then "gestern",
+ * the weekday for the last week, "3. Dez." this year, "3.12.25" before. */
+export function formatWhen(iso: string, t: TFunction, now = new Date()): string {
+  const date = new Date(iso);
+  const days = Math.round((dayStart(now) - dayStart(date)) / 86_400_000);
+  if (days <= 0) {
+    return new Intl.DateTimeFormat(locale(), { timeStyle: "short" }).format(date);
+  }
+  if (days === 1) return t("when.yesterday");
+  if (days < 7) return new Intl.DateTimeFormat(locale(), { weekday: "long" }).format(date);
+  const options: Intl.DateTimeFormatOptions =
+    date.getFullYear() === now.getFullYear()
+      ? { day: "numeric", month: "short" }
+      : { day: "numeric", month: "numeric", year: "2-digit" };
+  return new Intl.DateTimeFormat(locale(), options).format(date);
+}
+
+/** How long someone has waited: "seit 20 Minuten", "seit 5 Stunden", "seit 3 Tagen". */
+export function waitedFor(iso: string, t: TFunction, now = new Date()): string {
+  const minutes = Math.max(1, Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000));
+  if (minutes < 60) return t("when.minutes", { count: minutes });
+  const hours = Math.floor(minutes / 60);
+  if (hours < 48) return t("when.hours", { count: hours });
+  return t("when.days", { count: Math.floor(hours / 24) });
+}
+
 interface Age {
   unit: "newborn" | "weeks" | "months" | "years";
   count: number;

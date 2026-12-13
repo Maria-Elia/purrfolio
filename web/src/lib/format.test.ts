@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { setLanguage } from "../i18n";
-import { ageOf, formatDate } from "./format";
+import i18n from "../i18n";
+import { ageOf, formatDate, formatWhen, waitedFor } from "./format";
 
 const today = new Date(2026, 11, 11); // 11 December 2026
 
@@ -21,4 +22,23 @@ test("dates read naturally in both languages and don't shift by a day", () => {
   expect(formatDate("2027-03-07")).toBe("7. März 2027");
   setLanguage("en");
   expect(formatDate("2027-03-07")).toBe("7 March 2027");
+});
+
+test("list times get shorter the closer they are", () => {
+  const now = new Date(2026, 11, 11, 18, 0);
+  const t = i18n.t.bind(i18n);
+  expect(formatWhen(new Date(2026, 11, 11, 9, 5).toISOString(), t, now)).toBe("09:05");
+  expect(formatWhen(new Date(2026, 11, 10, 23, 0).toISOString(), t, now)).toBe("gestern");
+  expect(formatWhen(new Date(2026, 11, 7, 12, 0).toISOString(), t, now)).toBe("Montag");
+  expect(formatWhen(new Date(2026, 10, 3, 12, 0).toISOString(), t, now)).toBe("3. Nov.");
+  expect(formatWhen(new Date(2025, 10, 3, 12, 0).toISOString(), t, now)).toBe("3.11.25");
+});
+
+test("waits read as minutes, hours, then days", () => {
+  const now = new Date(2026, 11, 11, 18, 0);
+  const t = i18n.t.bind(i18n);
+  expect(waitedFor(new Date(2026, 11, 11, 17, 59).toISOString(), t, now)).toBe("seit 1 Minute");
+  expect(waitedFor(new Date(2026, 11, 11, 13, 0).toISOString(), t, now)).toBe("seit 5 Stunden");
+  expect(waitedFor(new Date(2026, 11, 10, 18, 0).toISOString(), t, now)).toBe("seit 24 Stunden");
+  expect(waitedFor(new Date(2026, 11, 8, 18, 0).toISOString(), t, now)).toBe("seit 3 Tagen");
 });

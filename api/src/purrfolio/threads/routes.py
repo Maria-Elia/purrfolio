@@ -19,6 +19,7 @@ from purrfolio.threads.schemas import MessageIn, ThreadDetailOut, ThreadOut
 from purrfolio.threads.service import (
     add_message,
     lock_thread,
+    mark_read,
     open_thread,
     own_thread,
     thread_detail,
@@ -62,6 +63,7 @@ async def ask_question(
     if thread is None:
         thread, new_thread = await open_thread(db, cat_id, actor.id, now=now)
     await add_message(db, thread, actor, body.body, now=now)
+    await mark_read(db, thread, actor, now=now)
     await notify_new_message(db, thread, actor, new_thread=new_thread, now=now)
     await db.commit()
     return await thread_detail(db, thread, actor)
@@ -89,6 +91,8 @@ async def _thread_for(
 @router.get("/threads/{thread_id}")
 async def read_thread(thread_id: uuid.UUID, db: Db, actor: CurrentUser) -> ThreadDetailOut:
     thread = await _thread_for(db, thread_id, actor, Action.VIEW_THREAD)
+    await mark_read(db, thread, actor, now=utcnow())
+    await db.commit()
     return await thread_detail(db, thread, actor)
 
 
@@ -100,6 +104,7 @@ async def post_message(
     now = utcnow()
     await _count_message(db, actor, now)
     await add_message(db, thread, actor, body.body, now=now)
+    await mark_read(db, thread, actor, now=now)
     await notify_new_message(db, thread, actor, new_thread=False, now=now)
     await db.commit()
     return await thread_detail(db, thread, actor)

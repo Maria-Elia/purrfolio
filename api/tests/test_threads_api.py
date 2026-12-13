@@ -9,12 +9,15 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from purrfolio.mail.sender import Email
-from purrfolio.models.cat import Cat
+from purrfolio.models.cat import Cat, Drawing
+from purrfolio.models.media import MediaStatus
 from purrfolio.models.thread import MAX_MESSAGE_LENGTH, Thread
 from purrfolio.models.user import Role, User
 from purrfolio.threads import routes as thread_routes
+from purrfolio.threads import service as thread_service
 from purrfolio.timeutil import utcnow
 from tests.helpers import (
+    add_media,
     logged_in,
     login_as,
     make_cat,
@@ -287,3 +290,82 @@ async def test_a_thread_continues_after_the_cat_is_archived(
 
     assert again["id"] == thread["id"]
     assert r.status_code == 201
+
+
+async def test_the_list_shows_the_newest_message_and_what_is_unread(
+    scene: Scene, make_client: Clients, outbox: list[Email]
+) -> None:
+    anna = await logged_in(make_client, outbox, scene.adopter)
+    maria = await logged_in(make_client, outbox, scene.rescuer)
+    thread = await _ask(anna, scene.cat, "Is she   good\nwith dogs?")
+    url = f"/api/threads/{thread['id']}"
+
+    (asked,) = (await anna.get("/api/threads")).json()
+    (incoming,) = (await maria.get("/api/threads")).json()
+    assert asked["last_message"] == {
+        "author": {"name": "Anna", "role": "adopter"},
+        "mine": True,
+        "body": "Is she good with dogs?",
+    }
+    assert asked["unread"] is False
+    assert incoming["last_message"]["mine"] is False
+    assert incoming["unread"] is True
+
+    await maria.get(url)
+    assert (await maria.get("/api/threads")).json()[0]["unread"] is False
+
+    r = await maria.post(f"{url}/messages", json={"body": "Yes, she loves them."})
+    assert r.status_code == 201
+    (answered,) = (await anna.get("/api/threads")).json()
+    assert answered["unread"] is True
+    assert answered["last_message"]["author"] == {"name": "Maria", "role": "rescuer"}
+    assert (await maria.get("/api/threads")).json()[0]["unread"] is False
+
+    await anna.get(url)
+    assert (await anna.get("/api/threads")).json()[0]["unread"] is False
+
+
+async def test_reading_is_per_person(
+    db: AsyncSession, scene: Scene, make_client: Clients, outbox: list[Email]
+) -> None:
+    anna = await logged_in(make_client, outbox, scene.adopter)
+    maria = await logged_in(make_client, outbox, scene.rescuer)
+    eleni = await logged_in(make_client, outbox, scene.admin)
+    thread = await _ask(anna, scene.cat)
+
+    await eleni.get(f"/api/threads/{thread['id']}")
+
+    assert (await eleni.get("/api/threads")).json()[0]["unread"] is False
+    assert (await maria.get("/api/threads")).json()[0]["unread"] is True
+
+
+async def test_long_messages_are_shortened_in_the_list(
+    scene: Scene, make_client: Clients, outbox: list[Email]
+) -> None:
+    anna = await logged_in(make_client, outbox, scene.adopter)
+    await _ask(anna, scene.cat, "word " * 100)
+
+    (listed,) = (await anna.get("/api/threads")).json()
+
+    preview = listed["last_message"]["body"]
+    assert len(preview) <= thread_service.PREVIEW_LENGTH
+    assert preview.endswith("…")
+    assert not preview.endswith(" …")
+
+
+async def test_the_list_shows_the_cat_photo_or_drawing(
+    db: AsyncSession, scene: Scene, make_client: Clients, outbox: list[Email]
+) -> None:
+    drawn = await make_cat(db, scene.rescuer, name="Milo", drawing=Drawing.GINGER)
+    await add_media(db, scene.cat, status=MediaStatus.READY, file_key="k1", position=0)
+    await make_thread(db, drawn, scene.adopter)
+    anna = await logged_in(make_client, outbox, scene.adopter)
+    await _ask(anna, scene.cat)
+
+    listed = {t["cat_name"]: t for t in (await anna.get("/api/threads")).json()}
+
+    assert listed["Luna"]["cat_thumb_url"] == "/media/k1-thumb.webp"
+    assert listed["Luna"]["cat_drawing"] is None
+    assert listed["Milo"]["cat_thumb_url"] is None
+    assert listed["Milo"]["cat_drawing"] == "ginger"
+    assert listed["Milo"]["last_message"] is None

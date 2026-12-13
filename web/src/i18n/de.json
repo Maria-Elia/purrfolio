@@ -29,7 +29,9 @@
     "home": "Start",
     "admin": "Admin",
     "threadsWaiting_one": "Fragen, {{count}} wartet auf Antwort",
-    "threadsWaiting_other": "Fragen, {{count}} warten auf Antwort"
+    "threadsWaiting_other": "Fragen, {{count}} warten auf Antwort",
+    "threadsUnread_one": "Fragen, {{count}} neue Antwort",
+    "threadsUnread_other": "Fragen, {{count}} neue Antworten"
   },
   "privacyPage": {
     "title": "Datenschutz\u00aderklärung",
@@ -276,8 +278,6 @@
     "empty": "Noch keine Fragen. Such dir eine Katze aus und frag nach ihr.",
     "emptyForStaff": "Noch keine Fragen zu euren Katzen. Wenn jemand fragt, steht es hier.",
     "noName": "Katze ohne Namen",
-    "waiting": "wartet auf Antwort",
-    "answered": "beantwortet",
     "toCat": "Profil ansehen",
     "me": "Du",
     "adopter": "Interessent:in",
@@ -287,7 +287,13 @@
     "reply": "Deine Nachricht",
     "send": "Abschicken",
     "failed": "Deine Nachricht wurde nicht verschickt. Versuch es gleich noch mal.",
-    "arrived": "Deine Frage ist angekommen. Wer sich um {{name}} kümmert, antwortet hier. Sobald eine Antwort da ist, schicken wir dir eine E-Mail an {{email}}."
+    "arrived": "Deine Frage ist angekommen. Wer sich um {{name}} kümmert, antwortet hier. Sobald eine Antwort da ist, schicken wir dir eine E-Mail an {{email}}.",
+    "waitingGroup": "Warten auf Antwort",
+    "answeredGroup": "Beantwortet",
+    "waitsFor": "Wartet {{time}}",
+    "unread": "Neue Nachricht",
+    "you": "Du",
+    "nothingYet": "Noch keine Nachricht"
   },
   "account": {
     "title": "Konto",
@@ -792,5 +798,14 @@
     "RCP": "RCP (Katzenschnupfen und Katzenseuche)",
     "FeLV": "FeLV (Leukose)",
     "Other": "andere Impfung"
+  },
+  "when": {
+    "yesterday": "gestern",
+    "minutes_one": "seit {{count}} Minute",
+    "minutes_other": "seit {{count}} Minuten",
+    "hours_one": "seit {{count}} Stunde",
+    "hours_other": "seit {{count}} Stunden",
+    "days_one": "seit {{count}} Tag",
+    "days_other": "seit {{count}} Tagen"
   }
 }

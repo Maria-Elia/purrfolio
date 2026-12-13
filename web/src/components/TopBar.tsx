@@ -11,8 +11,9 @@ export function TopBar() {
   const { mutate } = useUpdateMe();
   const other = i18n.language === "de" ? "en" : "de";
   // Rescuers and admins answer questions: show how many wait for them.
+  // Adopters ask them: show how many new answers they haven't read.
   const answers = !!me.data && (isStaff(me.data) || me.data.role === "rescuer");
-  const waiting = useWaitingCount(answers);
+  const count = useThreadCount(!!me.data, answers);
 
   function switchLanguage() {
     setLanguage(other);
@@ -31,8 +32,8 @@ export function TopBar() {
           <NavItem
             to="/threads"
             label={t("nav.threads")}
-            count={waiting}
-            countLabel={t("nav.threadsWaiting", { count: waiting })}
+            count={count}
+            countLabel={t(answers ? "nav.threadsWaiting" : "nav.threadsUnread", { count })}
           />
         )}
         {me.data && !isStaff(me.data) && <NavItem to="/account" label={t("nav.account")} />}
@@ -54,10 +55,13 @@ export function TopBar() {
   );
 }
 
-/** Questions that wait for an answer. Shares its data with the questions page. */
-function useWaitingCount(answers: boolean): number {
-  const threads = useThreads(answers);
-  return threads.data?.filter((thread) => thread.waiting_since).length ?? 0;
+/** Questions that wait for an answer, or unread answers. Shares its data with the
+ * questions page. */
+function useThreadCount(enabled: boolean, answers: boolean): number {
+  const threads = useThreads(enabled);
+  return (
+    threads.data?.filter((thread) => (answers ? thread.waiting_since : thread.unread)).length ?? 0
+  );
 }
 
 /** Wears cat ears while the visitor is on this page, on one `below` it, or on the one `also` named. */

@@ -87,10 +87,17 @@ export function useThreads(enabled = true) {
 }
 
 export function useThread(id: string) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: ["thread", id],
-    queryFn: () =>
-      unwrap(client.GET("/api/threads/{thread_id}", { params: { path: { thread_id: id } } })),
+    queryFn: async () => {
+      const thread = await unwrap(
+        client.GET("/api/threads/{thread_id}", { params: { path: { thread_id: id } } }),
+      );
+      // Opening the thread marked it read: the list and the count in the bar change.
+      void queryClient.invalidateQueries({ queryKey: ["threads"] });
+      return thread;
+    },
   });
 }
 

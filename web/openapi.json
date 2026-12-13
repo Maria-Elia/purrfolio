@@ -3512,6 +3512,29 @@
         ],
         "title": "LabResult"
       },
+      "LastMessageOut": {
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/AuthorOut"
+          },
+          "mine": {
+            "type": "boolean",
+            "title": "Mine"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "author",
+          "mine",
+          "body"
+        ],
+        "title": "LastMessageOut",
+        "description": "The newest message, for the list. `body` is shortened to PREVIEW_LENGTH."
+      },
       "MeOut": {
         "properties": {
           "id": {
@@ -4130,6 +4153,27 @@
             ],
             "title": "Cat Name"
           },
+          "cat_thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cat Thumb Url"
+          },
+          "cat_drawing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drawing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "adopter": {
             "anyOf": [
               {
@@ -4162,6 +4206,20 @@
             ],
             "title": "Waiting Since"
           },
+          "last_message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastMessageOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unread": {
+            "type": "boolean",
+            "title": "Unread"
+          },
           "messages": {
             "items": {
               "$ref": "#/components/schemas/MessageOut"
@@ -4175,10 +4233,14 @@
           "id",
           "cat_id",
           "cat_name",
+          "cat_thumb_url",
+          "cat_drawing",
           "adopter",
           "created_at",
           "last_message_at",
           "waiting_since",
+          "last_message",
+          "unread",
           "messages"
         ],
         "title": "ThreadDetailOut"
@@ -4206,6 +4268,27 @@
             ],
             "title": "Cat Name"
           },
+          "cat_thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cat Thumb Url"
+          },
+          "cat_drawing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drawing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "adopter": {
             "anyOf": [
               {
@@ -4237,6 +4320,20 @@
               }
             ],
             "title": "Waiting Since"
+          },
+          "last_message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastMessageOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unread": {
+            "type": "boolean",
+            "title": "Unread"
           }
         },
         "type": "object",
@@ -4244,10 +4341,14 @@
           "id",
           "cat_id",
           "cat_name",
+          "cat_thumb_url",
+          "cat_drawing",
           "adopter",
           "created_at",
           "last_message_at",
-          "waiting_since"
+          "waiting_since",
+          "last_message",
+          "unread"
         ],
         "title": "ThreadOut"
       },

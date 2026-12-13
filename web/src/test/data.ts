@@ -89,10 +89,18 @@ export const THREAD: ThreadDetail = {
   id: "0b0f1f6e-0000-4000-8000-000000000003",
   cat_id: CAT.id,
   cat_name: "Luna",
+  cat_thumb_url: null,
+  cat_drawing: null,
   adopter: null,
   created_at: "2026-12-10T10:00:00Z",
   last_message_at: "2026-12-10T11:00:00Z",
   waiting_since: null,
+  last_message: {
+    author: { name: "Anna", role: "rescuer" },
+    mine: false,
+    body: "Ja, sie lebt hier mit zweien.",
+  },
+  unread: false,
   messages: [
     {
       id: "0b0f1f6e-0000-4000-8000-000000000004",

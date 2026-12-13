@@ -29,7 +29,9 @@
     "home": "Home",
     "admin": "Admin",
     "threadsWaiting_one": "Questions, {{count}} waiting for an answer",
-    "threadsWaiting_other": "Questions, {{count}} waiting for an answer"
+    "threadsWaiting_other": "Questions, {{count}} waiting for an answer",
+    "threadsUnread_one": "Questions, {{count}} new answer",
+    "threadsUnread_other": "Questions, {{count}} new answers"
   },
   "privacyPage": {
     "title": "Privacy policy",
@@ -276,8 +278,6 @@
     "empty": "No questions yet. Pick a cat and ask about it.",
     "emptyForStaff": "No questions about your cats yet. When someone asks, it shows up here.",
     "noName": "Cat without a name",
-    "waiting": "waiting for an answer",
-    "answered": "answered",
     "toCat": "See profile",
     "me": "You",
     "adopter": "Adopter",
@@ -287,7 +287,13 @@
     "reply": "Your message",
     "send": "Send",
     "failed": "Your message wasn't sent. Try again in a moment.",
-    "arrived": "Your question has arrived. Whoever looks after {{name}} will answer here. As soon as there is an answer, we will send you an email at {{email}}."
+    "arrived": "Your question has arrived. Whoever looks after {{name}} will answer here. As soon as there is an answer, we will send you an email at {{email}}.",
+    "waitingGroup": "Waiting for an answer",
+    "answeredGroup": "Answered",
+    "waitsFor": "Waiting {{time}}",
+    "unread": "New message",
+    "you": "You",
+    "nothingYet": "No message yet"
   },
   "account": {
     "title": "Account",
@@ -792,5 +798,14 @@
     "RCP": "RCP (cat flu and panleukopenia)",
     "FeLV": "FeLV (leukaemia)",
     "Other": "other vaccine"
+  },
+  "when": {
+    "yesterday": "yesterday",
+    "minutes_one": "for {{count}} minute",
+    "minutes_other": "for {{count}} minutes",
+    "hours_one": "for {{count}} hour",
+    "hours_other": "for {{count}} hours",
+    "days_one": "for {{count}} day",
+    "days_other": "for {{count}} days"
   }
 }

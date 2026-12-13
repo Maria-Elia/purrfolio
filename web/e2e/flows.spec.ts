@@ -89,7 +89,7 @@ test("an adopter asks and gets an answer", async ({ page }) => {
   await expect(page.getByText("Mag Luna Kinder?")).toBeVisible();
 
   await rescuer.goto("/threads");
-  await rescuer.getByRole("link", { name: /Luna.*wartet auf Antwort/ }).click();
+  await rescuer.getByRole("link", { name: /Luna.*Wartet seit/ }).click();
   await rescuer.getByLabel("Deine Nachricht").fill("Ja, sehr gern.");
   await rescuer.getByRole("button", { name: "Abschicken" }).click();
   await expect(rescuer.getByText("Ja, sehr gern.")).toBeVisible();

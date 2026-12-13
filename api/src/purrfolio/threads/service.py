@@ -3,12 +3,15 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import ScalarSelect, and_, exists, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
-from purrfolio.models.cat import Cat
-from purrfolio.models.thread import Message, Thread
+from purrfolio.media.files import media_url
+from purrfolio.models.cat import Cat, Drawing
+from purrfolio.models.media import Media, MediaKind, MediaStatus
+from purrfolio.models.thread import Message, Thread, ThreadRead
 from purrfolio.models.user import Role, User
 from purrfolio.policy import STAFF
 from purrfolio.threads.access import visible_threads
@@ -16,12 +19,15 @@ from purrfolio.threads.schemas import (
     AdopterOut,
     AuthorOut,
     AuthorRole,
+    LastMessageOut,
     MessageOut,
     ThreadDetailOut,
     ThreadOut,
 )
 
 MAX_THREADS = 200
+# How much of the newest message the list shows.
+PREVIEW_LENGTH = 160
 
 
 async def own_thread(db: AsyncSession, cat_id: uuid.UUID, adopter_id: uuid.UUID) -> Thread | None:
@@ -100,23 +106,89 @@ def _author_role(role: Role) -> AuthorRole:
     return "rescuer" if role == Role.RESCUER else "adopter"
 
 
-def _thread_out(thread: Thread, cat_name: str | None, adopter: User, viewer: User) -> ThreadOut:
+def _preview(body: str) -> str:
+    text = " ".join(body.split())
+    if len(text) <= PREVIEW_LENGTH:
+        return text
+    return text[: PREVIEW_LENGTH - 1].rstrip() + "\u2026"
+
+
+def _author_out(author: User | None) -> AuthorOut:
+    return AuthorOut(
+        name=author.name if author else None,
+        role=_author_role(author.role) if author else None,
+    )
+
+
+def _first_photo_key(cat_id: object) -> ScalarSelect[str | None]:
+    """The file key of the cat's first ready photo, as a correlated subquery."""
+    return (
+        select(Media.file_key)
+        .where(
+            Media.cat_id == cat_id,
+            Media.kind == MediaKind.PHOTO,
+            Media.status == MediaStatus.READY,
+            Media.file_key.is_not(None),
+        )
+        .order_by(Media.position, Media.created_at)
+        .limit(1)
+        .scalar_subquery()
+    )
+
+
+def _thread_out(
+    thread: Thread,
+    *,
+    cat_name: str | None,
+    photo_key: str | None,
+    drawing: Drawing | None,
+    adopter: User,
+    last: Message | None,
+    last_author: User | None,
+    unread: bool,
+    viewer: User,
+) -> ThreadOut:
     return ThreadOut(
         id=thread.id,
         cat_id=thread.cat_id,
         cat_name=cat_name,
+        cat_thumb_url=media_url(f"{photo_key}-thumb.webp") if photo_key else None,
+        cat_drawing=None if photo_key else drawing,
         adopter=None
         if viewer.id == thread.adopter_id
         else AdopterOut(id=adopter.id, name=adopter.name, email=adopter.email),
         created_at=thread.created_at,
         last_message_at=thread.last_message_at,
         waiting_since=thread.waiting_since,
+        last_message=LastMessageOut(
+            author=_author_out(last_author),
+            mine=last_author is not None and last_author.id == viewer.id,
+            body=_preview(last.body),
+        )
+        if last
+        else None,
+        unread=unread,
+    )
+
+
+async def mark_read(db: AsyncSession, thread: Thread, reader: User, *, now: datetime) -> None:
+    """Everything in the thread up to `now` is read by `reader`. The caller commits."""
+    stmt = insert(ThreadRead).values(thread_id=thread.id, user_id=reader.id, read_at=now)
+    await db.execute(
+        stmt.on_conflict_do_update(
+            index_elements=[ThreadRead.thread_id, ThreadRead.user_id],
+            set_={"read_at": func.greatest(ThreadRead.read_at, stmt.excluded.read_at)},
+        )
     )
 
 
 async def thread_detail(db: AsyncSession, thread: Thread, viewer: User) -> ThreadDetailOut:
     """The thread with all messages, as `viewer` may see it. Access was checked."""
-    cat_name = (await db.execute(select(Cat.name).where(Cat.id == thread.cat_id))).scalar_one()
+    cat_name, drawing, photo_key = (
+        await db.execute(
+            select(Cat.name, Cat.drawing, _first_photo_key(Cat.id)).where(Cat.id == thread.cat_id)
+        )
+    ).one()
     # Always there: the foreign key deletes threads with their adopter.
     adopter = (await db.execute(select(User).where(User.id == thread.adopter_id))).scalar_one()
     rows = await db.execute(
@@ -125,20 +197,30 @@ async def thread_detail(db: AsyncSession, thread: Thread, viewer: User) -> Threa
         .where(Message.thread_id == thread.id)
         .order_by(Message.created_at, Message.id)
     )
+    pairs = [(message, author) for message, author in rows]
     messages = [
         MessageOut(
             id=message.id,
-            author=AuthorOut(
-                name=author.name if author else None,
-                role=_author_role(author.role) if author else None,
-            ),
+            author=_author_out(author),
             mine=author is not None and author.id == viewer.id,
             body=message.body,
             created_at=message.created_at,
         )
-        for message, author in rows
+        for message, author in pairs
     ]
-    summary = _thread_out(thread, cat_name, adopter, viewer)
+    last, last_author = pairs[-1] if pairs else (None, None)
+    # The viewer has the whole thread in front of them (the routes mark it read).
+    summary = _thread_out(
+        thread,
+        cat_name=cat_name,
+        photo_key=photo_key,
+        drawing=drawing,
+        adopter=adopter,
+        last=last,
+        last_author=last_author,
+        unread=False,
+        viewer=viewer,
+    )
     return ThreadDetailOut(**summary.model_dump(), messages=messages)
 
 
@@ -149,11 +231,38 @@ async def thread_list(
     cat_id: uuid.UUID | None = None,
     waiting: bool | None = None,
 ) -> list[ThreadOut]:
-    """Threads `viewer` may see, most recent first."""
+    """Threads `viewer` may see, most recent first, each with its newest message."""
+    last = aliased(Message)
+    last_author = aliased(User)
+    read = aliased(ThreadRead)
+    newest_id = (
+        select(Message.id)
+        .where(Message.thread_id == Thread.id)
+        .order_by(Message.created_at.desc(), Message.id.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
+    unread = exists().where(
+        Message.thread_id == Thread.id,
+        Message.author_id.is_distinct_from(viewer.id),
+        or_(read.read_at.is_(None), Message.created_at > read.read_at),
+    )
     query = (
-        select(Thread, Cat.name, User)
+        select(
+            Thread,
+            Cat.name,
+            Cat.drawing,
+            _first_photo_key(Cat.id),
+            User,
+            last,
+            last_author,
+            unread,
+        )
         .join(Cat, Cat.id == Thread.cat_id)
         .join(User, User.id == Thread.adopter_id)
+        .outerjoin(last, last.id == newest_id)
+        .outerjoin(last_author, last_author.id == last.author_id)
+        .outerjoin(read, and_(read.thread_id == Thread.id, read.user_id == viewer.id))
         .where(visible_threads(viewer))
         .order_by(Thread.last_message_at.desc())
         .limit(MAX_THREADS)
@@ -165,4 +274,17 @@ async def thread_list(
             Thread.waiting_since.is_not(None) if waiting else Thread.waiting_since.is_(None)
         )
     rows = await db.execute(query)
-    return [_thread_out(thread, cat_name, adopter, viewer) for thread, cat_name, adopter in rows]
+    return [
+        _thread_out(
+            thread,
+            cat_name=cat_name,
+            photo_key=photo_key,
+            drawing=drawing,
+            adopter=adopter,
+            last=message,
+            last_author=author,
+            unread=is_unread,
+            viewer=viewer,
+        )
+        for thread, cat_name, drawing, photo_key, adopter, message, author, is_unread in rows
+    ]

@@ -1067,6 +1067,17 @@ export interface components {
          * @enum {string}
          */
         LabResult: "negative" | "positive" | "not_tested";
+        /**
+         * LastMessageOut
+         * @description The newest message, for the list. `body` is shortened to PREVIEW_LENGTH.
+         */
+        LastMessageOut: {
+            author: components["schemas"]["AuthorOut"];
+            /** Mine */
+            mine: boolean;
+            /** Body */
+            body: string;
+        };
         /** MeOut */
         MeOut: {
             /**
@@ -1292,6 +1303,9 @@ export interface components {
             cat_id: string;
             /** Cat Name */
             cat_name: string | null;
+            /** Cat Thumb Url */
+            cat_thumb_url: string | null;
+            cat_drawing: components["schemas"]["Drawing"] | null;
             adopter: components["schemas"]["AdopterOut"] | null;
             /**
              * Created At
@@ -1305,6 +1319,9 @@ export interface components {
             last_message_at: string;
             /** Waiting Since */
             waiting_since: string | null;
+            last_message: components["schemas"]["LastMessageOut"] | null;
+            /** Unread */
+            unread: boolean;
             /** Messages */
             messages: components["schemas"]["MessageOut"][];
         };
@@ -1322,6 +1339,9 @@ export interface components {
             cat_id: string;
             /** Cat Name */
             cat_name: string | null;
+            /** Cat Thumb Url */
+            cat_thumb_url: string | null;
+            cat_drawing: components["schemas"]["Drawing"] | null;
             adopter: components["schemas"]["AdopterOut"] | null;
             /**
              * Created At
@@ -1335,6 +1355,9 @@ export interface components {
             last_message_at: string;
             /** Waiting Since */
             waiting_since: string | null;
+            last_message: components["schemas"]["LastMessageOut"] | null;
+            /** Unread */
+            unread: boolean;
         };
         /**
          * TriState

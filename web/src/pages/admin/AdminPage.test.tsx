@@ -84,11 +84,11 @@ test("rescuers and admins see how many questions wait for them", async () => {
   expect(link).toHaveTextContent(/^Fragen 2$/);
 });
 
-test("adopters get no count for their own questions", async () => {
-  const calls = mockApi({ "GET /api/me": ME, "GET /api/gallery": [] });
+test("adopters count new answers, not their own waiting questions", async () => {
+  const waiting = { ...THREAD, waiting_since: "2026-12-10T10:00:00Z" };
+  mockApi({ "GET /api/me": ME, "GET /api/gallery": [], "GET /api/threads": [waiting] });
   renderApp("/");
   expect(await screen.findByRole("link", { name: "Fragen" })).toHaveTextContent(/^Fragen$/);
-  expect(calls.some(({ path }) => path === "/api/threads")).toBe(false);
 });
 
 test("the admin page warns while the Impressum is missing", async () => {
