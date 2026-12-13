@@ -9,6 +9,14 @@ set -a; . /etc/purrfolio/backup.env; set +a
 restic snapshots --tag nightly
 ```
 
+On a server without restic and without root (`RESTIC_IN_DOCKER=1`, see `deploy/backup.sh`), run each `restic` command below through the script instead, from the folder it lies in. Restores can only go to `RESTORE_DIR` (default `/tmp/purrfolio-restore`), and the dump lies under `DUMP_DIR` inside it:
+
+```sh
+export BACKUP_ENV="$HOME/purrfolio/backup.env"
+./backup.sh restic snapshots --tag nightly
+./backup.sh restic restore latest --tag nightly --target /tmp/purrfolio-restore
+```
+
 ## Drill (before the pilot, then every few months)
 
 Restores the newest snapshot next to the running app, into a database of its own. Nothing of the running installation is touched.

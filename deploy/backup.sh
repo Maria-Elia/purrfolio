@@ -7,6 +7,11 @@
 #
 # Lies next to docker-compose.prod.yml, e.g. /opt/purrfolio/backup.sh. Cron, as root:
 #   30 2 * * * /opt/purrfolio/backup.sh >> /var/log/purrfolio-backup.log 2>&1
+# Without root (a shared server, no restic installed): set RESTIC_IN_DOCKER=1, DUMP_DIR and
+# BACKUP_ENV to places the user owns, and put the line in that user's crontab.
+#
+# `backup.sh restic <arguments>` runs restic with these settings, e.g. for deploy/restore.md.
+#
 # Settings in /etc/purrfolio/backup.env (chmod 600), see deploy/restore.md:
 #   RESTIC_REPOSITORY      s3:https://<account>.r2.cloudflarestorage.com/<bucket>
 #   RESTIC_PASSWORD        also in the operator's password manager, or the backups are lost
@@ -15,6 +20,11 @@
 #   HEALTHCHECK_URL        https://hc-ping.com/<uuid>
 #   DATA_ROOT              the same as in .env, e.g. /srv/purrfolio
 #   BACKUP_LIMIT_GB        optional, default 9 (R2's free tier is 10 GB)
+#   DUMP_DIR               optional, default /var/backups/purrfolio
+#   COMPOSE_FILE           optional, as for docker compose, default docker-compose.prod.yml
+#   RESTIC_IN_DOCKER       optional, 1 runs restic from its image instead of the host
+#   RESTORE_DIR            optional, where `backup.sh restic restore` may write, default
+#                          /tmp/purrfolio-restore
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -23,8 +33,39 @@ source "${BACKUP_ENV:-/etc/purrfolio/backup.env}"
 export RESTIC_REPOSITORY RESTIC_PASSWORD AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 
 limit_gb="${BACKUP_LIMIT_GB:-9}"
-dumps=/var/backups/purrfolio
-compose=(docker compose -f docker-compose.prod.yml)
+dumps="${DUMP_DIR:-/var/backups/purrfolio}"
+restore_dir="${RESTORE_DIR:-/tmp/purrfolio-restore}"
+export COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.prod.yml}"
+restic_image=restic/restic:0.20.0
+
+# With RESTIC_IN_DOCKER=1, restic runs from its image as the calling user. The folders keep
+# their paths inside the container, so snapshots look the same either way.
+restic() {
+    if [[ "${RESTIC_IN_DOCKER:-0}" != 1 ]]; then
+        command restic "$@"
+        return
+    fi
+    local cache="${XDG_CACHE_HOME:-$HOME/.cache}/restic"
+    # Made here, or docker would make the missing ones as root.
+    install -d -m 700 "$cache" "$restore_dir" "$dumps"
+    local mounts=(-v "$dumps:$dumps:ro" -v "${DATA_ROOT}/media:${DATA_ROOT}/media:ro"
+        -v "$cache:/cache" -v "$restore_dir:$restore_dir")
+    # A repository in a local folder (for trying it out) has to be visible in there too.
+    if [[ "$RESTIC_REPOSITORY" == /* ]]; then
+        mounts+=(-v "$RESTIC_REPOSITORY:$RESTIC_REPOSITORY")
+    fi
+    # The server's name, so every night lands in the same group and `forget` can thin it out.
+    docker run --rm -i --hostname "$(hostname)" --user "$(id -u):$(id -g)" \
+        -e HOME=/tmp -e RESTIC_CACHE_DIR=/cache \
+        -e RESTIC_REPOSITORY -e RESTIC_PASSWORD -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+        "${mounts[@]}" "$restic_image" "$@"
+}
+
+if [[ "${1:-}" == restic ]]; then
+    shift
+    restic "$@"
+    exit
+fi
 
 fail() {
     echo "$(date -Is) backup failed: $1" >&2
@@ -38,7 +79,7 @@ install -d -m 700 "$dumps"
 
 # A consistent dump while the app runs. Written beside the old one, so a failed dump
 # never replaces a good one.
-"${compose[@]}" exec -T postgres pg_dump -U purrfolio --format=custom purrfolio \
+docker compose exec -T postgres pg_dump -U purrfolio --format=custom purrfolio \
     > "$dumps/purrfolio.dump.part"
 mv "$dumps/purrfolio.dump.part" "$dumps/purrfolio.dump"
 
