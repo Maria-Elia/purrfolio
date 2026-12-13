@@ -12,7 +12,7 @@
 	}
 }
 
-# Port 8080: the container drops all capabilities and may not bind below 1024.
+# Port 8080, not 80: nothing outside the container needs to know, and it stays unprivileged.
 :8080 {
 	import /etc/caddy/purrfolio-routes.caddy
 }

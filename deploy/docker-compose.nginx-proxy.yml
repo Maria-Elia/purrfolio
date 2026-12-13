@@ -20,6 +20,10 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    # The caddy binary in the image carries this capability as a file capability, so
+    # it can't start without it. It binds 8080 and doesn't use it.
+    cap_add:
+      - NET_BIND_SERVICE
     environment:
       VIRTUAL_HOST: ${APP_DOMAIN:?e.g. katzen.example.org}
       VIRTUAL_PORT: "8080"
