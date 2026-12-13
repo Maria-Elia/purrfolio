@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import { statusOf, type Me, type StaffCat } from "../api/client";
 import { addVaccination, useCreateCat, useMe, useRefreshCat } from "../api/queries";
 import { BottomArea } from "../components/BottomBar";
-import { FieldGrid, GROUPS, LanguageInput } from "../components/CatFields";
+import { FieldGrid, GROUPS } from "../components/CatFields";
 import styles from "../components/catForm.module.css";
 import { DrawingChoices, drawingIn } from "../components/DrawingSheet";
 import { FileInput } from "../components/FileInput";
@@ -129,7 +129,6 @@ function NewCat({ me }: { me: Me }) {
             note={t("my.answered", { done, all: keys.length })}
           >
             <FieldGrid keys={keys} />
-            {group === "nature" && <LanguageInput />}
           </Fold>
         );
       })}

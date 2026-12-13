@@ -353,7 +353,6 @@
     "hide": "nein, verstecken",
     "from": "ab {{date}}",
     "date": "Datum",
-    "textLanguage": "Sprache des Textes",
     "invalid": "Das geht so nicht. Prüf das Datum und die Angaben.",
     "vaccine": "Impfung",
     "add": "Hinzufügen",

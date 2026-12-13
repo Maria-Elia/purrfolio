@@ -21,6 +21,7 @@ from purrfolio.translation.client import (
     DeepLTranslator,
     NoTranslator,
     QuotaExceeded,
+    Translation,
     make_translator,
 )
 from purrfolio.translation.service import translate_cat
@@ -30,12 +31,17 @@ NOW = datetime(2026, 12, 12, 10, 0, tzinfo=UTC)
 
 
 class FakeTranslator:
-    def __init__(self) -> None:
-        self.calls: list[tuple[str, str, str]] = []
+    """Takes every text for the language it was stored with, unless `written_in` says what
+    language a text is really in."""
 
-    async def translate(self, text: str, source: str, target: str) -> str:
-        self.calls.append((text, source, target))
-        return f"[{target}] {text}"
+    def __init__(self, written_in: dict[str, str] | None = None) -> None:
+        self.calls: list[tuple[str, str]] = []
+        self.written_in = written_in or {}
+
+    async def translate(self, text: str, target: str) -> Translation:
+        self.calls.append((text, target))
+        source = self.written_in.get(text, "de" if target == "en" else "en")
+        return Translation(text if source == target else f"[{target}] {text}", source)
 
 
 async def _jobs(db: AsyncSession) -> list[Job]:
@@ -205,20 +211,67 @@ async def test_a_text_changed_during_the_call_is_translated_afresh(
     sessionmaker = make_sessionmaker(engine)
 
     class EditingTranslator(FakeTranslator):
-        async def translate(self, text: str, source: str, target: str) -> str:
+        async def translate(self, text: str, target: str) -> Translation:
             if not self.calls:  # a rescuer saves while DeepL works
                 async with sessionmaker() as other:
                     row = await other.get(Cat, cat.id)
                     assert row is not None
                     row.description = "Neu"
                     await other.commit()
-            return await super().translate(text, source, target)
+            return await super().translate(text, target)
 
     translator = EditingTranslator()
     await translate_cat(db, {"cat_id": str(cat.id)}, translator=translator, now=NOW)
 
-    assert [text for text, _, _ in translator.calls] == ["Alt", "Neu"]
+    assert [text for text, _ in translator.calls] == ["Alt", "Neu"]
     assert (await _fresh(db, cat)).description_translation == "[en] Neu"
+
+
+async def test_a_text_in_the_other_language_is_translated_the_right_way(
+    db: AsyncSession,
+) -> None:
+    """The page was in German, the rescuer wrote in English."""
+    await set_setting(db, "translation_enabled", True)
+    cat = await make_cat(db, None, description="Loves cuddles.", description_lang="de")
+    translator = FakeTranslator({"Loves cuddles.": "en"})
+
+    await translate_cat(db, {"cat_id": str(cat.id)}, translator=translator, now=NOW)
+
+    assert translator.calls == [("Loves cuddles.", "en"), ("Loves cuddles.", "de")]
+    cat = await _fresh(db, cat)
+    assert cat.description_lang == "en"
+    assert cat.description_translation == "[de] Loves cuddles."
+
+
+async def test_a_text_in_a_third_language_keeps_its_translation(db: AsyncSession) -> None:
+    await set_setting(db, "translation_enabled", True)
+    cat = await make_cat(db, None, description="Αγαπάει χάδια.", description_lang="de")
+    translator = FakeTranslator({"Αγαπάει χάδια.": "el"})
+
+    await translate_cat(db, {"cat_id": str(cat.id)}, translator=translator, now=NOW)
+
+    assert len(translator.calls) == 1
+    cat = await _fresh(db, cat)
+    assert cat.description_lang == "de"
+    assert cat.description_translation == "[en] Αγαπάει χάδια."
+
+
+async def test_a_mixed_text_is_corrected_only_once(db: AsyncSession) -> None:
+    await set_setting(db, "translation_enabled", True)
+    cat = await make_cat(db, None, description="Sweet, sehr lieb.", description_lang="de")
+
+    class Undecided(FakeTranslator):
+        async def translate(self, text: str, target: str) -> Translation:
+            self.calls.append((text, target))
+            return Translation(f"[{target}] {text}", target)  # always the other one
+
+    translator = Undecided()
+    await translate_cat(db, {"cat_id": str(cat.id)}, translator=translator, now=NOW)
+
+    assert len(translator.calls) == 2
+    cat = await _fresh(db, cat)
+    assert cat.description_lang == "en"
+    assert cat.description_translation == "[de] Sweet, sehr lieb."
 
 
 async def test_the_cap_stops_translation_and_tells_the_operator_once(db: AsyncSession) -> None:
@@ -259,7 +312,7 @@ async def test_deepl_running_out_tells_the_operator(db: AsyncSession) -> None:
     cat = await make_cat(db, None, description="Kurz", description_lang="de")
 
     class Exhausted(FakeTranslator):
-        async def translate(self, text: str, source: str, target: str) -> str:
+        async def translate(self, text: str, target: str) -> Translation:
             raise QuotaExceeded("DeepL's quota is used up")
 
     with pytest.raises(QuotaExceeded):
@@ -294,15 +347,19 @@ async def test_deepl_request() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
-        return httpx.Response(200, json={"translations": [{"text": "Likes cuddles."}]})
+        return httpx.Response(
+            200,
+            json={"translations": [{"detected_source_language": "DE", "text": "Likes cuddles."}]},
+        )
 
-    assert await _deepl(handler).translate("Schmust gern.", "de", "en") == "Likes cuddles."
+    assert await _deepl(handler).translate("Schmust gern.", "en") == Translation(
+        "Likes cuddles.", "de"
+    )
     [request] = seen
     assert str(request.url) == "https://api-free.deepl.com/v2/translate"
     assert request.headers["Authorization"] == "DeepL-Auth-Key key:fx"
     assert json.loads(request.content) == {
         "text": ["Schmust gern."],
-        "source_lang": "DE",
         "target_lang": "EN-GB",
         "preserve_formatting": True,
     }
@@ -313,11 +370,11 @@ async def test_deepl_errors() -> None:
         return _deepl(lambda request: httpx.Response(code))
 
     with pytest.raises(QuotaExceeded):
-        await status(456).translate("a", "en", "de")
+        await status(456).translate("a", "de")
     with pytest.raises(PermanentJobError):
-        await status(403).translate("a", "en", "de")
+        await status(403).translate("a", "de")
     with pytest.raises(httpx.HTTPStatusError):  # retried by the queue
-        await status(503).translate("a", "en", "de")
+        await status(503).translate("a", "de")
 
 
 def test_choosing_the_translator(settings: Settings) -> None:

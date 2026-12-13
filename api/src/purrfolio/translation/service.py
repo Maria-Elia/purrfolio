@@ -4,6 +4,10 @@ Saving a changed text clears its translation (cats/service.py) and queues one jo
 The worker translates every text that has none yet into the other language and stores the
 result next to the original. Until then readers see the original.
 
+The language stored with a text is a guess (the page's language when it was written).
+DeepL detects the real one. If the text turns out to be in the other language, the job
+corrects the stored language and translates it again, the right way round.
+
 The operator's monthly cap counts the characters sent. A text that would cross it waits
 for the next month (the next change to the cat, or the operator raising the cap and a
 text being saved), and the operator gets one email per month about it."""
@@ -28,8 +32,9 @@ log = logging.getLogger(__name__)
 
 TEXTS = ("description", "personality")
 OTHER = {"de": "en", "en": "de"}
-# Two texts, plus a few edits while the job runs. Then the next save queues a new job.
-MAX_ROUNDS = 6
+# Two texts, each perhaps with a wrong guessed language, plus a few edits while the job
+# runs. Then the next save queues a new job.
+MAX_ROUNDS = 8
 
 
 def _untranslated(cat: Cat) -> list[str]:
@@ -81,6 +86,7 @@ async def translate_cat(
     picks it up. Commits after each text, so a later failure keeps the earlier ones."""
     cat_id = uuid.UUID(str(payload["cat_id"]))
     month = now.strftime("%Y-%m")
+    corrected: set[str] = set()  # corrected once: no going back and forth on a mixed text
     for _ in range(MAX_ROUNDS):
         if not await settings_store.get_value(db, "translation_enabled"):
             return
@@ -99,12 +105,18 @@ async def translate_cat(
             return
         usage.characters += len(text)
         try:
-            translated = await translator.translate(text, source, OTHER[source])
+            result = await translator.translate(text, OTHER[source])
         except QuotaExceeded:
             await db.rollback()
             await _tell_operator(db, await _usage(db, month))
             await db.commit()
             raise
+        values: dict[str, Any] = {f"{field}_translation": result.text}
+        if result.source in OTHER and result.source != source and field not in corrected:
+            # Written in the other language: what came back is the text itself. Store the
+            # right language, no translation; the next round translates it the right way.
+            corrected.add(field)
+            values = {f"{field}_lang": result.source}
         # Only if nobody changed the text meanwhile. Not a change by a person, so the
         # cat's updated_at stays.
         await db.execute(
@@ -114,6 +126,6 @@ async def translate_cat(
                 getattr(Cat, field) == text,
                 getattr(Cat, f"{field}_lang") == source,
             )
-            .values({f"{field}_translation": translated, "updated_at": Cat.updated_at})
+            .values({**values, "updated_at": Cat.updated_at})
         )
         await db.commit()

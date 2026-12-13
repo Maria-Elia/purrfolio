@@ -39,7 +39,7 @@ export interface Field {
   maxLength?: number;
   /** For "choice" and "lab". "unknown" stands for "I don't know yet". */
   options?: readonly string[];
-  /** The text can be in German or English. */
+  /** A free text that may be translated. The translator finds out its language. */
   hasLanguage?: boolean;
   /** For "date": may lie in the future. */
   future?: boolean;
@@ -148,8 +148,7 @@ export function changesOf(field: Field, form: FormData): CatWrite {
   const value = text(form, "value");
   switch (kind) {
     case "longtext":
-      if (!field.hasLanguage) return { [key]: value };
-      return { [key]: value, [`${key}_lang`]: value && text(form, "language") };
+      return { [key]: value };
     case "lab":
       return {
         [key]: value,
@@ -222,7 +221,6 @@ export function catFrom(form: FormData): CatWrite {
   const cat: CatWrite = {};
   for (const field of FIELDS) {
     const own = partOf(form, field.key);
-    if (field.hasLanguage) own.set("language", form.get("language") ?? "");
     if (field.kind !== "vaccinations" && isAnswered(field, own)) {
       Object.assign(cat, changesOf(field, own));
     }

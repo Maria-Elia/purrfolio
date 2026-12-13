@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePublicSettings } from "../api/queries";
-import { currentLanguage } from "../i18n";
 import { todayIso } from "../lib/birth";
 import { vaccineName } from "../lib/format";
 import { defaultOf, FIELDS, optionText, type Field, type FieldKey } from "../lib/catFields";
@@ -283,19 +282,5 @@ function VaccinationInputs({ vaccines }: { vaccines: string[] }) {
         </div>
       ))}
     </div>
-  );
-}
-
-/** Which language the cat's texts are in. */
-export function LanguageInput() {
-  const { t } = useTranslation();
-  return (
-    <label className="field">
-      <Question text={t("my.textLanguage")} />
-      <select name="language" defaultValue={currentLanguage()}>
-        <option value="de">Deutsch</option>
-        <option value="en">English</option>
-      </select>
-    </label>
   );
 }

@@ -7,7 +7,6 @@ import {
   useRemoveVaccination,
   useSaveCat,
 } from "../api/queries";
-import { currentLanguage } from "../i18n";
 import { todayIso } from "../lib/birth";
 import { changesOf, optionOf, optionText, type Field } from "../lib/catFields";
 import { formatDate, vaccineName } from "../lib/format";
@@ -97,7 +96,6 @@ function Inputs({ cat, field, label }: { cat: StaffCat; field: Field; label: str
             />
           </div>
           {field.hasLanguage && hint}
-          {field.hasLanguage && <TextLanguage cat={cat} field={field} />}
         </>
       );
     case "date":
@@ -227,20 +225,6 @@ function DateInput({
     <label className="field">
       {label}
       <input type="date" name="date" defaultValue={value} max={max} required={required} />
-    </label>
-  );
-}
-
-function TextLanguage({ cat, field }: { cat: StaffCat; field: Field }) {
-  const { t } = useTranslation();
-  const known = field.key === "personality" ? cat.personality_lang : cat.description_lang;
-  return (
-    <label className="field">
-      {t("my.textLanguage")}
-      <select name="language" defaultValue={known ?? currentLanguage()}>
-        <option value="de">Deutsch</option>
-        <option value="en">English</option>
-      </select>
     </label>
   );
 }

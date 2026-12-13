@@ -353,7 +353,6 @@
     "hide": "no, hide",
     "from": "from {{date}}",
     "date": "Date",
-    "textLanguage": "Language of the text",
     "invalid": "That doesn't work. Check the date and your answers.",
     "vaccine": "Vaccination",
     "add": "Add",

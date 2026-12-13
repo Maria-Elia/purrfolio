@@ -68,12 +68,8 @@ test.each([
     { how: "date", date: "2026-03-14", estimated: "on" },
     { birth_date: "2026-03-14", birth_date_precision: "month" },
   ],
-  [
-    "description",
-    { value: "Lieb.", language: "de" },
-    { description: "Lieb.", description_lang: "de" },
-  ],
-  ["description", { value: "", language: "de" }, { description: null, description_lang: null }],
+  ["description", { value: "Lieb." }, { description: "Lieb." }],
+  ["description", { value: "" }, { description: null }],
   ["special_needs", { value: "Diät" }, { special_needs: "Diät" }],
 ] as const)("%s %o", (key, form, expected) => {
   expect(changes(key, form)).toEqual(expected);

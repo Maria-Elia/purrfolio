@@ -127,7 +127,6 @@ test("sends every kind of answer", async () => {
     birth_date: "2026-03-14",
     birth_date_precision: "day",
     description: "Sehr lieb.",
-    description_lang: "de",
     good_with_dogs: "yes",
     energy: 4,
     microchip: false,
