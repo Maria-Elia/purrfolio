@@ -7,7 +7,6 @@ import { Loading } from "../../components/Loading";
 import { Page } from "../../components/Page";
 import { Skeleton } from "../../components/Skeleton";
 import { formatDate } from "../../lib/format";
-import my from "../my.module.css";
 import styles from "./admin.module.css";
 import { PeopleList } from "./PeopleList";
 
@@ -41,29 +40,30 @@ export function TeamPage() {
   }
 
   return (
-    <div className={my.withBar}>
-      <Page title={t("team.title")} back>
-        <h1>{t("team.title")}</h1>
-        {invited && (
-          <p role="status">
-            {t(invited.mailSent ? "invite.done" : "invite.noMail", {
-              name: invited.name,
-              url: window.location.origin,
-            })}
-          </p>
-        )}
-        <Loading query={people} outline={<Skeleton shape="lines" />} />
-        {groups.map(
-          ([group, members]) =>
-            members.length > 0 && (
-              <section key={group} className={styles.group} aria-labelledby={group}>
-                <h2 id={group}>{t(`team.${group}`)}</h2>
-                <PeopleList people={members} lines={lines} />
-              </section>
-            ),
-        )}
-      </Page>
-      <BottomBar to="/admin/team/invite" label={t("invite.title")} />
-    </div>
+    <Page
+      title={t("team.title")}
+      back
+      bottom={<BottomBar to="/admin/team/invite" label={t("invite.title")} />}
+    >
+      <h1>{t("team.title")}</h1>
+      {invited && (
+        <p role="status">
+          {t(invited.mailSent ? "invite.done" : "invite.noMail", {
+            name: invited.name,
+            url: window.location.origin,
+          })}
+        </p>
+      )}
+      <Loading query={people} outline={<Skeleton shape="lines" />} />
+      {groups.map(
+        ([group, members]) =>
+          members.length > 0 && (
+            <section key={group} className={styles.group} aria-labelledby={group}>
+              <h2 id={group}>{t(`team.${group}`)}</h2>
+              <PeopleList people={members} lines={lines} />
+            </section>
+          ),
+      )}
+    </Page>
   );
 }

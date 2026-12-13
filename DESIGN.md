@@ -28,7 +28,7 @@ Poppins (400, 600) for everything, bundled. Cat names are ink, not coloured.
 - Phone first, 20 px at the edges. Reading pages are up to 760 px wide, the gallery up to 1080 px.
 - The gallery opens with one large cat and its story: the first available one with a description in the visitor's language. The others follow in two columns (four from 720 px).
 - Photos have 14 px corners and no box. On the cat page they run from edge to edge.
-- On the cat page the button "Ask about Luna" stays at the bottom of the screen. "New cat" does the same on a rescuer's list.
+- On the cat page the button "Ask about Luna" stays at the bottom of the screen while the page scrolls, and settles above the footer at the end. "New cat" does the same on a rescuer's list, "Invite" on the team.
 - A rescuer's cat is a list of facts. A tap on one opens a sheet with that one question, and the answer is saved at once. What is missing comes first.
 - Photos, videos, uploads and the tile that adds more are squares in two columns. An upload says in words how far it is.
 

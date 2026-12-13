@@ -98,9 +98,12 @@
 }
 
 .bottom {
-  position: fixed;
-  inset: auto 0 0;
+  /* Stays at the bottom of the screen while the page scrolls, and settles at the end of
+     the content, above the footer. */
+  position: sticky;
+  bottom: 0;
   z-index: 1;
+  margin-top: auto;
   padding: 12px var(--edge) calc(16px + env(safe-area-inset-bottom));
   background: var(--ground);
 }
@@ -147,6 +150,21 @@
   background: var(--footer);
   color: var(--ink-soft);
   font-size: 0.9rem;
+}
+
+.bottom + .footer {
+  margin-top: 0;
+}
+
+/* Inside a page's content (a form): out to the screen's edges like everywhere else. */
+.main .bottom {
+  margin-inline: calc(-1 * var(--edge));
+}
+
+/* The button's own padding is room enough between the content and it. */
+.main:has(+ .bottom),
+.main:has(.bottom) {
+  padding-bottom: 16px;
 }
 
 .footer span {

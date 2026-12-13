@@ -45,11 +45,14 @@ const ROOTS = ["/threads", "/my/cats", "/admin", "/account", "/login"];
 export function Page({
   title,
   back = false,
+  bottom,
   children,
 }: {
   title?: string;
   /** Or the page that back leads to, if the address doesn't say. */
   back?: boolean | string;
+  /** A button that stays at the bottom of the screen, above the footer. */
+  bottom?: ReactNode;
   children: ReactNode;
 }) {
   usePageTitle(title);
@@ -66,6 +69,7 @@ export function Page({
         back && <BackButton to={back === true ? undefined : back} />
       )}
       <main className={styles.main}>{children}</main>
+      {bottom}
       <Footer />
     </>
   );

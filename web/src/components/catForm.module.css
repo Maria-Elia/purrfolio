@@ -1,8 +1,3 @@
-/* Room for the button at the bottom of the screen. */
-.withBar {
-  padding-bottom: calc(112px + env(safe-area-inset-bottom));
-}
-
 .lead {
   margin-top: 14px;
   font-weight: 600;

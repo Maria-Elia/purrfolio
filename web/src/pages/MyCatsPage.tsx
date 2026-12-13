@@ -22,29 +22,26 @@ export default function MyCatsPage({ list }: { list: CatList }) {
   const title = t(`my.title.${list}`);
   const mine = list === "mine";
   return (
-    <div className={mine ? styles.withBar : undefined}>
-      <Page title={title} back>
-        <h1>{title}</h1>
-        <Loading query={cats} outline={<Skeleton shape="cats" />} />
-        {cats.data?.length === 0 && <p className={styles.none}>{t(`my.none.${list}`)}</p>}
-        {cats.data &&
-          cats.data.length > 0 &&
-          (mine ? <CatRows cats={cats.data} /> : <FindCats cats={cats.data} list={list} />)}
-        {mine && (
-          <nav className={styles.more} aria-label={t("my.others")}>
-            <Link to="/my/cats/all">
-              {t("my.title.all")}
-              <Arrow />
-            </Link>
-            <Link to="/my/cats/archive">
-              {t("my.title.archive")}
-              <Arrow />
-            </Link>
-          </nav>
-        )}
-      </Page>
-      {mine && <BottomBar to="/my/cats/new" label={t("my.new")} />}
-    </div>
+    <Page title={title} back bottom={mine && <BottomBar to="/my/cats/new" label={t("my.new")} />}>
+      <h1>{title}</h1>
+      <Loading query={cats} outline={<Skeleton shape="cats" />} />
+      {cats.data?.length === 0 && <p className={styles.none}>{t(`my.none.${list}`)}</p>}
+      {cats.data &&
+        cats.data.length > 0 &&
+        (mine ? <CatRows cats={cats.data} /> : <FindCats cats={cats.data} list={list} />)}
+      {mine && (
+        <nav className={styles.more} aria-label={t("my.others")}>
+          <Link to="/my/cats/all">
+            {t("my.title.all")}
+            <Arrow />
+          </Link>
+          <Link to="/my/cats/archive">
+            {t("my.title.archive")}
+            <Arrow />
+          </Link>
+        </nav>
+      )}
+    </Page>
   );
 }
 

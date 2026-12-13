@@ -20,11 +20,9 @@ export default function NewCatPage() {
   const { t } = useTranslation();
   const { data: me } = useMe();
   return (
-    <div className={styles.withBar}>
-      <Page title={t("my.new")} back>
-        {me && <NewCat me={me} />}
-      </Page>
-    </div>
+    <Page title={t("my.new")} back>
+      {me && <NewCat me={me} />}
+    </Page>
   );
 }
 

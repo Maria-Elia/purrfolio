@@ -48,7 +48,7 @@ function CatProfile({ cat }: { cat: Cat }) {
   usePageTitle(cat.name ?? undefined);
 
   return (
-    <div className={mayAsk ? styles.withAsk : undefined}>
+    <div>
       <BackButton />
       <section className={styles.photos} aria-label={t("cat.photos")}>
         <ul>
@@ -134,8 +134,8 @@ function CatProfile({ cat }: { cat: Cat }) {
           </section>
         )}
       </main>
-      <Footer />
       {mayAsk && <BottomBar to={`/cats/${cat.id}/ask`} label={t("cat.ask", { name: cat.name })} />}
+      <Footer />
     </div>
   );
 }
