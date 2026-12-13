@@ -120,3 +120,9 @@
   margin-top: 20px;
   color: var(--ink-soft);
 }
+
+/* The adoption text is long and the same on every cat: closed until asked for. */
+.adoption {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}

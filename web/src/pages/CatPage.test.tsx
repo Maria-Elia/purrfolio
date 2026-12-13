@@ -48,9 +48,10 @@ test("explains how an adoption works when the rescue wrote it down", async () =>
     },
   });
   renderApp(PATH);
-  expect(
-    await screen.findByRole("heading", { level: 2, name: "So läuft eine Adoption" }),
-  ).toBeVisible();
+  const fold = await screen.findByText("So läuft eine Adoption");
+  expect(screen.getByText(/^Schutzgebühr 250 Euro\./)).not.toBeVisible();
+  await userEvent.click(fold);
+  expect(screen.getByText(/^Schutzgebühr 250 Euro\./)).toBeVisible();
   expect(screen.getByText(/^Schutzgebühr 250 Euro\./)).toHaveTextContent(
     "Schutzgebühr 250 Euro. Die Reise dauert etwa zwei Wochen.",
   );
@@ -63,9 +64,7 @@ test("falls back to the German adoption text in English", async () => {
   });
   setLanguage("en");
   renderApp(PATH);
-  expect(
-    await screen.findByRole("heading", { level: 2, name: "How adoption works" }),
-  ).toBeVisible();
+  await userEvent.click(await screen.findByText("How adoption works"));
   expect(screen.getByText("Schutzgebühr 250 Euro.")).toBeVisible();
 });
 

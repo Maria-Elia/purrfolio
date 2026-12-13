@@ -4,6 +4,7 @@ import { useParams } from "react-router";
 import type { Cat } from "../api/client";
 import { useCat, useMe, usePublicSettings } from "../api/queries";
 import { BottomBar } from "../components/BottomBar";
+import { Fold } from "../components/Fold";
 import { Footer } from "../components/Footer";
 import { BackButton, Page, usePageTitle } from "../components/Page";
 import { Loading } from "../components/Loading";
@@ -128,10 +129,11 @@ function CatProfile({ cat }: { cat: Cat }) {
           </p>
         )}
         {adoption && (
-          <section aria-labelledby="adoption">
-            <h2 id="adoption">{t("adoption.title")}</h2>
-            <p className={styles.text}>{adoption}</p>
-          </section>
+          <div className={styles.adoption}>
+            <Fold title={t("adoption.title")}>
+              <p className={styles.text}>{adoption}</p>
+            </Fold>
+          </div>
         )}
       </main>
       {mayAsk && <BottomBar to={`/cats/${cat.id}/ask`} label={t("cat.ask", { name: cat.name })} />}
