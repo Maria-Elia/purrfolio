@@ -47,8 +47,17 @@ html {
   min-height: 100svh;
 }
 
-#root > * {
+#root > *,
+#root > :has(> footer) > * {
   width: 100%;
+}
+
+/* Pages with a button fixed to the bottom wrap themselves in one more box: it stacks the
+   same way, so their footer also ends up at the bottom, just above the button. */
+#root > :has(> footer) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
 }
 
 body {
