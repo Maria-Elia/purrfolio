@@ -3,9 +3,10 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 8px var(--edge) 0;
+  margin-bottom: 10px;
+  /* The rule runs across the whole screen; the content stays as wide as the gallery. */
+  padding: 8px var(--bar-edge) 6px;
+  border-bottom: 1px solid var(--line);
 }
 
 .logo {
@@ -120,7 +121,6 @@
 
 .main {
   max-width: 760px;
-  min-height: 70svh;
   margin: 0 auto;
   padding: 8px var(--edge) 56px;
 }
@@ -140,9 +140,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 22px;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 28px var(--edge) calc(28px + env(safe-area-inset-bottom));
+  /* At the bottom of the screen on short pages, after the content on long ones. */
+  margin-top: auto;
+  padding: 18px var(--bar-edge) calc(20px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--footer);
   color: var(--ink-soft);
   font-size: 0.9rem;
 }

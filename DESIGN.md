@@ -14,6 +14,7 @@ Defined in `web/src/styles/base.css`. Colour appears only as a small accent.
 | `--purple` | `#5540a5` | the word Purrfolio, focus rings, hover on links |
 | `--sea` / `--sea-deep` | `#0f7f88` / `#0b6870` | buttons, the chosen drawing / hover |
 | `--tile` / `--line` | `#e6eef1` / `#d7e2e6` | quiet buttons, photos while loading / rules between facts |
+| `--footer` | `#eff4f6` | the footer, halfway between ground and tile |
 | `--danger` | `#a12b3c` | errors, deleting |
 
 Light only. Text reaches at least 4.5:1.
@@ -67,7 +68,11 @@ Chosen photos and videos are shown right away, straight from the phone.
 
 ## Top bar
 
-One bar for all pages, with Purrfolio on the left and the links on the right. It is as wide as the gallery everywhere, so nothing in it moves when the page changes. The current page's link is in full ink and wears two pink cat ears; the others are softer. The back arrow stands below it, in line with the content.
+One bar for all pages, with Purrfolio on the left and the links on the right. Its content is as wide as the gallery everywhere, so nothing in it moves when the page changes. A rule in `--line` runs below it across the whole screen. The current page's link is in full ink and wears two pink cat ears; the others are softer. The back arrow stands below it, in line with the content.
+
+## Footer
+
+Across the whole screen in `--footer`, with a rule in `--line` above it. The rescue's name in semibold, then its links, in one line where they fit. On a short page it stands at the bottom of the screen; on a long one it follows the content.
 
 ## Back
 

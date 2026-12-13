@@ -14,11 +14,14 @@
   --sea-deep: #0b6870;
   --tile: #e6eef1;
   --line: #d7e2e6;
+  --footer: #eff4f6; /* halfway between ground and tile */
   --danger: #a12b3c;
 
   --text: "Poppins", sans-serif;
   --radius: 14px;
   --edge: 20px;
+  /* Top bar and footer run across the screen; their content lines up with the gallery. */
+  --bar-edge: max(var(--edge), calc((100% - 1080px) / 2 + var(--edge)));
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -34,6 +37,18 @@ html {
   scrollbar-gutter: stable;
   accent-color: var(--sea-deep);
   -webkit-text-size-adjust: 100%;
+}
+
+/* Top bar, page and footer stack down the screen, so a short page keeps its footer at
+   the bottom. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+#root > * {
+  width: 100%;
 }
 
 body {
