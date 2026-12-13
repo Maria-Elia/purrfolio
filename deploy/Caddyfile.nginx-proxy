@@ -1,0 +1,18 @@
+# Purrfolio behind nginx-proxy (nginxproxy/nginx-proxy with acme-companion). nginx-proxy
+# does HTTPS and certificates; this small Caddy, started by docker-compose.nginx-proxy.yml,
+# serves the app over plain HTTP on the proxy network. See docs/operations.md.
+{
+	admin off
+	auto_https off
+	servers {
+		# nginx-proxy sets X-Real-IP to the address it saw: that is the client. Its
+		# X-Forwarded-For can start with whatever the browser sent, so it is not used.
+		trusted_proxies static private_ranges
+		client_ip_headers X-Real-IP
+	}
+}
+
+# Port 8080: the container drops all capabilities and may not bind below 1024.
+:8080 {
+	import /etc/caddy/purrfolio-routes.caddy
+}

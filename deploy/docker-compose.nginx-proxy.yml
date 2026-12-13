@@ -1,0 +1,63 @@
+# For a server that already runs nginx-proxy with acme-companion in front of everything,
+# instead of a shared Caddy. Used together with the production file:
+#   docker compose -f docker-compose.prod.yml -f docker-compose.nginx-proxy.yml up -d
+#
+# It adds a small Caddy of Purrfolio's own. nginx-proxy finds it through VIRTUAL_HOST on
+# ${PROXY_NETWORK} and sends it the app's traffic over HTTP. Caddy reaches api and tusd on
+# a network of this project only, so nothing else on the server sees them.
+# nginx-proxy needs a per-domain file for uploads, see docs/operations.md.
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /data
+      - /config
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      VIRTUAL_HOST: ${APP_DOMAIN:?e.g. katzen.example.org}
+      VIRTUAL_PORT: "8080"
+      LETSENCRYPT_HOST: ${APP_DOMAIN}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
+      # Caddy sends HSTS itself (security-headers.caddy).
+      HSTS: "off"
+      PURRFOLIO_HOOK_SECRET: ${HOOK_SECRET:?set in .env}
+      PURRFOLIO_ANALYTICS_ORIGIN: ${PURRFOLIO_ANALYTICS_ORIGIN:-}
+    volumes:
+      - ./Caddyfile.nginx-proxy:/etc/caddy/Caddyfile:ro
+      - ./security-headers.caddy:/etc/caddy/purrfolio-headers.caddy:ro
+      - ./purrfolio-routes.caddy:/etc/caddy/purrfolio-routes.caddy:ro
+      - ${DATA_ROOT}/web:/srv/purrfolio/web:ro
+      - ${DATA_ROOT}/media:/srv/purrfolio/media:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - caddy
+      - proxy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "14"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+networks:
+  # In the production file this is the shared Caddy's network. Here it is this project's
+  # own: only Purrfolio's Caddy uses it.
+  caddy:
+    name: purrfolio-edge
+    external: false
+  proxy:
+    name: ${PROXY_NETWORK:?the network nginx-proxy is on}
+    external: true

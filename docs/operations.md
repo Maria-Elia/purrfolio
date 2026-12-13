@@ -33,6 +33,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - /opt/purrfolio/security-headers.caddy:/etc/caddy/purrfolio-headers.caddy:ro
+      - /opt/purrfolio/purrfolio-routes.caddy:/etc/caddy/purrfolio-routes.caddy:ro
       - /srv/purrfolio/web:/srv/purrfolio/web:ro
       - /srv/purrfolio/media:/srv/purrfolio/media:ro
       - data:/data
@@ -44,7 +45,26 @@ networks:
     name: caddy
 ```
 
-Copy the block from `deploy/Caddyfile.example` into `/opt/caddy/Caddyfile` and replace `purrfolio.example.org` with the real domain. An existing Caddy needs the same: the `caddy` network, the three mounts and `PURRFOLIO_HOOK_SECRET`.
+Copy the block from `deploy/Caddyfile.example` into `/opt/caddy/Caddyfile` and replace `purrfolio.example.org` with the real domain. An existing Caddy needs the same: the `caddy` network, the four mounts and `PURRFOLIO_HOOK_SECRET`.
+
+### 2b. Behind nginx-proxy instead
+
+If the server already runs [nginx-proxy](https://github.com/nginx-proxy/nginx-proxy) with acme-companion in front of everything, skip section 2. `deploy/docker-compose.nginx-proxy.yml` adds a small Caddy of Purrfolio's own: nginx-proxy finds it by its `VIRTUAL_HOST`, does HTTPS and the certificate, and sends it the traffic over HTTP. Purrfolio's headers and routes stay the same as behind a shared Caddy.
+
+- In `.env`: `APP_DOMAIN` (e.g. `katzen.example.org`), `PROXY_NETWORK` (the network nginx-proxy is on, see `docker network ls`), `LETSENCRYPT_EMAIL` (if acme-companion has no default address). `CADDY_NETWORK` is not used.
+- Copy `deploy/Caddyfile.nginx-proxy` and `deploy/purrfolio-routes.caddy` next to the other files in `/opt/purrfolio` (section 4).
+- nginx-proxy accepts request bodies of 1 MB by default. Uploads come in pieces of up to 5 MB, so add a file named exactly like the domain to nginx-proxy's `vhost.d` folder, e.g. `vhost.d/katzen.example.org`:
+
+  ```nginx
+  client_max_body_size 8m;
+  proxy_request_buffering off;
+  ```
+
+- Every `docker compose` command in this guide then names both files:
+
+  ```sh
+  docker compose -f docker-compose.prod.yml -f docker-compose.nginx-proxy.yml up -d
+  ```
 
 ## 3. Domain and email (before the first deploy)
 
@@ -60,7 +80,8 @@ mkdir -p /opt/purrfolio /srv/purrfolio/{uploads,media,web}
 chown -R 1000:1000 /srv/purrfolio          # the containers run as uid 1000
 cd /opt/purrfolio
 # from the repository: deploy/docker-compose.prod.yml, deploy/security-headers.caddy,
-# deploy/backup.sh, .env.example (as .env)
+# deploy/purrfolio-routes.caddy, deploy/backup.sh, .env.example (as .env)
+# behind nginx-proxy also: deploy/docker-compose.nginx-proxy.yml, deploy/Caddyfile.nginx-proxy
 chmod 600 .env
 ```
 
@@ -86,7 +107,7 @@ docker compose -f docker-compose.prod.yml up -d
 docker compose -f docker-compose.prod.yml ps        # api healthy, web exited (0)
 ```
 
-Then restart (or reload) Caddy so it picks up the new block.
+Then restart (or reload) Caddy so it picks up the new block. Behind nginx-proxy there is nothing to do: it notices the new container by itself.
 
 **First steps in the app:** open the domain, log in with `OPERATOR_EMAIL` (a code comes by email). Under Admin, Settings: the link to the rescue's Impressum (required by § 5 DDG, the footer shows it on every page) and to its website's privacy policy. Under Admin, Team: invite the admins and rescuers.
 

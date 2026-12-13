@@ -1,5 +1,5 @@
-# Purrfolio behind Caddy (shared by all projects on the server).
-# /internal/* is deliberately not routed: tusd and Caddy reach the API directly.
+# Purrfolio behind Caddy (shared by all projects on the server). Caddy does HTTPS.
+# For a server with nginx-proxy in front instead, see Caddyfile.nginx-proxy.
 #
 # The Caddy container needs (see docs/operations.md):
 # - the network that docker-compose.prod.yml calls ${CADDY_NETWORK}, where it finds
@@ -9,56 +9,8 @@
 # - PURRFOLIO_HOOK_SECRET in its environment, the same value as HOOK_SECRET in .env
 # - PURRFOLIO_ANALYTICS_ORIGIN in its environment if statistics are on (the origin of
 #   ANALYTICS_SCRIPT_URL, e.g. https://plausible.io), else unset
-# - security-headers.caddy next to this file (/etc/caddy/purrfolio-headers.caddy)
+# - security-headers.caddy and purrfolio-routes.caddy next to this file
+#   (/etc/caddy/purrfolio-headers.caddy, /etc/caddy/purrfolio-routes.caddy)
 purrfolio.example.org {
-	encode zstd gzip
-	import /etc/caddy/purrfolio-headers.caddy
-
-	# Built files have their hash in the name. index.html and the service worker must
-	# be fetched fresh, or a new version never arrives.
-	@immutable path /assets/*
-	header @immutable Cache-Control "public, max-age=31536000, immutable"
-
-	handle /api/* {
-		reverse_proxy purrfolio-api:8000
-	}
-
-	# Resumable uploads. Caddy streams request bodies and sets X-Forwarded-*,
-	# which tusd uses with -behind-proxy.
-	handle /uploads/* {
-		reverse_proxy purrfolio-tusd:8080 {
-			flush_interval -1
-			# tusd forwards it to the API's hook. Overwrites whatever the browser sent.
-			header_up X-Hook-Secret {$PURRFOLIO_HOOK_SECRET}
-		}
-	}
-
-	# Media files: the API decides, Caddy serves from disk.
-	handle /media/* {
-		route {
-			request_header -X-Media-Cache-Control
-			forward_auth purrfolio-api:8000 {
-				uri /internal/media-auth
-				copy_headers X-Media-Cache-Control
-			}
-			header Cache-Control {http.request.header.X-Media-Cache-Control}
-			header X-Content-Type-Options nosniff
-			root * /srv/purrfolio
-			file_server
-		}
-	}
-
-	# A single cat: the API adds link-preview tags to the app's page.
-	@cat path_regexp ^/cats/[0-9a-f-]{36}$
-	handle @cat {
-		reverse_proxy purrfolio-api:8000
-	}
-
-	# The web app.
-	handle {
-		root * /srv/purrfolio/web
-		header ?Cache-Control "no-cache"
-		try_files {path} /index.html
-		file_server
-	}
+	import /etc/caddy/purrfolio-routes.caddy
 }
