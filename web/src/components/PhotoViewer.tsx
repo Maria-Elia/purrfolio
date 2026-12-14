@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { outsidePicture } from "../lib/picture";
 import styles from "./PhotoViewer.module.css";
 
 export type ViewerPhoto = { src: string; alt: string };
 
-/** The photos of a cat, whole and as large as the screen allows, starting at `start`.
- * Swipe or the arrows (keys too) move between them. The X, Escape, a tap beside the photo
- * and the phone's back gesture close it: opening adds a history entry, so going back
- * closes the viewer instead of leaving the cat. */
 export function PhotoViewer({
   photos,
   start,
@@ -84,7 +81,12 @@ export function PhotoViewer({
           // A tap on the dark space beside a photo closes; a tap on the photo does not.
           <li
             key={photo.src}
-            onClick={(event) => event.target === event.currentTarget && close()}
+            onClick={(event) =>
+              (event.target === event.currentTarget ||
+                (event.target instanceof HTMLImageElement &&
+                  outsidePicture(event.target, event.clientX, event.clientY))) &&
+              close()
+            }
             aria-hidden={number !== index}
           >
             <img src={photo.src} alt={photo.alt} draggable={false} />
