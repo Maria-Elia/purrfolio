@@ -5,8 +5,9 @@ The worker translates every text that has none yet into the other language and s
 result next to the original. Until then readers see the original.
 
 The language stored with a text is a guess (the page's language when it was written).
-DeepL detects the real one. If the text turns out to be in the other language, the job
-corrects the stored language and translates it again, the right way round.
+The provider (DeepL or Microsoft) detects the real one. If the text turns out to be in the
+other language, the job corrects the stored language and translates it again, the right way
+round.
 
 The operator's monthly cap counts the characters sent. A text that would cross it waits
 for the next month (the next change to the cat, or the operator raising the cap and a

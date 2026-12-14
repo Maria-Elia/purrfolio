@@ -1229,6 +1229,8 @@ export interface components {
             adoption_text_en: string | null;
             /** Translates */
             translates: boolean;
+            /** Translator */
+            translator: ("deepl" | "microsoft") | null;
             analytics: components["schemas"]["AnalyticsOut"] | null;
         };
         /** ReassignIn */

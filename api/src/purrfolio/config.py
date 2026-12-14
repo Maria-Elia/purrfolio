@@ -53,10 +53,15 @@ class Settings(BaseSettings):
     smtp_password: str = ""
 
     # Translation of cat texts. The operator setting translation_enabled switches it on.
-    translation_provider: Literal["none", "deepl"] = "none"
+    translation_provider: Literal["none", "deepl", "microsoft"] = "none"
     deepl_api_key: str = ""
     # https://api.deepl.com for a paid plan.
     deepl_url: str = "https://api-free.deepl.com"
+    # Microsoft Translator (Azure). A resource behind a firewall needs its own address:
+    # https://<name>.cognitiveservices.azure.com/translator/text/v3.0/translate
+    microsoft_translator_key: str = ""
+    microsoft_translator_region: str = ""
+    microsoft_translator_url: str = "https://api.cognitive.microsofttranslator.com/translate"
 
     # Where the source code of this installation is (AGPL section 13). Linked in the footer.
     source_url: str = ""

@@ -75,6 +75,19 @@ test("adds translation only while texts go to DeepL", async () => {
   expect(screen.getByText(/DeepL SE, Maarweg 165, 50825 Köln/)).toBeVisible();
 });
 
+test("names Microsoft, its EU processing and the DPF while texts go to Microsoft", async () => {
+  mockApi({
+    "GET /api/me": 401,
+    "GET /api/settings/public": { ...SETTINGS, translates: true, translator: "microsoft" },
+  });
+  renderApp("/datenschutz");
+  expect(await heading(/^8\. Automatische Übersetzung$/)).toBeVisible();
+  const text = screen.getByText(/Microsoft Ireland Operations Limited/);
+  expect(text).toHaveTextContent(/Europäischen Union/);
+  expect(text).toHaveTextContent(/Data Privacy Framework/);
+  expect(screen.queryByText(/DeepL/)).toBeNull();
+});
+
 test("says that no third-party content is used while statistics are off", async () => {
   mockApi({ "GET /api/me": 401 });
   renderApp("/datenschutz");

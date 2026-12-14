@@ -199,6 +199,8 @@ class PublicSettingsOut(BaseModel):
     adoption_text_en: str | None
     # Cat texts really go to a translation service.
     translates: bool
+    # Which one, for the privacy page and the hints. None: no provider set up.
+    translator: Literal["deepl", "microsoft"] | None
     # Visitor statistics; the app asks for consent first. None: no banner.
     analytics: AnalyticsOut | None
 
@@ -216,6 +218,9 @@ async def public_settings(db: Db, settings: AppSettings) -> PublicSettingsOut:
         processors=settings.processor_list,
         session_days=settings.session_days,
         translates=settings.translation_provider != "none" and bool(values["translation_enabled"]),
+        translator=None
+        if settings.translation_provider == "none"
+        else settings.translation_provider,
         analytics=None
         if settings.analytics_provider == "none"
         else AnalyticsOut(

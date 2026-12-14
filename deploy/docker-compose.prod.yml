@@ -143,7 +143,7 @@ volumes:
   pgdata:
 
 networks:
-  # Not "internal: true": the worker sends emails and asks DeepL.
+  # Not "internal: true": the worker sends emails and asks the translator.
   internal:
   caddy:
     name: ${CADDY_NETWORK:-caddy}

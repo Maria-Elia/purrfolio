@@ -1,6 +1,7 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useSaveSetting, useSettings } from "../../api/admin";
+import { usePublicSettings } from "../../api/queries";
 import { statusOf } from "../../api/client";
 import { Arrow } from "../../components/Arrow";
 import { Loading } from "../../components/Loading";
@@ -8,6 +9,7 @@ import { Page } from "../../components/Page";
 import { Sheet } from "../../components/Sheet";
 import { Skeleton } from "../../components/Skeleton";
 import { SETTINGS, settingValue, type SettingField } from "../../lib/settings";
+import { translatorName } from "../../lib/translator";
 import my from "../my.module.css";
 import styles from "./admin.module.css";
 
@@ -77,6 +79,7 @@ function SettingForm({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const translator = usePublicSettings().data?.translator;
   const save = useSaveSetting(field.key);
   const [value, setValue] = useState(current == null ? "" : String(current));
   const label = t(`setting.${field.key}`);
@@ -95,7 +98,7 @@ function SettingForm({
 
   return (
     <form className="stack" onSubmit={submit}>
-      <p>{t(`settingHelp.${field.key}`)}</p>
+      <p>{t(`settingHelp.${field.key}`, { service: translatorName(translator) })}</p>
       {field.kind === "publish" && (
         <fieldset>
           <legend className="visually-hidden">{label}</legend>

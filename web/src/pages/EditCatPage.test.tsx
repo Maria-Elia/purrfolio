@@ -155,6 +155,22 @@ test("while translation is on, the text fields say where the texts go", async ()
   expect(sheet.getByRole("textbox")).toHaveAccessibleDescription(/an DeepL/);
 });
 
+test("the line names Microsoft when Microsoft translates", async () => {
+  mockApi({
+    "GET /api/settings/public": {
+      ...SETTINGS,
+      translation_enabled: true,
+      translator: "microsoft",
+    },
+    "GET /api/me": RESCUER,
+    [`GET ${API}`]: MY_CAT,
+  });
+  renderApp(PATH);
+  await userEvent.click(await screen.findByRole("button", { name: /^Geschichte/ }));
+  const sheet = within(screen.getByRole("dialog"));
+  expect(sheet.getByRole("textbox")).toHaveAccessibleDescription(/an Microsoft/);
+});
+
 test("without translation there is no such line", async () => {
   start();
   renderApp(PATH);

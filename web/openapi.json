@@ -3981,6 +3981,21 @@
             "type": "boolean",
             "title": "Translates"
           },
+          "translator": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "deepl",
+                  "microsoft"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translator"
+          },
           "analytics": {
             "anyOf": [
               {
@@ -4015,6 +4030,7 @@
           "adoption_text_de",
           "adoption_text_en",
           "translates",
+          "translator",
           "analytics"
         ],
         "title": "PublicSettingsOut"

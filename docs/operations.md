@@ -99,7 +99,7 @@ Fill in `.env` (everything in `.env.example` that production needs):
 | `MAIL_FROM`, `MAIL_REPLY_TO`, `SMTP_*` | from Brevo |
 | `IMAGE_REGISTRY`, `PURRFOLIO_VERSION` | `ghcr.io/<owner>`, `v1.0.0` |
 | `DATA_ROOT`, `CADDY_NETWORK` | `/srv/purrfolio`, `caddy` |
-| `TRANSLATION_PROVIDER`, `DEEPL_API_KEY` | `none` at first, see 7 |
+| `TRANSLATION_PROVIDER`, `DEEPL_API_KEY`, `MICROSOFT_TRANSLATOR_*` | `none` at first, see 7 |
 | `WORKER_CPUS`, `WORKER_MEMORY`, … | empty, or lower on a small server shared with other projects (values in `.env.example`) |
 
 ```sh
@@ -136,9 +136,13 @@ Migrations run when the API starts. Rollback: set the previous version and run t
 
 ## 7. Translation (optional)
 
-Before turning it on: read DeepL's terms for the free API (what happens to the texts), and tell the rescuers not to write names or phone numbers into cat texts (the app reminds them while translation is on).
+Only a cat's description and nature are translated, never questions or answers. Before turning it on: read the provider's terms (what happens to the texts), add the provider to `PROCESSORS`, and tell the rescuers not to write names or phone numbers into cat texts (the app reminds them while translation is on). The privacy page names the provider by itself.
 
-Set `TRANSLATION_PROVIDER=deepl` and `DEEPL_API_KEY` in `.env`, `docker compose -f docker-compose.prod.yml up -d`, then as operator under Admin, Settings: Translation on, and a monthly limit below DeepL's (500,000 characters on the free plan). Texts saved from then on are translated. When the limit is reached, the operator gets an email and translation waits for the next month.
+**DeepL:** `TRANSLATION_PROVIDER=deepl` and `DEEPL_API_KEY`. The free API has a one-time allowance, after that it costs money.
+
+**Microsoft Translator (stays free):** in the Azure portal create a Translator resource with pricing tier **F0** (2 million characters a month; when they are used up, it stops instead of billing) in an EU region such as Germany West Central. Under Networking choose "Selected networks" and enter the server's IP address, so a leaked key is useless elsewhere. Then set `TRANSLATION_PROVIDER=microsoft`, `MICROSOFT_TRANSLATOR_KEY` (key 1), `MICROSOFT_TRANSLATOR_REGION` (e.g. `germanywestcentral`) and, because of the firewall, `MICROSOFT_TRANSLATOR_URL=https://<name>.cognitiveservices.azure.com/translator/text/v3.0/translate`. Keep Microsoft's data processing addendum (DPA) with the other contracts. A budget alert of 1 € under Cost Management warns if someone ever switches to a paid tier.
+
+Then `docker compose -f docker-compose.prod.yml up -d`, and as operator under Admin, Settings: Translation on, and a monthly limit below the provider's (DeepL free: 500,000; Microsoft F0: 2,000,000). Texts saved from then on are translated. When the limit is reached, the operator gets an email and translation waits for the next month.
 
 ## 8. Statistics (optional)
 

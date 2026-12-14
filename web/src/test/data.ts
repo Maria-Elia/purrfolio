@@ -22,6 +22,7 @@ export const SETTINGS: PublicSettings = {
   adoption_text_de: null,
   adoption_text_en: null,
   translates: false,
+  translator: null,
   analytics: null,
 };
 

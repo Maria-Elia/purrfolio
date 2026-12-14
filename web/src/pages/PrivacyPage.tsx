@@ -65,7 +65,15 @@ export default function PrivacyPage() {
         { key: "team", body: <DataAndBasis p={p} name="team" org={org} /> },
         { key: "mail", body: <DataAndBasis p={p} name="mail" /> },
         { key: "media", body: <p>{p("media.data")}</p> },
-        s.translates && { key: "translation", body: <DataAndBasis p={p} name="translation" /> },
+        s.translates && {
+          key: s.translator === "microsoft" ? "translationMicrosoft" : "translation",
+          body: (
+            <DataAndBasis
+              p={p}
+              name={s.translator === "microsoft" ? "translationMicrosoft" : "translation"}
+            />
+          ),
+        },
         !!s.analytics && {
           key: "statistics",
           body: (

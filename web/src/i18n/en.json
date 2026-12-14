@@ -76,6 +76,11 @@
       "data": "Descriptions of the cats are sent for automatic translation to DeepL SE, Maarweg 165, 50825 Cologne, Germany. Only the texts about the animals are sent. They are not meant to contain personal data.",
       "basis": "The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest lies in offering the descriptions in the reader's language."
     },
+    "translationMicrosoft": {
+      "title": "Automatic translation",
+      "data": "Descriptions of the cats are sent for automatic translation to Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Ireland (service \"Azure AI Translator\"). The translation takes place in data centres in the European Union; according to Microsoft, the texts are not stored. A data processing agreement under Art. 28 GDPR is in place with Microsoft. Access by the US parent company Microsoft Corporation cannot be ruled out; it is certified under the EU-US Data Privacy Framework (Art. 45 GDPR). Only the texts about the animals are sent. They are not meant to contain personal data.",
+      "basis": "The legal basis is Art. 6(1)(f) GDPR. Our legitimate interest lies in offering the descriptions in the reader's language."
+    },
     "statistics": {
       "title": "Audience measurement",
       "plausible": "If you have given your consent, we use the web analytics service Plausible Analytics provided by Plausible Insights OÜ, Västriku tn 2, 50403 Tartu, Estonia. It records the pages viewed, the referring page, browser, operating system, device type and country. Plausible sets no cookies and stores no IP addresses. From the IP address and the browser identifier, it only forms an identifier that changes daily and cannot be reversed. The data is processed on servers in the EU. A data processing agreement pursuant to Art. 28 GDPR has been concluded with the provider.",
@@ -779,12 +784,12 @@
     "max_video_upload_mb": "Larger files are not accepted.",
     "adopter_retention_days": "How long after the last visit the account is deleted.",
     "archive_video_grace_days": "How long videos stay after a cat moves to the archive. Photos always stay.",
-    "translation_enabled": "Description and nature also appear in the other language. The texts go to DeepL for this.",
+    "translation_enabled": "Description and nature also appear in the other language. The texts go to {{service}} for this.",
     "translation_monthly_char_cap": "Once the limit is reached, nothing more is translated until next month. You get an email then.",
     "adoption_text_de": "Shown on every cat page and linked from the gallery. For example: adoption fee, contract, home visit, travel to Germany and how long it all takes. An empty line separates paragraphs.",
     "adoption_text_en": "For everyone who reads the app in English. If it is empty, they see the German text."
   },
-  "translationHint": "Texts go to DeepL for translation. Please no names or phone numbers.",
+  "translationHint": "Texts go to {{service}} for translation. Please no names or phone numbers.",
   "consent": {
     "title": "May we count?",
     "text": "We would like to count which pages are opened how often. For this we use {{name}}, without cookies, and only with your consent. You can change this any time at the bottom under “Statistics”.",

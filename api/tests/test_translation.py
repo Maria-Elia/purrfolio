@@ -19,6 +19,7 @@ from purrfolio.models.translation import TranslationUsage
 from purrfolio.models.user import Role, User
 from purrfolio.translation.client import (
     DeepLTranslator,
+    MicrosoftTranslator,
     NoTranslator,
     QuotaExceeded,
     Translation,
@@ -383,3 +384,77 @@ def test_choosing_the_translator(settings: Settings) -> None:
     assert isinstance(make_translator(deepl), DeepLTranslator)
     with pytest.raises(RuntimeError):
         make_translator(settings.model_copy(update={"translation_provider": "deepl"}))
+    microsoft = settings.model_copy(
+        update={"translation_provider": "microsoft", "microsoft_translator_key": "k"}
+    )
+    assert isinstance(make_translator(microsoft), MicrosoftTranslator)
+    with pytest.raises(RuntimeError):
+        make_translator(settings.model_copy(update={"translation_provider": "microsoft"}))
+
+
+# Microsoft
+
+MS_URL = "https://purrfolio-translator.cognitiveservices.azure.com/translator/text/v3.0/translate"
+
+
+def _microsoft(
+    handler: Callable[[httpx.Request], httpx.Response], region: str = "germanywestcentral"
+) -> MicrosoftTranslator:
+    return MicrosoftTranslator("secret", region, MS_URL, transport=httpx.MockTransport(handler))
+
+
+async def test_microsoft_request() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(
+            200,
+            json=[
+                {
+                    "detectedLanguage": {"language": "de", "score": 1.0},
+                    "translations": [{"text": "Likes cuddles.", "to": "en"}],
+                }
+            ],
+        )
+
+    assert await _microsoft(handler).translate("Schmust gern.", "en") == Translation(
+        "Likes cuddles.", "de"
+    )
+    [request] = seen
+    assert str(request.url).split("?")[0] == MS_URL
+    assert dict(request.url.params) == {"api-version": "3.0", "to": "en", "textType": "plain"}
+    assert request.headers["Ocp-Apim-Subscription-Key"] == "secret"
+    assert request.headers["Ocp-Apim-Subscription-Region"] == "germanywestcentral"
+    assert json.loads(request.content) == [{"Text": "Schmust gern."}]
+
+
+async def test_microsoft_without_a_region_sends_no_region_header() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(
+            200,
+            json=[{"detectedLanguage": {"language": "EN"}, "translations": [{"text": "x"}]}],
+        )
+
+    assert (await _microsoft(handler, region="").translate("x", "de")).source == "en"
+    assert "Ocp-Apim-Subscription-Region" not in seen[0].headers
+
+
+async def test_microsoft_errors() -> None:
+    def answer(code: int, body: object = None) -> MicrosoftTranslator:
+        return _microsoft(lambda request: httpx.Response(code, json=body))
+
+    with pytest.raises(QuotaExceeded):
+        await answer(403, {"error": {"code": 403001, "message": "free quota"}}).translate("a", "de")
+    for code in (400, 401, 403):  # wrong key, firewall, bad request: no retry
+        with pytest.raises(PermanentJobError) as caught:
+            await answer(code, {"error": {"code": code * 1000}}).translate("a", "de")
+        assert not isinstance(caught.value, QuotaExceeded)
+    with pytest.raises(PermanentJobError):
+        await _microsoft(lambda request: httpx.Response(403, text="no json")).translate("a", "de")
+    for code in (429, 503):  # retried by the queue
+        with pytest.raises(httpx.HTTPStatusError):
+            await answer(code).translate("a", "de")

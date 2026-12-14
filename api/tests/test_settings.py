@@ -149,6 +149,7 @@ async def test_public_settings_need_no_login(
         "adoption_text_de": None,
         "adoption_text_en": None,
         "translates": False,
+        "translator": None,
         "analytics": None,
     }
 
@@ -188,7 +189,11 @@ async def test_the_privacy_notice_mentions_translation_only_when_texts_are_sent(
     assert not (await public_settings(db, deepl)).translates
     await set_setting(db, "translation_enabled", True)
     assert (await public_settings(db, deepl)).translates
+    assert (await public_settings(db, deepl)).translator == "deepl"
     assert not (await public_settings(db, settings)).translates
+    assert (await public_settings(db, settings)).translator is None
+    microsoft = settings.model_copy(update={"translation_provider": "microsoft"})
+    assert (await public_settings(db, microsoft)).translator == "microsoft"
 
 
 async def test_analytics_are_announced_for_the_consent_banner(
