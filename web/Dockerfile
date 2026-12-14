@@ -1,6 +1,6 @@
 # The built web app. It copies its files into a folder that the server's Caddy serves,
 # then exits (see deploy/docker-compose.prod.yml). Build from web/.
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 WORKDIR /web
 COPY package.json package-lock.json ./
 RUN npm ci
