@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { statusOf, type Me, type StaffCat } from "../api/client";
@@ -11,8 +11,10 @@ import { FileInput } from "../components/FileInput";
 import { FilePreview } from "../components/FilePreview";
 import { Fold } from "../components/Fold";
 import media from "../components/media.module.css";
-import { Page } from "../components/Page";
+import { Page, useGoBack } from "../components/Page";
+import { Sheet } from "../components/Sheet";
 import { catFrom, countAnswers, vaccinationsFrom, type NewVaccination } from "../lib/catFields";
+import { useLeaveGuard } from "../lib/leaveGuard";
 import { useAddFiles } from "../uploads/useAddFiles";
 
 /** What the gallery needs comes first. Everything else is folded away, and nothing is mandatory. */
@@ -34,6 +36,11 @@ function NewCat({ me }: { me: Me }) {
   const { addFiles } = useAddFiles(me.id);
   const [files, setFiles] = useState<File[]>([]);
   const [form, setForm] = useState<FormData | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [empty, setEmpty] = useState("");
+  useEffect(() => setEmpty(answersIn(new FormData(formRef.current!))), []);
+  const touched = files.length > 0 || (form !== null && answersIn(form) !== empty);
+  const guard = useLeaveGuard(touched, useGoBack());
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,6 +55,7 @@ function NewCat({ me }: { me: Me }) {
 
   /** The cat is there. What belongs to it follows, and its own page says what didn't work. */
   async function finish(cat: StaffCat, vaccinations: NewVaccination[]) {
+    await guard.release();
     let vaccinationsLost = false;
     for (const vaccination of vaccinations) {
       await addVaccination(cat.id, vaccination).catch(() => (vaccinationsLost = true));
@@ -72,6 +80,7 @@ function NewCat({ me }: { me: Me }) {
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <form
+      ref={formRef}
       className={styles.form}
       onSubmit={submit}
       onKeyDown={keepOpen}
@@ -145,6 +154,23 @@ function NewCat({ me }: { me: Me }) {
           {t(create.isPending || create.isSuccess ? "my.creating" : "my.create")}
         </button>
       </BottomArea>
+
+      <Sheet open={guard.asking} title={t("my.discardTitle")} onClose={guard.stay}>
+        <div className="stack">
+          <p>{t("my.discardText")}</p>
+          <button type="button" className="button" onClick={guard.stay}>
+            {t("my.keepEditing")}
+          </button>
+          <button type="button" className="button-quiet" onClick={guard.leave}>
+            {t("my.discard")}
+          </button>
+        </div>
+      </Sheet>
     </form>
   );
+}
+
+/** What has been filled in, as one comparable string. */
+function answersIn(form: FormData): string {
+  return JSON.stringify([...form.entries()].filter(([, value]) => typeof value === "string"));
 }

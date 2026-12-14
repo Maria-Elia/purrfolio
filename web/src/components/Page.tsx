@@ -1,7 +1,8 @@
-import { useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
 import { cameFromAbove, parentOf } from "../lib/back";
+import { leaveGuarded } from "../lib/leaveGuard";
 import { Footer } from "./Footer";
 import styles from "./shell.module.css";
 
@@ -11,15 +12,21 @@ export function usePageTitle(title: string | undefined) {
   }, [title]);
 }
 
-/** Leads to the page above this one, not simply to the last one. `to`: where that is. */
-export function BackButton({ to }: { to?: string }) {
-  const { t } = useTranslation();
+/** To the page above this one, not simply to the last one. `to`: where that is. */
+export function useGoBack(to?: string) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  function back() {
+  return useCallback(() => {
     const parent = to ?? parentOf(pathname);
     void (cameFromAbove(pathname, parent) ? navigate(-1) : navigate(parent));
-  }
+  }, [navigate, pathname, to]);
+}
+
+export function BackButton({ to }: { to?: string }) {
+  const { t } = useTranslation();
+  const goBack = useGoBack(to);
+  // A page with unsaved input catches the way back and asks first.
+  const back = () => (leaveGuarded() ? window.history.back() : goBack());
   return (
     <div className={styles.backRow}>
       <button type="button" className={styles.back} aria-label={t("back")} onClick={back}>

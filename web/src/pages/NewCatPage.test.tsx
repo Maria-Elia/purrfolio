@@ -198,3 +198,36 @@ test("a photo the browser can't draw is named instead", async () => {
   fireEvent.error(document.querySelector("li img")!);
   expect(screen.getByText("luna.heic")).toBeVisible();
 });
+
+const back = () => userEvent.click(screen.getByRole("button", { name: "Zurück" }));
+const asks = () => screen.findByRole("dialog", { name: "Katze verwerfen?" });
+
+test("going back with something filled in asks first", async () => {
+  await open();
+  await userEvent.type(field("Name"), "Luna");
+  await back();
+  await asks();
+  await userEvent.click(screen.getByRole("button", { name: "Weiter bearbeiten" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(field("Name")).toHaveValue("Luna");
+
+  await back();
+  await asks();
+  await userEvent.click(screen.getByRole("button", { name: "Verwerfen" }));
+  await waitFor(() => expect(screen.queryByRole("heading", { name: "Neue Katze" })).toBeNull());
+});
+
+test("an untouched form is left without asking", async () => {
+  await open();
+  await back();
+  await waitFor(() => expect(screen.queryByRole("heading", { name: "Neue Katze" })).toBeNull());
+  expect(screen.queryByRole("dialog", { name: "Katze verwerfen?" })).toBeNull();
+});
+
+test("a saved cat leaves no question behind", async () => {
+  await open();
+  await userEvent.type(field("Name"), "Luna");
+  await save();
+  await isSaved();
+  expect(window.history.state?.leaveGuard).toBeUndefined();
+});

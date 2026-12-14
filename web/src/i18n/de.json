@@ -332,6 +332,10 @@
     "logoutUploads_other": "{{count}} Dateien sind noch nicht hochgeladen. Wenn du dich abmeldest, gehen sie hier verloren."
   },
   "my": {
+    "discardTitle": "Katze verwerfen?",
+    "discardText": "Name, Fotos und Text gehen verloren.",
+    "keepEditing": "Weiter bearbeiten",
+    "discard": "Verwerfen",
     "title": {
       "mine": "Meine Katzen",
       "all": "Alle Katzen im Verein",

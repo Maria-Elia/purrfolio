@@ -332,6 +332,10 @@
     "logoutUploads_other": "{{count}} files aren't uploaded yet. If you log out, they are lost here."
   },
   "my": {
+    "discardTitle": "Discard this cat?",
+    "discardText": "The name, photos and text will be lost.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard",
     "title": {
       "mine": "My cats",
       "all": "All cats of the rescue",

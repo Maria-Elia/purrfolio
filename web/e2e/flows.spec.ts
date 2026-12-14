@@ -71,11 +71,23 @@ test("a new cat with a photo appears in the gallery", async ({ page }) => {
 });
 
 test("a drawn cat does without a photo", async ({ page }) => {
-  await rescuer.goto("/my/cats/new");
+  await rescuer.goto("/my/cats");
+  await rescuer.getByRole("link", { name: "Neue Katze" }).click();
   await rescuer.getByLabel("Name").fill("Maya");
+  // The back gesture with something filled in asks first, and staying keeps the words.
+  await rescuer.goBack();
+  const ask = rescuer.getByRole("dialog", { name: "Katze verwerfen?" });
+  await ask.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  await expect(ask).toBeHidden();
+  await expect(rescuer.getByLabel("Name")).toHaveValue("Maya");
   await rescuer.getByText("Noch kein Foto? Such").click();
   await rescuer.getByText("tricolor").click();
   await rescuer.getByRole("button", { name: "Katze anlegen" }).click();
+  await expect(rescuer.getByRole("heading", { name: "Maya" })).toBeVisible();
+  // Saved: back leads to the list, not to the form again.
+  await rescuer.goBack();
+  await expect(rescuer.getByRole("heading", { name: "Meine Katzen" })).toBeVisible();
+  await rescuer.goForward();
   await expect(rescuer.getByRole("heading", { name: "Maya" })).toBeVisible();
   await answerRequired(rescuer);
   await expect(rescuer.getByText("Öffentlich, sofort zu haben")).toBeVisible();
