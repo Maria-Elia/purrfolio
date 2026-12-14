@@ -3,7 +3,7 @@ name: purrfolio-dev
 #   docker compose -f deploy/docker-compose.dev.yml up -d
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: purrfolio
       POSTGRES_PASSWORD: purrfolio
