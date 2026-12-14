@@ -90,6 +90,7 @@ export default function PrivacyPage() {
                 <li>{p("storage.cookie", { count: s.session_days })}</li>
                 <li>{p("storage.language")}</li>
                 <li>{p("storage.draft")}</li>
+                <li>{p("storage.shuffle")}</li>
                 <li>{p("storage.offline")}</li>
                 {s.analytics && <li>{p("storage.consent")}</li>}
               </ul>

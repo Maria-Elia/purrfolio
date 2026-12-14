@@ -19,15 +19,24 @@ import {
 
 const PAGE_SIZE = 24;
 
-/**
- * The gallery is mixed anew every day, so that each cat is the large one at times. Within a
- * day the order stays, so someone who comes back finds "the cat from before" in its place.
- */
-export function dayOf(now: Date): number {
-  return Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
-}
+const SHUFFLE_KEY = "purrfolio.shuffle";
 
-const SHUFFLE = dayOf(new Date());
+/**
+ * The gallery is mixed anew for every visit, so that each cat is the large one at times. Within
+ * a visit (this tab, also after reloading) the order stays, so the cat from before is still in
+ * its place. Without session storage every load is mixed anew.
+ */
+export function visitShuffle(storage: Storage | undefined = globalThis.sessionStorage): number {
+  try {
+    const kept = Number(storage?.getItem(SHUFFLE_KEY));
+    if (Number.isInteger(kept) && kept > 0) return kept;
+    const fresh = 1 + Math.floor(Math.random() * (2 ** 31 - 2));
+    storage?.setItem(SHUFFLE_KEY, String(fresh));
+    return fresh;
+  } catch {
+    return 1 + Math.floor(Math.random() * (2 ** 31 - 2));
+  }
+}
 
 export function usePublicSettings() {
   return useQuery({
@@ -60,7 +69,9 @@ export function useGallery(filters: Filters) {
     queryFn: ({ pageParam }) =>
       unwrap(
         client.GET("/api/gallery", {
-          params: { query: { ...filters, shuffle: SHUFFLE, limit: PAGE_SIZE, offset: pageParam } },
+          params: {
+            query: { ...filters, shuffle: visitShuffle(), limit: PAGE_SIZE, offset: pageParam },
+          },
         }),
       ),
     initialPageParam: 0,

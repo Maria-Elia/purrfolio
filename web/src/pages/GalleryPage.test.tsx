@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
-import { dayOf } from "../api/queries";
+import { visitShuffle } from "../api/queries";
 import { CAT, SETTINGS } from "../test/data";
 import { mockApi, renderApp } from "../test/utils";
 
@@ -140,7 +140,11 @@ test("without that text the gallery shows no link", async () => {
   expect(screen.queryByRole("link", { name: "So läuft eine Adoption" })).toBeNull();
 });
 
-test("the gallery is mixed once a day, the same for the whole day", () => {
-  expect(dayOf(new Date(2026, 11, 12, 0, 5))).toBe(dayOf(new Date(2026, 11, 12, 23, 55)));
-  expect(dayOf(new Date(2026, 11, 13, 0, 5))).toBe(dayOf(new Date(2026, 11, 12, 12)) + 1);
+test("the gallery is mixed once per visit, the same after reloading", () => {
+  const first = visitShuffle();
+  expect(first).toBeGreaterThan(0);
+  expect(visitShuffle()).toBe(first);
+  sessionStorage.clear(); // a new visit
+  const values = new Set(Array.from({ length: 5 }, () => (sessionStorage.clear(), visitShuffle())));
+  expect(values.size).toBeGreaterThan(1);
 });

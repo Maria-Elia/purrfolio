@@ -95,6 +95,7 @@
       "cookie_other": "ein Sitzungs-Cookie zur Aufrechterhaltung der Anmeldung (Laufzeit bis zur Abmeldung, höchstens {{count}} Tage),",
       "language": "die gewählte Sprache (Local Storage),",
       "draft": "den Entwurf einer begonnenen Nachricht bis zum Schließen des Tabs (Session Storage),",
+      "shuffle": "eine Zufallszahl für die Reihenfolge der Katzen während Ihres Besuchs, bis zum Schließen des Tabs (Session Storage),",
       "offline": "eine zwischengespeicherte Kopie der Anwendungsdateien (Service Worker), damit die App schnell lädt,",
       "consent": "Ihre Entscheidung zur Reichweitenmessung (Local Storage).",
       "basis": "Diese Speicherungen sind unbedingt erforderlich, um die von Ihnen ausdrücklich gewünschten Funktionen bereitzustellen. Eine Einwilligung ist hierfür nach § 25 Abs. 2 Nr. 2 TDDDG nicht erforderlich. Die anschließende Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO. Cookies zu Werbe- oder Trackingzwecken und Inhalte von Drittanbietern werden nicht eingesetzt. Schriftarten werden vom eigenen Server geladen.",
