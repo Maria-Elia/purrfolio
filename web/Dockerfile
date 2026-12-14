@@ -7,7 +7,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM busybox:1.37
+FROM busybox:1.38
 COPY --from=build /web/dist /dist
 USER 1000:1000
 # Assets first, index.html and the service worker last: a page loaded meanwhile still
