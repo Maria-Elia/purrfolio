@@ -112,7 +112,7 @@ Then restart (or reload) Caddy so it picks up the new block. Behind nginx-proxy 
 
 **First steps in the app:** open the domain, log in with `OPERATOR_EMAIL` (a code comes by email). Under Admin, Settings: the link to the rescue's Impressum (required by § 5 DDG, the footer shows it on every page) and to its website's privacy policy. Under Admin, Team: invite the admins and rescuers.
 
-**Legal pages:** the app has its own privacy page at `/datenschutz`, built from the settings above, the retention settings and whether translation is on. Read it once after the first deploy. There is no cookie banner on purpose: the app only stores what it needs to work (the login cookie, the chosen language, a question draft, the offline copy), which needs no consent under § 25(2) no. 2 TDDDG. Adding analytics, external fonts or embeds would change that. The page is a draft for the rescue to approve, not legal advice.
+**Legal pages:** the app has its own privacy page at `/datenschutz`, built from the settings above, the retention settings and whether translation is on. Read it once after the first deploy. Without a statistics service there is no banner: the app only stores what it needs to work (the login cookie, the chosen language, a question draft, the gallery order of the visit, the offline copy), which needs no consent under § 25(2) no. 2 TDDDG. A statistics service (see 8) brings a consent banner, and the script loads only after consent. Adding external fonts or embeds would also need consent. The page is a draft for the rescue to approve, not legal advice.
 
 ## 5. Updates and rollback
 
