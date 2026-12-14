@@ -97,7 +97,8 @@
       "draft": "den Entwurf einer begonnenen Nachricht bis zum Schließen des Tabs (Session Storage),",
       "offline": "eine zwischengespeicherte Kopie der Anwendungsdateien (Service Worker), damit die App schnell lädt,",
       "consent": "Ihre Entscheidung zur Reichweitenmessung (Local Storage).",
-      "basis": "Diese Speicherungen sind unbedingt erforderlich, um die von Ihnen ausdrücklich gewünschten Funktionen bereitzustellen. Eine Einwilligung ist hierfür nach § 25 Abs. 2 Nr. 2 TDDDG nicht erforderlich. Die anschließende Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO. Cookies zu Werbe- oder Trackingzwecken und Inhalte von Drittanbietern werden nicht eingesetzt. Schriftarten werden vom eigenen Server geladen."
+      "basis": "Diese Speicherungen sind unbedingt erforderlich, um die von Ihnen ausdrücklich gewünschten Funktionen bereitzustellen. Eine Einwilligung ist hierfür nach § 25 Abs. 2 Nr. 2 TDDDG nicht erforderlich. Die anschließende Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO. Cookies zu Werbe- oder Trackingzwecken und Inhalte von Drittanbietern werden nicht eingesetzt. Schriftarten werden vom eigenen Server geladen.",
+      "basisStatistics": "Diese Speicherungen sind unbedingt erforderlich, um die von Ihnen ausdrücklich gewünschten Funktionen bereitzustellen. Eine Einwilligung ist hierfür nach § 25 Abs. 2 Nr. 2 TDDDG nicht erforderlich. Die anschließende Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO. Cookies zu Werbe- oder Trackingzwecken werden nicht eingesetzt. Das Skript zur Reichweitenmessung wird nur nach Ihrer Einwilligung geladen (siehe Abschnitt „Reichweitenmessung“). Sonstige Inhalte von Drittanbietern werden nicht eingebunden. Schriftarten werden vom eigenen Server geladen."
     },
     "recipients": {
       "title": "Empfänger und Auftragsverarbeiter",

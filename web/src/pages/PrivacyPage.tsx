@@ -93,7 +93,7 @@ export default function PrivacyPage() {
                 <li>{p("storage.offline")}</li>
                 {s.analytics && <li>{p("storage.consent")}</li>}
               </ul>
-              <p>{p("storage.basis")}</p>
+              <p>{p(s.analytics ? "storage.basisStatistics" : "storage.basis")}</p>
             </>
           ),
         },

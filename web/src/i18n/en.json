@@ -97,7 +97,8 @@
       "draft": "the draft of a message you started, until the tab is closed (session storage),",
       "offline": "a cached copy of the application files (service worker), so the App loads quickly,",
       "consent": "your decision on audience measurement (local storage).",
-      "basis": "These are strictly necessary to provide the functions you have explicitly requested. Under § 25(2) no. 2 TDDDG, no consent is required for them. The subsequent processing is based on Art. 6(1)(b) or (f) GDPR. No cookies for advertising or tracking and no third-party content are used. Fonts are loaded from our own server."
+      "basis": "These are strictly necessary to provide the functions you have explicitly requested. Under § 25(2) no. 2 TDDDG, no consent is required for them. The subsequent processing is based on Art. 6(1)(b) or (f) GDPR. No cookies for advertising or tracking and no third-party content are used. Fonts are loaded from our own server.",
+      "basisStatistics": "These are strictly necessary to provide the functions you have explicitly requested. Under § 25(2) no. 2 TDDDG, no consent is required for them. The subsequent processing is based on Art. 6(1)(b) or (f) GDPR. No cookies for advertising or tracking are used. The audience measurement script is only loaded with your consent (see the section “Audience measurement”). No other third-party content is embedded. Fonts are loaded from our own server."
     },
     "recipients": {
       "title": "Recipients and processors",

@@ -75,6 +75,31 @@ test("adds translation only while texts go to DeepL", async () => {
   expect(screen.getByText(/DeepL SE, Maarweg 165, 50825 Köln/)).toBeVisible();
 });
 
+test("says that no third-party content is used while statistics are off", async () => {
+  mockApi({ "GET /api/me": 401 });
+  renderApp("/datenschutz");
+  expect(
+    await screen.findByText(/Inhalte von Drittanbietern werden nicht eingesetzt/),
+  ).toBeVisible();
+});
+
+test("names the statistics script as the one exception, loaded only with consent", async () => {
+  mockApi({
+    "GET /api/me": 401,
+    "GET /api/settings/public": {
+      ...SETTINGS,
+      analytics: {
+        provider: "goatcounter",
+        script_url: "https://gc.zgo.at/count.js",
+        site_id: "https://purrfolio.goatcounter.com/count",
+      },
+    },
+  });
+  renderApp("/datenschutz");
+  expect(await screen.findByText(/nur nach Ihrer Einwilligung geladen/)).toBeVisible();
+  expect(screen.queryByText(/Inhalte von Drittanbietern werden nicht eingesetzt/)).toBeNull();
+});
+
 test("links the website's own privacy policy and says when it was written", async () => {
   mockApi({ "GET /api/me": 401 });
   renderApp("/datenschutz");
