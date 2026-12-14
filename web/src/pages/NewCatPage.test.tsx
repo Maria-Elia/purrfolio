@@ -231,3 +231,27 @@ test("a saved cat leaves no question behind", async () => {
   await isSaved();
   expect(window.history.state?.leaveGuard).toBeUndefined();
 });
+
+test("a link to another page asks too, and leads there on discard", async () => {
+  await open();
+  await userEvent.type(field("Name"), "Luna");
+  await userEvent.click(screen.getByRole("link", { name: "Start" }));
+  await asks();
+  await userEvent.click(screen.getByRole("button", { name: "Weiter bearbeiten" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(field("Name")).toHaveValue("Luna");
+
+  await userEvent.click(screen.getByRole("link", { name: "Start" }));
+  await asks();
+  await userEvent.click(screen.getByRole("button", { name: "Verwerfen" }));
+  await waitFor(() => expect(screen.queryByRole("heading", { name: "Neue Katze" })).toBeNull());
+});
+
+test("a field changed and changed back asks nothing", async () => {
+  await open();
+  await userEvent.type(field("Name"), "Luna");
+  await userEvent.clear(field("Name"));
+  await userEvent.click(screen.getByRole("link", { name: "Start" }));
+  await waitFor(() => expect(screen.queryByRole("heading", { name: "Neue Katze" })).toBeNull());
+  expect(screen.queryByRole("dialog", { name: "Katze verwerfen?" })).toBeNull();
+});
