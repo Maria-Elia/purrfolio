@@ -1,0 +1,185 @@
+/* The photo is the only thing that matters here: a dark ground, nothing else of the page. */
+.viewer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #101719;
+  color: #fff;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.viewer::backdrop {
+  background: #101719;
+}
+
+.viewer[open] {
+  opacity: 1;
+  transition: opacity 200ms var(--ease-out);
+}
+
+@starting-style {
+  .viewer[open] {
+    opacity: 0;
+  }
+}
+
+.strip {
+  display: flex;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip li {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 56px 0 calc(24px + env(safe-area-inset-bottom));
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.strip img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.viewer[open] .strip img {
+  transform: none;
+  transition: transform 260ms var(--ease-out);
+}
+
+@starting-style {
+  .viewer[open] .strip img {
+    transform: scale(0.96);
+  }
+}
+
+.count {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  left: var(--edge);
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.close,
+.nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.close svg,
+.nav svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.close {
+  top: calc(2px + env(safe-area-inset-top));
+  right: 6px;
+  width: 48px;
+  height: 48px;
+  background: none;
+}
+
+.close:active,
+.nav:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.close:focus-visible,
+.nav:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* Fingers swipe; arrows are for a mouse. */
+.nav {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .strip li {
+    padding: 56px 88px 40px;
+  }
+
+  .strip img {
+    border-radius: 4px;
+  }
+
+  .nav {
+    display: grid;
+    top: 50%;
+    width: 56px;
+    height: 56px;
+    margin-top: -28px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .nav:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.2);
+  }
+
+  .nav:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .previous {
+    left: 20px;
+  }
+
+  .next {
+    right: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    scroll-behavior: auto;
+  }
+
+  .viewer[open] .strip img {
+    transition: none;
+  }
+
+  @starting-style {
+    .viewer[open] .strip img {
+      transform: none;
+    }
+  }
+}

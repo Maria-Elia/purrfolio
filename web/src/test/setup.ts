@@ -7,6 +7,7 @@ import { resetConsentForTests } from "../lib/consent";
 
 // jsdom has no layout, so it can't scroll, and it may not open dialogs.
 window.scrollTo = () => {};
+Element.prototype.scrollTo ??= function () {};
 URL.createObjectURL = () => "blob:test";
 URL.revokeObjectURL = () => {};
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {

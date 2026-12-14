@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 import { setLanguage } from "../i18n";
@@ -14,10 +14,8 @@ test("introduces the cat in a sentence", async () => {
   expect(await screen.findByRole("heading", { level: 1, name: "Luna" })).toBeVisible();
   expect(screen.getByText(/^Weiblich, .+, kastriert\. Wohnt in Chania\.$/)).toBeVisible();
   expect(screen.getByText("Luna wurde am Hafen gefunden.")).toHaveAttribute("lang", "de");
-  expect(screen.getByRole("img", { name: "Foto von Luna" })).toHaveAttribute(
-    "src",
-    "/media/a-full.webp",
-  );
+  const photo = screen.getByRole("button", { name: "Foto von Luna groß zeigen" });
+  expect(photo.querySelector("img")).toHaveAttribute("src", "/media/a-full.webp");
   expect(document.title).toBe("Luna | Purrfolio");
 });
 
@@ -127,8 +125,54 @@ test("shows the chosen drawing only until there is a photo", async () => {
 
   mockApi({ [API]: { ...CAT, drawing: "calico" } });
   renderApp(PATH);
-  expect(await screen.findByRole("img", { name: "Foto von Luna" })).toBeVisible();
+  expect(await screen.findByRole("button", { name: "Foto von Luna groß zeigen" })).toBeVisible();
   expect(screen.queryByRole("img", { name })).toBeNull();
+});
+
+const SECOND = {
+  ...CAT.media[0]!,
+  id: "0b0f1f6e-0000-4000-8000-0000000000cc",
+  position: 1,
+  thumb_url: "/media/b-thumb.webp",
+  full_url: "/media/b-full.webp",
+};
+
+test("a photo opens whole and large, and closes again", async () => {
+  mockApi({ [API]: { ...CAT, media: [...CAT.media, SECOND] } });
+  renderApp(PATH);
+  const [, second] = await screen.findAllByRole("button", { name: "Foto von Luna groß zeigen" });
+  await userEvent.click(second!);
+  const viewer = within(screen.getByRole("dialog", { name: "Fotos von Luna" }));
+  expect(viewer.getByText("2 / 2")).toBeVisible();
+  expect(viewer.getByRole("img", { name: "Foto von Luna" })).toHaveAttribute(
+    "src",
+    "/media/b-full.webp",
+  );
+  expect(viewer.getByRole("button", { name: "Nächstes Foto" })).toBeDisabled();
+  expect(viewer.getByRole("button", { name: "Vorheriges Foto" })).toBeEnabled();
+  expect(window.history.state.photoViewer).toBe(true);
+
+  await userEvent.click(viewer.getByRole("button", { name: "Schließen" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(window.history.state?.photoViewer).toBeUndefined();
+});
+
+test("one photo needs no count and no arrows; videos stay on the page", async () => {
+  const video = {
+    ...CAT.media[0]!,
+    id: "0b0f1f6e-0000-4000-8000-0000000000dd",
+    kind: "video",
+    full_url: "/media/v-poster.webp",
+    video_url: "/media/v.mp4",
+  };
+  mockApi({ [API]: { ...CAT, media: [...CAT.media, video] } });
+  renderApp(PATH);
+  const buttons = await screen.findAllByRole("button", { name: "Foto von Luna groß zeigen" });
+  expect(buttons).toHaveLength(1);
+  await userEvent.click(buttons[0]!);
+  const viewer = within(screen.getByRole("dialog", { name: "Fotos von Luna" }));
+  expect(viewer.queryByText(/\d \/ \d/)).toBeNull();
+  expect(viewer.queryByRole("button", { name: "Nächstes Foto" })).toBeNull();
 });
 
 test("a text in the other language is shown translated, the original a tap away", async () => {

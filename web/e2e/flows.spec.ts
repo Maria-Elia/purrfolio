@@ -57,10 +57,17 @@ test("a new cat with a photo appears in the gallery", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: /Luna/ }).click();
   await expect(page.getByRole("heading", { name: "Luna" })).toBeVisible();
-  const photo = page.getByRole("img", { name: "Foto von Luna" }).first();
+  const photo = page.getByRole("button", { name: "Foto von Luna groß zeigen" }).first();
   await expect
-    .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .poll(() => photo.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0);
+  // Whole and large, and the back gesture closes it without leaving Luna.
+  await photo.click();
+  const viewer = page.getByRole("dialog", { name: "Fotos von Luna" });
+  await expect(viewer.getByRole("img", { name: "Foto von Luna" })).toBeVisible();
+  await page.goBack();
+  await expect(viewer).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Luna" })).toBeVisible();
 });
 
 test("a drawn cat does without a photo", async ({ page }) => {

@@ -198,6 +198,13 @@
     "years_one": "{{count}} Jahr",
     "years_other": "{{count}} Jahre"
   },
+  "viewer": {
+    "open": "Foto von {{name}} groß zeigen",
+    "label": "Fotos von {{name}}",
+    "count": "{{number}} / {{total}}",
+    "previous": "Vorheriges Foto",
+    "next": "Nächstes Foto"
+  },
   "cat": {
     "photo": "Foto von {{name}}",
     "drawing": "Gezeichnete Katze, noch kein Foto von {{name}}",

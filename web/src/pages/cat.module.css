@@ -31,6 +31,21 @@
   object-fit: cover;
 }
 
+/* A photo opens whole and large. The button is only the photo, nothing around it. */
+.enlarge {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.enlarge:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: -3px;
+}
+
 .photos .drawing {
   object-fit: fill;
 }

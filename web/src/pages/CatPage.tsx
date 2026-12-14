@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import type { Cat } from "../api/client";
@@ -8,6 +8,7 @@ import { Fold } from "../components/Fold";
 import { Footer } from "../components/Footer";
 import { BackButton, Page, usePageTitle } from "../components/Page";
 import { Loading } from "../components/Loading";
+import { PhotoViewer } from "../components/PhotoViewer";
 import { Skeleton } from "../components/Skeleton";
 import { WaveEdge } from "../components/WaveEdge";
 import { factGroups, summary } from "../lib/facts";
@@ -45,6 +46,11 @@ function CatProfile({ cat }: { cat: Cat }) {
   );
   const mayAsk = !me.data || me.data.role === "adopter";
   const media = cat.media.filter((item) => item.full_url);
+  const photos = media
+    .filter((item) => item.kind !== "video")
+    .map((item) => ({ id: item.id, src: item.full_url!, alt: t("cat.photo", { name: cat.name }) }));
+  const [viewing, setViewing] = useState<number | null>(null);
+  const closeViewer = useCallback(() => setViewing(null), []);
   const drawing = drawingOf(cat);
   usePageTitle(cat.name ?? undefined);
 
@@ -75,13 +81,28 @@ function CatProfile({ cat }: { cat: Cat }) {
                   playsInline
                 />
               ) : (
-                <img src={item.full_url ?? undefined} alt={t("cat.photo", { name: cat.name })} />
+                <button
+                  type="button"
+                  className={styles.enlarge}
+                  aria-label={t("viewer.open", { name: cat.name })}
+                  onClick={() => setViewing(photos.findIndex((photo) => photo.id === item.id))}
+                >
+                  <img src={item.full_url ?? undefined} alt="" />
+                </button>
               )}
             </li>
           ))}
         </ul>
         <WaveEdge />
       </section>
+      {viewing !== null && (
+        <PhotoViewer
+          photos={photos}
+          start={viewing}
+          label={t("viewer.label", { name: cat.name })}
+          onClose={closeViewer}
+        />
+      )}
       <main className={styles.main}>
         <h1>{cat.name}</h1>
         <p className={styles.summary}>{summary(t, cat)}</p>

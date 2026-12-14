@@ -198,6 +198,13 @@
     "years_one": "{{count}} year",
     "years_other": "{{count}} years"
   },
+  "viewer": {
+    "open": "Show photo of {{name}} large",
+    "label": "Photos of {{name}}",
+    "count": "{{number}} / {{total}}",
+    "previous": "Previous photo",
+    "next": "Next photo"
+  },
   "cat": {
     "photo": "Photo of {{name}}",
     "drawing": "Drawn cat, no photo of {{name}} yet",
