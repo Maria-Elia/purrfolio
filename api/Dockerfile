@@ -1,6 +1,6 @@
 # The API and the worker: one image, two commands (see deploy/docker-compose.prod.yml).
 # Build from api/: docker build -t purrfolio-api .
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
